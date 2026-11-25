@@ -389,7 +389,7 @@ public final class CudaForestEncoder {
 
   public static <G extends Grammar, C extends Chart<G>> CudaForestBatch encode(
       Charts<G, C> charts, ArgumentModel model) throws Exception {
-    if (charts instanceof SerializableCharts && ((SerializableCharts<?, ?>) charts).isReadFromMemory()) {
+    if (charts instanceof SerializableCharts && ((SerializableCharts<?, ?>) charts).hasStoredCharts()) {
       @SuppressWarnings("unchecked")
       SerializableCharts<G, C> sCharts = (SerializableCharts<G, C>) charts;
       return encodeRange(sCharts, 0, sCharts.size(), model);

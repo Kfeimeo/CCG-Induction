@@ -29,7 +29,7 @@ import java.util.zip.GZIPInputStream;
  * @author bisk1
  * @param <G> 
  */
-public class Experiment<G extends Grammar> {
+public class Experiment<G extends Grammar> implements AutoCloseable {
   protected G grammar;
   public Sentences training_sentences;
 
@@ -116,6 +116,9 @@ public class Experiment<G extends Grammar> {
    * @return Grammar
    */
   public G grammar() { return grammar; }
+
+  @Override
+  public void close() {}
 
 
   private void addWordsToKnown(HashMap<Long, Integer> frequency,

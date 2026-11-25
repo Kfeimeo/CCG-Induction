@@ -22,6 +22,7 @@ public class SerializationParser<G extends Grammar, C extends Chart<G>> extends 
 
   // Thread-local Fast Serialization configuration
   private final ArrayList<byte[]> serialized_data = new ArrayList<>();
+  private final SerializableCharts<G, C> storedCharts;
   static final ThreadLocal<FSTConfiguration> conf = new ThreadLocal() {
     public FSTConfiguration initialValue() {
       return FSTConfiguration.createDefaultConfiguration();
@@ -40,6 +41,7 @@ public class SerializationParser<G extends Grammar, C extends Chart<G>> extends 
   SerializationParser(Model<G> shared_model, SerializableCharts<G,C> shared_charts, CYKParser<G> parser_interface,
                       ArrayList<Exception> exceptions) {
     super(shared_model, shared_charts, parser_interface, exceptions);
+    storedCharts = shared_charts;
   }
 
   @Override
@@ -48,22 +50,27 @@ public class SerializationParser<G extends Grammar, C extends Chart<G>> extends 
     super.map(chart);
     // Clean the forest
     chart.cleanForest(localModel.Test);
-    // Write chart into memory
     if (chart.success()) {
       ByteArrayOutputStream bos = new ByteArrayOutputStream();
-      BufferedOutputStream buffered = new BufferedOutputStream(new GZIPOutputStream(bos));
-      FSTObjectOutput oos = conf.get().getObjectOutput(buffered);
-      oos.writeObject(chart);
-      oos.flush();
-      buffered.close();
-      serialized_data.add(bos.toByteArray());
+      try (BufferedOutputStream buffered = new BufferedOutputStream(new GZIPOutputStream(bos))) {
+        FSTObjectOutput oos = conf.get().getObjectOutput(buffered);
+        oos.writeObject(chart);
+        oos.flush();
+      }
+      byte[] data = bos.toByteArray();
+      if (storedCharts.spillsToDisk()) {
+        storedCharts.appendToSpill(data);
+      } else {
+        serialized_data.add(data);
+      }
     }
   }
 
   @Override
   protected void reduce() throws Exception {
-    // Contribute the serialized charts from this thread
-    ((SerializableCharts<G,C>)charts).addData(serialized_data);
+    if (!storedCharts.spillsToDisk()) {
+      storedCharts.addData(serialized_data);
+    }
     super.reduce();
   }
 
@@ -71,7 +78,7 @@ public class SerializationParser<G extends Grammar, C extends Chart<G>> extends 
   public synchronized void cleanup() {
     try {
       charts.reset_index();
-      ((SerializableCharts<G,C>)charts).readFromMemory();
+      storedCharts.readStoredCharts();
       globalModel.fixedGrammar = true;
     } catch (Exception e) {
       this.thrown_exceptions.add(e);

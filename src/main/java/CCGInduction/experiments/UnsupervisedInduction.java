@@ -182,7 +182,7 @@ public class UnsupervisedInduction extends Experiment<Grammar> {
       case B3Mod_B2TR_B0Else:
         lastParseAction = action;
         model.Distributions.forEach(model.priorCounts::addDist);
-        charts = new InductionCharts(this.model, training_sentences);
+        replaceCharts(new InductionCharts<>(this.model, training_sentences));
         while (induceFromTrees > 0) {
           induceFromPOS(charts, Arrays.asList(Tagset.tags));
           treeInduction(charts, action);
@@ -244,10 +244,24 @@ public class UnsupervisedInduction extends Experiment<Grammar> {
           grammar.init();
         else
           grammar.initialized = true;
-        charts = new InductionCharts(model, training_sentences);
+        replaceCharts(new InductionCharts<>(model, training_sentences));
         break;
       default:
         break;
+    }
+  }
+
+  @SuppressWarnings("unchecked")
+  void replaceCharts(SerializableCharts<Grammar, ? extends CoarseToFineChart<Grammar>> replacement) {
+    close();
+    charts = (SerializableCharts<Grammar, CoarseToFineChart<Grammar>>) replacement;
+  }
+
+  @Override
+  public void close() {
+    if (charts != null) {
+      charts.close();
+      charts = null;
     }
   }
 

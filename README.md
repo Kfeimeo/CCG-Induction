@@ -86,6 +86,16 @@ To enable `ioBackend=cuda`, build the native JNI + CUDA library (`ccg_cuda_io`) 
   ```
   *(Note: In Windows PowerShell, `-D...` arguments containing dots must be quoted, e.g. `"-Djava.library.path=target/native"`. When running from the repository root, `target/native/` is also searched automatically, so `java -jar target/CCGInduction-1.0-jar-with-dependencies.jar config/Config.TinyStories.properties ioBackend=cuda` works directly.)*
 
+#### Large training corpora
+
+```powershell
+java -jar target/CCGInduction-1.0-jar-with-dependencies.jar config/Config.TinyStories.properties ioBackend=cuda chartSpillToDisk=true cudaBatchSentences=16 threadCount=4 folder=out/ExperimentOutput_TinyStories_LowMemory
+```
+
+- `chartSpillToDisk=true` writes compressed training charts to a temporary file. It works with CPU and CUDA. Use `-Djava.io.tmpdir=...` before `-jar` to select a drive with enough free space.
+- CUDA reads and encodes one batch at a time in this mode. Smaller `cudaBatchSentences` values reduce peak batch memory. Every EM iteration still processes the full set of parsed charts before updating the model.
+- If parsing itself runs out of memory, lower `threadCount` to reduce concurrent forests. Lowering `longestSentence` also reduces forest size and excludes longer sentences from training. The raw training sentences, grammar, and model still occupy JVM heap.
+
 #### Supported Scope & Error Behavior
 - **Supported models**: `HDPArgumentModel` (Bisk & Hockenmaier, 2013) and `ArgumentModel`.
 - **Supported training mode**: `trainK=1`, `viterbi=false` (matches `config/Config.TinyStories.properties`).

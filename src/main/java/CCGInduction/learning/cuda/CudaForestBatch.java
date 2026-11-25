@@ -5,7 +5,6 @@ import CCGInduction.learning.CondOutcomePair;
 import CCGInduction.learning.CountsArray;
 import CCGInduction.learning.Distribution;
 import CCGInduction.models.ArgumentModel;
-import CCGInduction.models.Model;
 import CCGInduction.utils.Math.Log;
 
 import java.util.ArrayList;
@@ -218,25 +217,11 @@ public final class CudaForestBatch implements AutoCloseable {
     this.typePostLexNormalCountSlots = typePostLexNormalCountSlots;
   }
 
-  boolean matches(long currentStructureVersion, Model<?> model) {
-    return this.structureVersion == currentStructureVersion
-        && this.ignorePunctuation == Configuration.ignorePunctuation
-        && this.softBracketConstraints == Configuration.softBracketConstraints
-        && this.softEntityNConstraints == Configuration.softEntityNConstraints
-        && this.modelClass == model.getClass()
-        && (this.isHdpModel || this.initialLexicalized == ArgumentModel.isLexicalized()
-            || this.typePostLexNormalCountOffset != null);
-  }
-
   long estimateDeviceTopologyBytes() {
     return 4L * numSentences
         + 12L * (numInternalNodes + 1)
         + 20L * numEdges
         + 12L * numInEdges;
-  }
-
-  boolean isUploaded() {
-    return cudaHandle != 0L;
   }
 
   boolean isPermanentOnDevice() {

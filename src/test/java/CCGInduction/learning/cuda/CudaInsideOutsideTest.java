@@ -38,6 +38,8 @@ import static org.junit.Assert.*;
 
 import java.io.File;
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -282,10 +284,8 @@ public class CudaInsideOutsideTest {
     Assume.assumeTrue("CUDA native library / device not available; skipping GPU test",
         CudaNativeBridge.isAvailable());
 
-    String cpuDir = "target/test_cuda_e2e_cpu";
-    String cudaDir = "target/test_cuda_e2e_cuda";
-    deleteDir(new File(cpuDir));
-    deleteDir(new File(cudaDir));
+    String cpuDir = Files.createTempDirectory(Paths.get("target"), "test_cuda_e2e_cpu-").toString();
+    String cudaDir = Files.createTempDirectory(Paths.get("target"), "test_cuda_e2e_cuda-").toString();
 
     String[] cpuArgs = new String[] {
         "config/sample-config.properties",
@@ -323,6 +323,31 @@ public class CudaInsideOutsideTest {
     assertEquals("Iteration count mismatch between CPU and CUDA", cpuNlls.size(), cudaNlls.size());
     for (int i = 0; i < cpuNlls.size(); i++) {
       assertEquals("nLL mismatch at step " + i, cpuNlls.get(i), cudaNlls.get(i), 1e-2);
+    }
+
+    String streamedDir = Files.createTempDirectory(Paths.get("target"), "test_cuda_e2e_streamed-").toString();
+    String[] streamedArgs = Arrays.copyOf(cudaArgs, cudaArgs.length + 3);
+    streamedArgs[cudaArgs.length] = "folder=" + streamedDir;
+    streamedArgs[cudaArgs.length + 1] = "chartSpillToDisk=true";
+    streamedArgs[cudaArgs.length + 2] = "cudaBatchSentences=2";
+    boolean originalSpill = Configuration.chartSpillToDisk;
+    int originalBatchSize = Configuration.cudaBatchSentences;
+    try {
+      setModelLexFlags(false, false);
+      Configuration.complexArgs = false;
+      Main.main(streamedArgs);
+      File streamedLog = new File(streamedDir, "Output.log");
+      List<Double> streamedNlls = extractNllsFromLog(streamedLog);
+      assertEquals("Streamed iteration count", cpuNlls.size(), streamedNlls.size());
+      for (int i = 0; i < cpuNlls.size(); i++) {
+        assertEquals("Streamed nLL at step " + i, cpuNlls.get(i), streamedNlls.get(i), 1e-2);
+      }
+      assertTrue(CCGInduction.utils.TextFile.Read(streamedLog.getPath()).stream()
+          .anyMatch(line -> line.contains("(vram=0 host=0 stream=")));
+    } finally {
+      Configuration.chartSpillToDisk = originalSpill;
+      Configuration.cudaBatchSentences = originalBatchSize;
+      deleteDir(new File(streamedDir));
     }
 
     deleteDir(new File(cpuDir));

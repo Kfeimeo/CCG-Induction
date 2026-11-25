@@ -14,8 +14,6 @@ import java.util.Calendar;
  * @author bisk1
  */
 public strictfp class Main {
-  private static Experiment<?> experiment = null;
-
   /**
    * Start of experiment
    */
@@ -27,6 +25,7 @@ public strictfp class Main {
    * @throws IOException
    */
   public static strictfp void main(String[] args) throws Exception {
+    Experiment<?> experiment = null;
     try {
       Start = new java.sql.Timestamp(
           Calendar.getInstance().getTime().getTime()).getTime();
@@ -91,8 +90,14 @@ public strictfp class Main {
       e.printStackTrace();
       Logger.log(e.getMessage());
       System.err.println(e.getMessage());
+    } finally {
+      try {
+        if (experiment != null) {
+          experiment.close();
+        }
+      } finally {
+        Logger.close();
+      }
     }
-
-    Logger.close();
   }
 }

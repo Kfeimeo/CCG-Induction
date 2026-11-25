@@ -30,7 +30,7 @@ public class SupervisedParser extends UnsupervisedInduction {
         // Space to accumulate counts
         model.Distributions.forEach(model.priorCounts::addDist);
 
-        charts = new SupervisedCharts(model, training_sentences);
+        replaceCharts(new SupervisedCharts<>(model, training_sentences));
         parseAndSerialize(charts, action);
         break;
       case Test:

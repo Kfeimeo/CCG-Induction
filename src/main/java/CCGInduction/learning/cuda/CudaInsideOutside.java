@@ -4,6 +4,7 @@ import CCGInduction.Configuration;
 import CCGInduction.grammar.Grammar;
 import CCGInduction.learning.CountsArray;
 import CCGInduction.models.ArgumentModel;
+import CCGInduction.models.HDPArgumentModel;
 import CCGInduction.models.Model;
 import CCGInduction.parser.Chart;
 import CCGInduction.parser.Charts;
@@ -16,11 +17,9 @@ import java.util.List;
 
 /**
  * CUDA Inside-Outside driver mirroring {@link Model#InsideOutside(Charts, Model, double)}.
- * Automatically shards large chart collections into GPU-friendly chunks with a 3-tier
- * memory hierarchy (GPU VRAM resident -> Java Heap resident -> on-demand from SerializableCharts).
+ * Processes stored charts in batches and accumulates counts across the corpus per iteration.
  */
 public final class CudaInsideOutside {
-  private static final int MAX_SENTENCES_PER_CHUNK = 200;
   private static final long VRAM_RESERVE_BYTES = 1_200L * 1024L * 1024L;
   private static final long HEAP_RESERVE_BYTES = 700L * 1024L * 1024L;
 
@@ -30,22 +29,10 @@ public final class CudaInsideOutside {
 
   private CudaInsideOutside() {}
 
-  public static CudaTimingStats getLastPhaseStats() {
-    return lastPhaseStats;
-  }
-
-  public static CudaTimingStats getCumulativeStats() {
-    return cumulativeStats;
-  }
-
-  public static void resetCumulativeStats() {
-    cumulativeStats.reset();
-  }
-
   private static final class ChunkSlot implements AutoCloseable {
     final int startSent;
     final int endSent;
-    CudaForestBatch batch;
+    final CudaForestBatch batch;
 
     ChunkSlot(int startSent, int endSent, CudaForestBatch batch) {
       this.startSent = startSent;
@@ -69,72 +56,53 @@ public final class CudaInsideOutside {
     final Class<?> modelClass;
     final boolean isHdpModel;
     final boolean initialLexicalized;
+    final int batchSentences;
 
     final List<ChunkSlot> chunks;
     final int totalSentences;
-    final int totalNodes;
-    final int totalInternalNodes;
-    final int totalEdges;
-    final int totalInEdges;
-    final int maxBottomLevel;
-    final int maxTopLevel;
-    final int maxProbParams;
-    final int maxCountSlots;
-    final int maxEdgeTypes;
-    final int maxChunkSentences;
-    final int vramResidentChunks;
-    final int hostResidentChunks;
-    final int streamingChunks;
+    long totalNodes;
+    long totalInternalNodes;
+    long totalEdges;
+    long totalInEdges;
+    int maxBottomLevel;
+    int maxTopLevel;
+    int maxProbParams;
+    int maxCountSlots;
+    int maxEdgeTypes;
+    int maxChunkSentences;
+    int vramResidentChunks;
+    int hostResidentChunks;
+    int streamingChunks;
 
-    CudaForestPlan(
-        long structureVersion,
-        boolean ignorePunctuation,
-        boolean softBracketConstraints,
-        boolean softEntityNConstraints,
-        Class<?> modelClass,
-        boolean isHdpModel,
-        boolean initialLexicalized,
-        List<ChunkSlot> chunks,
-        int totalSentences,
-        int totalNodes,
-        int totalInternalNodes,
-        int totalEdges,
-        int totalInEdges,
-        int maxBottomLevel,
-        int maxTopLevel,
-        int maxProbParams,
-        int maxCountSlots,
-        int maxEdgeTypes,
-        int maxChunkSentences,
-        int vramResidentChunks,
-        int hostResidentChunks,
-        int streamingChunks) {
+    CudaForestPlan(long structureVersion, ArgumentModel model, int totalSentences, int numChunks) {
       this.structureVersion = structureVersion;
-      this.ignorePunctuation = ignorePunctuation;
-      this.softBracketConstraints = softBracketConstraints;
-      this.softEntityNConstraints = softEntityNConstraints;
-      this.modelClass = modelClass;
-      this.isHdpModel = isHdpModel;
-      this.initialLexicalized = initialLexicalized;
-      this.chunks = chunks;
+      this.ignorePunctuation = Configuration.ignorePunctuation;
+      this.softBracketConstraints = Configuration.softBracketConstraints;
+      this.softEntityNConstraints = Configuration.softEntityNConstraints;
+      this.modelClass = model.getClass();
+      this.isHdpModel = model instanceof HDPArgumentModel;
+      this.initialLexicalized = ArgumentModel.isLexicalized();
+      this.batchSentences = Configuration.cudaBatchSentences;
+      this.chunks = new ArrayList<>(numChunks);
       this.totalSentences = totalSentences;
-      this.totalNodes = totalNodes;
-      this.totalInternalNodes = totalInternalNodes;
-      this.totalEdges = totalEdges;
-      this.totalInEdges = totalInEdges;
-      this.maxBottomLevel = maxBottomLevel;
-      this.maxTopLevel = maxTopLevel;
-      this.maxProbParams = maxProbParams;
-      this.maxCountSlots = maxCountSlots;
-      this.maxEdgeTypes = maxEdgeTypes;
-      this.maxChunkSentences = maxChunkSentences;
-      this.vramResidentChunks = vramResidentChunks;
-      this.hostResidentChunks = hostResidentChunks;
-      this.streamingChunks = streamingChunks;
+    }
+
+    void recordBatch(CudaForestBatch batch) {
+      totalNodes += batch.getNumNodes();
+      totalInternalNodes += batch.getNumInternalNodes();
+      totalEdges += batch.getNumEdges();
+      totalInEdges += batch.getNumInEdges();
+      maxBottomLevel = Math.max(maxBottomLevel, batch.getMaxBottomLevel());
+      maxTopLevel = Math.max(maxTopLevel, batch.getMaxTopLevel());
+      maxProbParams = Math.max(maxProbParams, batch.getNumProbParams());
+      maxCountSlots = Math.max(maxCountSlots, batch.getNumCountSlots());
+      maxEdgeTypes = Math.max(maxEdgeTypes, batch.getNumEdgeTypes());
+      maxChunkSentences = Math.max(maxChunkSentences, batch.getNumSentences());
     }
 
     boolean matches(long currentStructureVersion, Model<?> model) {
       return this.structureVersion == currentStructureVersion
+          && this.batchSentences == Configuration.cudaBatchSentences
           && this.ignorePunctuation == Configuration.ignorePunctuation
           && this.softBracketConstraints == Configuration.softBracketConstraints
           && this.softEntityNConstraints == Configuration.softEntityNConstraints
@@ -147,6 +115,7 @@ public final class CudaInsideOutside {
       for (ChunkSlot slot : chunks) {
         slot.close();
       }
+      chunks.clear();
     }
   }
 
@@ -174,19 +143,45 @@ public final class CudaInsideOutside {
     lastPhaseStats.phases = 1;
 
     ArgumentModel argModel = (ArgumentModel) model;
-    CudaForestPlan plan = obtainOrEncodePlan(charts, argModel, lastPhaseStats);
+    SerializableCharts<G, C> storedCharts = charts instanceof SerializableCharts
+        ? (SerializableCharts<G, C>) charts : null;
+    if (storedCharts != null && !storedCharts.hasStoredCharts()) {
+      storedCharts = null;
+    }
+    boolean cachePlan = storedCharts != null && !storedCharts.spillsToDisk();
+    CudaForestPlan plan = obtainOrEncodePlan(charts, storedCharts, argModel, lastPhaseStats);
+    boolean completed = false;
+    try {
+      runIterations(storedCharts, model, argModel, threshold, plan);
+      completed = true;
+    } finally {
+      if (!cachePlan) {
+        plan.close();
+      } else if (!completed) {
+        storedCharts.setCudaForestCache(null);
+      }
+    }
+
+    cumulativeStats.addFrom(lastPhaseStats);
+    Logger.logln(String.format(
+        "CUDA Forest Stats: sents=%d nodes=%d internal=%d edges=%d inEdges=%d maxBotLvl=%d maxTopLvl=%d probParams=%d countSlots=%d edgeTypes=%d chunks=%d (vram=%d host=%d stream=%d)",
+        plan.totalSentences, plan.totalNodes, plan.totalInternalNodes,
+        plan.totalEdges, plan.totalInEdges, plan.maxBottomLevel, plan.maxTopLevel,
+        plan.maxProbParams, plan.maxCountSlots, plan.maxEdgeTypes,
+        plan.vramResidentChunks + plan.hostResidentChunks + plan.streamingChunks,
+        plan.vramResidentChunks, plan.hostResidentChunks, plan.streamingChunks));
+    Logger.logln(lastPhaseStats.formatSummary("phase"));
+  }
+
+  private static <G extends Grammar, C extends Chart<G>> void runIterations(
+      SerializableCharts<G, C> storedCharts, Model<G> model, ArgumentModel argModel,
+      double threshold, CudaForestPlan plan) throws Exception {
 
     double[] paramValues = new double[Math.max(1, plan.maxProbParams)];
     double[] typeWeights = new double[Math.max(1, plan.maxEdgeTypes)];
     double[] sentLL = new double[Math.max(1, plan.maxChunkSentences)];
     double[] typeLogCounts = new double[Math.max(1, plan.maxEdgeTypes)];
     double[] gpuTimingMs = new double[3];
-
-    @SuppressWarnings("unchecked")
-    final SerializableCharts<G, C> sCharts =
-        (charts instanceof SerializableCharts && ((SerializableCharts<?, ?>) charts).isReadFromMemory())
-            ? (SerializableCharts<G, C>) charts
-            : null;
 
     double spll = Log.ZERO;
     for (int iteration = 0; iteration <= Configuration.maxItr; ++iteration) {
@@ -201,15 +196,18 @@ public final class CudaInsideOutside {
       long iterD2hNs = 0L;
       long iterAggNs = 0L;
 
-      for (int cIdx = 0; cIdx < plan.chunks.size(); cIdx++) {
-        ChunkSlot slot = plan.chunks.get(cIdx);
+      for (ChunkSlot slot : plan.chunks) {
         CudaForestBatch batch = slot.batch;
-        boolean transientBatch = false;
         if (batch == null) {
           long d0 = System.nanoTime();
-          batch = CudaForestEncoder.encodeRange(sCharts, slot.startSent, slot.endSent, argModel);
+          batch = CudaForestEncoder.encodeRange(storedCharts, slot.startSent, slot.endSent, argModel);
           lastPhaseStats.forestDecodeEncodeNs += (System.nanoTime() - d0);
-          transientBatch = true;
+          if (iteration == 0 && storedCharts.spillsToDisk()) {
+            plan.recordBatch(batch);
+          }
+        }
+
+        try {
           if (batch.getNumProbParams() > paramValues.length) {
             paramValues = new double[batch.getNumProbParams()];
           }
@@ -220,18 +218,14 @@ public final class CudaInsideOutside {
           if (batch.getNumSentences() > sentLL.length) {
             sentLL = new double[batch.getNumSentences()];
           }
-        }
 
-        try {
           long t0 = System.nanoTime();
           batch.prepareTypeWeights(argModel, paramValues, typeWeights);
-          long t1 = System.nanoTime();
-          iterWeightNs += (t1 - t0);
+          iterWeightNs += (System.nanoTime() - t0);
 
           long j0 = System.nanoTime();
           batch.runGpuTypeIteration(typeWeights, sentLL, typeLogCounts, gpuTimingMs);
-          long j1 = System.nanoTime();
-          iterJniNs += (j1 - j0);
+          iterJniNs += (System.nanoTime() - j0);
           iterH2dNs += (long) (gpuTimingMs[0] * 1_000_000.0);
           iterGpuNs += (long) (gpuTimingMs[1] * 1_000_000.0);
           iterD2hNs += (long) (gpuTimingMs[2] * 1_000_000.0);
@@ -252,7 +246,7 @@ public final class CudaInsideOutside {
           long c1 = System.nanoTime();
           iterAggNs += (c1 - c0);
         } finally {
-          if (transientBatch || !batch.isPermanentOnDevice()) {
+          if (!batch.isPermanentOnDevice()) {
             batch.close();
           }
         }
@@ -298,163 +292,108 @@ public final class CudaInsideOutside {
       long u1 = System.nanoTime();
       lastPhaseStats.modelUpdateNs += (u1 - u0);
     }
-
-    if (!(charts instanceof SerializableCharts)) {
-      plan.close();
-    }
-
-    cumulativeStats.addFrom(lastPhaseStats);
-    Logger.logln(String.format(
-        "CUDA Forest Stats: sents=%d nodes=%d internal=%d edges=%d inEdges=%d maxBotLvl=%d maxTopLvl=%d probParams=%d countSlots=%d edgeTypes=%d chunks=%d (vram=%d host=%d stream=%d)",
-        plan.totalSentences, plan.totalNodes, plan.totalInternalNodes,
-        plan.totalEdges, plan.totalInEdges, plan.maxBottomLevel, plan.maxTopLevel,
-        plan.maxProbParams, plan.maxCountSlots, plan.maxEdgeTypes,
-        plan.chunks.size(), plan.vramResidentChunks, plan.hostResidentChunks, plan.streamingChunks));
-    Logger.logln(lastPhaseStats.formatSummary("phase"));
   }
 
   private static <G extends Grammar, C extends Chart<G>> CudaForestPlan obtainOrEncodePlan(
-      Charts<G, C> charts, ArgumentModel model, CudaTimingStats stats) throws Exception {
-    if (charts instanceof SerializableCharts && ((SerializableCharts<?, ?>) charts).isReadFromMemory()) {
-      @SuppressWarnings("unchecked")
-      SerializableCharts<G, C> sCharts = (SerializableCharts<G, C>) charts;
-      Object cached = sCharts.getCudaForestCache();
+      Charts<G, C> charts, SerializableCharts<G, C> storedCharts, ArgumentModel model,
+      CudaTimingStats stats) throws Exception {
+    if (storedCharts != null) {
+      Object cached = storedCharts.getCudaForestCache();
       if (cached instanceof CudaForestPlan) {
         CudaForestPlan plan = (CudaForestPlan) cached;
-        if (plan.matches(sCharts.getStructureVersion(), model)) {
+        if (plan.matches(storedCharts.getStructureVersion(), model)) {
           stats.reusedCachedForest = true;
           return plan;
         }
       }
 
-      CudaForestPlan plan = buildShardedPlanFromSerializable(sCharts, model, stats);
-      sCharts.setCudaForestCache(plan);
+      // Release the old plan before allocating its replacement.
+      storedCharts.setCudaForestCache(null);
+      CudaForestPlan plan = buildShardedPlan(storedCharts, model, stats);
+      if (!storedCharts.spillsToDisk()) {
+        storedCharts.setCudaForestCache(plan);
+      }
       return plan;
     }
 
     long t0 = System.nanoTime();
     CudaForestBatch batch = CudaForestEncoder.encode(charts, model);
     long t1 = System.nanoTime();
-    batch.ensureUploaded();
-    batch.setPermanentOnDevice(true);
-    long t2 = System.nanoTime();
-    stats.forestDecodeEncodeNs += (t1 - t0);
-    stats.gpuBatchUploadNs += (t2 - t1);
+    try {
+      batch.ensureUploaded();
+      batch.setPermanentOnDevice(true);
+      stats.forestDecodeEncodeNs += (t1 - t0);
+      stats.gpuBatchUploadNs += (System.nanoTime() - t1);
 
-    List<ChunkSlot> chunks = new ArrayList<>(1);
-    chunks.add(new ChunkSlot(0, batch.getNumSentences(), batch));
-    return new CudaForestPlan(
-        0L,
-        Configuration.ignorePunctuation,
-        Configuration.softBracketConstraints,
-        Configuration.softEntityNConstraints,
-        model.getClass(),
-        model instanceof CCGInduction.models.HDPArgumentModel,
-        ArgumentModel.isLexicalized(),
-        chunks,
-        batch.getNumSentences(),
-        batch.getNumNodes(),
-        batch.getNumInternalNodes(),
-        batch.getNumEdges(),
-        batch.getNumInEdges(),
-        batch.getMaxBottomLevel(),
-        batch.getMaxTopLevel(),
-        batch.getNumProbParams(),
-        batch.getNumCountSlots(),
-        batch.getNumEdgeTypes(),
-        batch.getNumSentences(),
-        1, 0, 0);
+      CudaForestPlan plan = new CudaForestPlan(0L, model, batch.getNumSentences(), 1);
+      plan.chunks.add(new ChunkSlot(0, batch.getNumSentences(), batch));
+      plan.recordBatch(batch);
+      plan.vramResidentChunks++;
+      return plan;
+    } catch (RuntimeException | Error e) {
+      batch.close();
+      throw e;
+    }
   }
 
-  private static <G extends Grammar, C extends Chart<G>> CudaForestPlan buildShardedPlanFromSerializable(
-      SerializableCharts<G, C> sCharts, ArgumentModel model, CudaTimingStats stats) throws Exception {
-    final int total = sCharts.size();
-    final int numChunks = Math.max(1, (total + MAX_SENTENCES_PER_CHUNK - 1) / MAX_SENTENCES_PER_CHUNK);
-    final List<ChunkSlot> chunks = new ArrayList<>(numChunks);
+  private static <G extends Grammar, C extends Chart<G>> CudaForestPlan buildShardedPlan(
+      SerializableCharts<G, C> storedCharts, ArgumentModel model, CudaTimingStats stats) throws Exception {
+    int total = storedCharts.size();
+    int batchSize = Configuration.cudaBatchSentences;
+    int numChunks = (int) ((total + (long) batchSize - 1) / batchSize);
+    CudaForestPlan plan = new CudaForestPlan(storedCharts.getStructureVersion(), model, total, numChunks);
+    try {
+      for (int start = 0; start < total; ) {
+        int end = start + Math.min(batchSize, total - start);
+        CudaForestBatch batch = storedCharts.spillsToDisk()
+            ? null : cacheBatch(storedCharts, model, stats, plan, start, end);
+        if (batch == null) {
+          plan.streamingChunks++;
+        }
+        plan.chunks.add(new ChunkSlot(start, end, batch));
+        start = end;
+      }
+      return plan;
+    } catch (Exception | Error e) {
+      plan.close();
+      throw e;
+    }
+  }
 
-    int totalNodes = 0;
-    int totalInternal = 0;
-    int totalEdges = 0;
-    int totalInEdges = 0;
-    int maxBotLvl = 0;
-    int maxTopLvl = 0;
-    int maxProbParams = 0;
-    int maxCountSlots = 0;
-    int maxEdgeTypes = 0;
-    int maxChunkSentences = 0;
-    int vramChunks = 0;
-    int hostChunks = 0;
-    int streamChunks = 0;
-
-    for (int start = 0; start < total; start += MAX_SENTENCES_PER_CHUNK) {
-      int end = Math.min(total, start + MAX_SENTENCES_PER_CHUNK);
-      long t0 = System.nanoTime();
-      CudaForestBatch chunk = CudaForestEncoder.encodeRange(sCharts, start, end, model);
-      long t1 = System.nanoTime();
-      stats.forestDecodeEncodeNs += (t1 - t0);
-
-      totalNodes += chunk.getNumNodes();
-      totalInternal += chunk.getNumInternalNodes();
-      totalEdges += chunk.getNumEdges();
-      totalInEdges += chunk.getNumInEdges();
-      if (chunk.getMaxBottomLevel() > maxBotLvl) maxBotLvl = chunk.getMaxBottomLevel();
-      if (chunk.getMaxTopLevel() > maxTopLvl) maxTopLvl = chunk.getMaxTopLevel();
-      if (chunk.getNumProbParams() > maxProbParams) maxProbParams = chunk.getNumProbParams();
-      if (chunk.getNumCountSlots() > maxCountSlots) maxCountSlots = chunk.getNumCountSlots();
-      if (chunk.getNumEdgeTypes() > maxEdgeTypes) maxEdgeTypes = chunk.getNumEdgeTypes();
-      if (chunk.getNumSentences() > maxChunkSentences) maxChunkSentences = chunk.getNumSentences();
-
-      long neededVram = chunk.estimateDeviceTopologyBytes();
+  private static <G extends Grammar, C extends Chart<G>> CudaForestBatch cacheBatch(
+      SerializableCharts<G, C> storedCharts, ArgumentModel model, CudaTimingStats stats,
+      CudaForestPlan plan, int start, int end) throws Exception {
+    long t0 = System.nanoTime();
+    CudaForestBatch batch = CudaForestEncoder.encodeRange(storedCharts, start, end, model);
+    stats.forestDecodeEncodeNs += (System.nanoTime() - t0);
+    plan.recordBatch(batch);
+    try {
+      long neededVram = batch.estimateDeviceTopologyBytes();
       long freeVram = CudaNativeBridge.getFreeDeviceMemoryBytes();
       if (freeVram - neededVram >= VRAM_RESERVE_BYTES) {
         long u0 = System.nanoTime();
-        chunk.ensureUploaded();
-        chunk.releaseHostTopologyAfterUpload();
-        long u1 = System.nanoTime();
-        stats.gpuBatchUploadNs += (u1 - u0);
-        chunks.add(new ChunkSlot(start, end, chunk));
-        vramChunks++;
-      } else {
-        Runtime rt = Runtime.getRuntime();
-        long freeHeap = rt.maxMemory() - (rt.totalMemory() - rt.freeMemory());
-        if (freeHeap < HEAP_RESERVE_BYTES) {
-          System.gc();
-          freeHeap = rt.maxMemory() - (rt.totalMemory() - rt.freeMemory());
-        }
-        if (freeHeap >= HEAP_RESERVE_BYTES) {
-          chunk.setPermanentOnDevice(false);
-          chunks.add(new ChunkSlot(start, end, chunk));
-          hostChunks++;
-        } else {
-          chunk.close();
-          chunks.add(new ChunkSlot(start, end, null));
-          streamChunks++;
-        }
+        batch.ensureUploaded();
+        batch.releaseHostTopologyAfterUpload();
+        stats.gpuBatchUploadNs += (System.nanoTime() - u0);
+        plan.vramResidentChunks++;
+        return batch;
       }
-    }
 
-    return new CudaForestPlan(
-        sCharts.getStructureVersion(),
-        Configuration.ignorePunctuation,
-        Configuration.softBracketConstraints,
-        Configuration.softEntityNConstraints,
-        model.getClass(),
-        model instanceof CCGInduction.models.HDPArgumentModel,
-        ArgumentModel.isLexicalized(),
-        chunks,
-        total,
-        totalNodes,
-        totalInternal,
-        totalEdges,
-        totalInEdges,
-        maxBotLvl,
-        maxTopLvl,
-        maxProbParams,
-        maxCountSlots,
-        maxEdgeTypes,
-        maxChunkSentences,
-        vramChunks,
-        hostChunks,
-        streamChunks);
+      Runtime rt = Runtime.getRuntime();
+      long freeHeap = rt.maxMemory() - (rt.totalMemory() - rt.freeMemory());
+      if (freeHeap < HEAP_RESERVE_BYTES) {
+        System.gc();
+        freeHeap = rt.maxMemory() - (rt.totalMemory() - rt.freeMemory());
+      }
+      if (freeHeap >= HEAP_RESERVE_BYTES) {
+        plan.hostResidentChunks++;
+        return batch;
+      }
+      batch.close();
+      return null;
+    } catch (RuntimeException | Error e) {
+      batch.close();
+      throw e;
+    }
   }
 }

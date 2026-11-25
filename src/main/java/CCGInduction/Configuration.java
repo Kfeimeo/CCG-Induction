@@ -228,6 +228,8 @@ public strictfp final class Configuration implements Serializable {
    * Backend used for Inside-Outside computation (cpu or cuda)
    */
   public static IOBackend ioBackend = IOBackend.cpu;
+  public static boolean chartSpillToDisk = false;
+  public static int cudaBatchSentences = 200;
 
   /**
    * Whether to print all intermediate model files
@@ -394,6 +396,15 @@ public strictfp final class Configuration implements Serializable {
         break;
       case "iobackend":
         ioBackend = IOBackend.valueOf(val.trim().toLowerCase());
+        break;
+      case "chartspilltodisk":
+        chartSpillToDisk = Boolean.parseBoolean(val);
+        break;
+      case "cudabatchsentences":
+        cudaBatchSentences = Integer.parseInt(val);
+        if (cudaBatchSentences < 1) {
+          throw new IllegalArgumentException("cudaBatchSentences must be positive");
+        }
         break;
       case "ignorepunctuation":
         ignorePunctuation = Boolean.parseBoolean(val);
@@ -586,6 +597,8 @@ public strictfp final class Configuration implements Serializable {
     // // SYSTEM ////
     printConfig("threadCount", threadCount, "Number of threads to use");
     printConfig("ioBackend", ioBackend.toString(), "Inside-Outside backend: cpu or cuda");
+    printConfig("chartSpillToDisk", chartSpillToDisk, "Store parsed training charts in a temporary disk file");
+    printConfig("cudaBatchSentences", cudaBatchSentences, "Maximum sentences per serialized CUDA batch");
     ////  Push Notification ////
     printConfig("api_key", api_key, "API Key for push notification from notifymyandroid.com");
 
