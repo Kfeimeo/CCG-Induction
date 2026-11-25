@@ -41,7 +41,7 @@ public class ArgumentBackPointer extends BackPointer<Grammar> {
    *
    * @return int
    */
-  final long combinator() {
+  public final long combinator() {
     return combinator;
   }
 
@@ -59,7 +59,7 @@ public class ArgumentBackPointer extends BackPointer<Grammar> {
    *
    * @return int
    */
-  final long Y() {
+  public final long Y() {
     return Y;
   }
 

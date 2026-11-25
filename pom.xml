@@ -8,6 +8,10 @@
     <artifactId>CCGInduction</artifactId>
     <version>1.0</version>
 
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>com.google.code.gson</groupId>
@@ -35,6 +39,7 @@
                 <configuration>
                     <source>1.8</source>
                     <target>1.8</target>
+                    <encoding>UTF-8</encoding>
                 </configuration>
             </plugin>
             <plugin>
@@ -46,6 +51,9 @@
                         <manifest>
                             <mainClass>CCGInduction.Main</mainClass>
                         </manifest>
+                        <manifestEntries>
+                            <Add-Opens>java.base/java.lang java.base/java.lang.reflect java.base/java.util java.base/java.util.concurrent java.base/java.util.concurrent.atomic java.base/java.math java.base/java.io java.base/java.net java.base/java.nio java.base/java.text java.desktop/java.awt java.desktop/java.awt.geom</Add-Opens>
+                        </manifestEntries>
                     </archive>
                 </configuration>
             </plugin>
@@ -56,6 +64,9 @@
                         <manifest>
                             <mainClass>CCGInduction.Main</mainClass>
                         </manifest>
+                        <manifestEntries>
+                            <Add-Opens>java.base/java.lang java.base/java.lang.reflect java.base/java.util java.base/java.util.concurrent java.base/java.util.concurrent.atomic java.base/java.math java.base/java.io java.base/java.net java.base/java.nio java.base/java.text java.desktop/java.awt java.desktop/java.awt.geom</Add-Opens>
+                        </manifestEntries>
                     </archive>
                     <descriptorRefs>
                         <descriptorRef>jar-with-dependencies</descriptorRef>

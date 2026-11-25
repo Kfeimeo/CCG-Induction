@@ -29,7 +29,7 @@ public class CountsArray implements Serializable {
    * @param pair Conditioning variables and outcome
    * @param v  Value, or amount to increment
    */
-  public final void add(Distribution d, CondOutcomePair pair, double v) {
+  public void add(Distribution d, CondOutcomePair pair, double v) {
     if (v == Log.ZERO) {
       throw new Log.MathException(d.toString() + "\tAdding count of ZERO");
     }

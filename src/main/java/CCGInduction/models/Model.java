@@ -5,6 +5,7 @@ import CCGInduction.ccg.CCGAtomic;
 import CCGInduction.data.Tagset;
 import CCGInduction.grammar.*;
 import CCGInduction.learning.*;
+import CCGInduction.learning.cuda.CudaInsideOutside;
 import CCGInduction.parser.BackPointer;
 import CCGInduction.parser.Chart;
 import CCGInduction.parser.ChartItem;
@@ -418,6 +419,10 @@ public strictfp abstract class Model<G extends Grammar> implements Externalizabl
    */
   public static <G extends Grammar, C extends Chart<G>> void InsideOutside(
           Charts<G, C> charts, Model<G> model, double threshold) throws Exception {
+    if (Configuration.ioBackend == Configuration.IOBackend.cuda) {
+      CudaInsideOutside.runInsideOutside(charts, model, threshold);
+      return;
+    }
     Logger.timestamp("Inside-Outside");
     double spll = Log.ZERO;
     ArrayList<Exception> exceptions = new ArrayList<>();

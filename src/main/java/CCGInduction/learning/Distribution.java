@@ -135,7 +135,7 @@ public class Distribution implements Serializable {
    * @param cond_outcome  Pair of conditioning variables and outcome
    * @return P( outcome given cond ) Probability
    */
-  Double P(CondOutcomePair cond_outcome) {
+  public Double P(CondOutcomePair cond_outcome) {
     return Probabilities.get(cond_outcome);
   }
 

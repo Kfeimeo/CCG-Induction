@@ -212,6 +212,12 @@ public class HDPArgumentModel extends ArgumentModel {
   @Override
   public void count(ChartItem<Grammar> parent, BackPointer<Grammar> backPointer, double countValue,
                     CountsArray countsArray) {
+    countForEncoding(parent, backPointer, countValue, countsArray, lexicalized, lexicalTransition);
+  }
+
+  @Override
+  public void countForEncoding(ChartItem<Grammar> parent, BackPointer<Grammar> backPointer, double countValue,
+                               CountsArray countsArray, boolean lexicalizedFlag, boolean lexicalTransitionFlag) {
     ArgumentBackPointer ca = (ArgumentBackPointer) backPointer;
     if(!Configuration.ignorePunctuation &&
         (backPointer.rule.Type == Rule_Type.FW_PUNCT || backPointer.rule.Type == Rule_Type.BW_PUNCT)) {
@@ -220,7 +226,7 @@ public class HDPArgumentModel extends ArgumentModel {
     }
 
     long rt = ca.Type();
-    if (lexicalTransition && rt == LEX) {
+    if (lexicalTransitionFlag && rt == LEX) {
       countsArray.add(p_Word, emitWord_cond(parent), parent.word(), countValue);
       countsArray.add(base_Words, new CondOutcomePair(parent.word(),BETA_array), countValue);
     } else {

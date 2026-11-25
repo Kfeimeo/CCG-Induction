@@ -33,6 +33,8 @@ public abstract class SerializableCharts<G extends Grammar, T extends Chart<G>> 
   private final AtomicInteger total = new AtomicInteger(0);
   private final AtomicInteger current_index = new AtomicInteger(0);
   private boolean read_from_memory = false;
+  private transient long structureVersion = 0;
+  private transient AutoCloseable cudaForestCache = null;
   /**
    * Creates container for Chart objects which are serializable.  Data is pulled
    * from Sentences object
@@ -78,6 +80,54 @@ public abstract class SerializableCharts<G extends Grammar, T extends Chart<G>> 
     total.set(0);
     reset_index();
     read_from_memory = false;
+    invalidateCudaForestCache();
+  }
+
+  public boolean isReadFromMemory() {
+    return read_from_memory;
+  }
+
+  public synchronized long getStructureVersion() {
+    return structureVersion;
+  }
+
+  public synchronized AutoCloseable getCudaForestCache() {
+    return cudaForestCache;
+  }
+
+  public synchronized void setCudaForestCache(AutoCloseable cache) {
+    if (this.cudaForestCache != null && this.cudaForestCache != cache) {
+      try {
+        this.cudaForestCache.close();
+      } catch (Exception ignored) {
+      }
+    }
+    this.cudaForestCache = cache;
+  }
+
+  private synchronized void invalidateCudaForestCache() {
+    structureVersion++;
+    if (cudaForestCache != null) {
+      try {
+        cudaForestCache.close();
+      } catch (Exception ignored) {
+      }
+      cudaForestCache = null;
+    }
+  }
+
+  public T deserializeAt(int index) throws Exception {
+    if (!read_from_memory || index < 0 || index >= this.total.get()) {
+      return null;
+    }
+    Logger.percent(index);
+    byte[] next = this.saved_data[index];
+    BufferedInputStream BIS = new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(next)));
+    FSTObjectInput ois = conf.get().getObjectInput(BIS);
+    @SuppressWarnings("unchecked")
+    T chart = (T) ois.readObject();
+    BIS.close();
+    return chart;
   }
 
   @Override
@@ -133,6 +183,7 @@ public abstract class SerializableCharts<G extends Grammar, T extends Chart<G>> 
       this.saved_data[offset + i] = new_data.get(i);
     }
     this.total.set(this.saved_data.length);
+    invalidateCudaForestCache();
   }
 
   /**
@@ -146,6 +197,7 @@ public abstract class SerializableCharts<G extends Grammar, T extends Chart<G>> 
     System.arraycopy(moreCharts.saved_data, 0,
         this.saved_data, offset, moreCharts.saved_data.length);
     this.total.set(this.saved_data.length);
+    invalidateCudaForestCache();
   }
 
 }

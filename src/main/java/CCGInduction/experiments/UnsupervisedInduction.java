@@ -88,6 +88,14 @@ public class UnsupervisedInduction extends Experiment<Grammar> {
         grammar.print("InducedGrammar.gz");
         model.printLexicon();
         break;
+      case IOneToken:
+        GrammarInductionFromTags.induceOneTokenAtATime(grammar, training_sentences,
+            readCatsForTag, Configuration.oneTokenRounds);
+        if (grammar.newLexCats.values().stream().anyMatch(cats -> !cats.isEmpty()))
+          grammar.incorporateNewRules();
+        grammar.print("InducedGrammar.gz");
+        model.printLexicon();
+        break;
       case ITr:
         // When we parse, remember to induceFromTrees
         induceFromTrees += 1;

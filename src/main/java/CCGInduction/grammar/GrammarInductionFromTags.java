@@ -7,12 +7,14 @@ import CCGInduction.ccg.Direction;
 import CCGInduction.ccg.InducedCAT;
 import CCGInduction.data.POS;
 import CCGInduction.data.Sentence;
+import CCGInduction.data.Sentences;
 import CCGInduction.data.Tagset;
 import CCGInduction.models.Model;
 import CCGInduction.utils.IntPair;
 import CCGInduction.utils.Mapper;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -47,6 +49,10 @@ public class GrammarInductionFromTags extends Mapper<Grammar, InductionChart<Gra
   public synchronized void setup() {
     if (setup.get())
       return;
+    collectSeeds(grammar);
+  }
+
+  private static void collectSeeds(Grammar grammar) {
     for (POS tag : Tagset.tags()) {
       if(!Tagset.Punct(tag)) {
         ConcurrentHashMap<InducedCAT, Boolean> cats = grammar.LexCats.get(tag);
@@ -75,7 +81,7 @@ public class GrammarInductionFromTags extends Mapper<Grammar, InductionChart<Gra
       for (int i = 0; i < sent.length_noP() - 1; i++) {
         POS curT = sent.getNP(i).tag();
         POS nextT = sent.getNP(i + 1).tag();
-        if (!Tagset.CONJ(nextT) && (!Tagset.CONJ(curT) || i == 0)) {
+        if (allowsPair(curT, nextT, i)) {
           if (tagsToInduce.contains(curT)) {
             if (!grammar.LexCats.containsKey(nextT))
               System.err.println(nextT);
@@ -92,50 +98,101 @@ public class GrammarInductionFromTags extends Mapper<Grammar, InductionChart<Gra
     }
   }
 
+  private static boolean allowsPair(POS left, POS right, int leftIndex) {
+    return !Tagset.CONJ(right) && (!Tagset.CONJ(left) || leftIndex == 0);
+  }
+
+  public static void induceOneTokenAtATime(Grammar grammar, Sentences sentences,
+                                            Set<POS> protectedTags, int rounds) {
+    collectSeeds(grammar);
+    try {
+      Sentence sentence;
+      while ((sentence = sentences.next()) != null) {
+        int length = sentence.length_noP();
+        for (int i = 0; i < length; i++) {
+          POS tag = sentence.getNP(i).tag();
+          if (Tagset.Punct(tag) || protectedTags.contains(tag)) continue;
+          POS left = i > 0 ? sentence.getNP(i - 1).tag() : null;
+          POS right = i + 1 < length ? sentence.getNP(i + 1).tag() : null;
+          Set<InducedCAT> leftSeeds = left != null && allowsPair(left, tag, i - 1)
+              ? grammar.LexCats.get(left).keySet() : Collections.emptySet();
+          Set<InducedCAT> rightSeeds = right != null && allowsPair(tag, right, i)
+              ? grammar.LexCats.get(right).keySet() : Collections.emptySet();
+          Set<InducedCAT> induced = induceToken(tag, grammar.LexCats.get(tag).keySet(),
+              leftSeeds, rightSeeds, rounds);
+          for (InducedCAT cat : induced) grammar.newLexCats.get(tag).put(cat, true);
+        }
+      }
+    } finally {
+      sentences.reset_index();
+    }
+  }
+
+  // Neighbours remain at their seed categories even when they share the target POS.
+  private static Set<InducedCAT> induceToken(POS tag, Set<InducedCAT> seeds,
+                                              Set<InducedCAT> leftSeeds, Set<InducedCAT> rightSeeds,
+                                              int rounds) {
+    Set<InducedCAT> local = new HashSet<>(seeds);
+    for (int round = 0; round < rounds; round++) {
+      ConcurrentHashMap<InducedCAT, Boolean> added = new ConcurrentHashMap<>();
+      for (InducedCAT neighbor : leftSeeds)
+        if (!useCFG(neighbor)) extendLeft(neighbor, tag, local, added);
+      for (InducedCAT neighbor : rightSeeds)
+        if (!useCFG(neighbor)) extendRight(tag, neighbor, local, added);
+      added.keySet().removeIf(cat -> !validCategory(cat));
+      if (!local.addAll(added.keySet())) break;
+    }
+    local.removeAll(seeds);
+    return local;
+  }
+
   private void induceLeft(InducedCAT L, POS R) {
     if (!Tagset.Punct(R)) {
-      ConcurrentHashMap<InducedCAT, Boolean> newC_j = grammar.newLexCats.get(R);
-      ConcurrentHashMap<InducedCAT, Boolean> C_j = grammar.LexCats.get(R);
+      extendLeft(L, R, grammar.LexCats.get(R).keySet(), grammar.newLexCats.get(R));
+    }
+  }
 
-      if (C_j.isEmpty()) {
-        Left_Modify(newC_j, L); // return new modifier X\X
-      } else if (!useCFG(L)) {
-        // If j isn't a conjuction or punctuation
-        // X\Y c_j\L
-        // X\X
-        C_j.keySet().stream().filter(c_j -> !useCFG(c_j) || Tagset.CONJ(R)).forEach(
-          c_j -> {
-            if (!Tagset.CONJ(R)) {
-              Left_Arg(newC_j, L, c_j); // X\Y c_j\L
-            }
-            Left_Modify(newC_j, L); // X\X
-        });
-      }
+  private static void extendLeft(InducedCAT L, POS R, Set<InducedCAT> C_j,
+                                 ConcurrentHashMap<InducedCAT, Boolean> newC_j) {
+    if (C_j.isEmpty()) {
+      Left_Modify(newC_j, L); // return new modifier X\X
+    } else if (!useCFG(L)) {
+      // If j isn't a conjuction or punctuation
+      // X\Y c_j\L
+      // X\X
+      C_j.stream().filter(c_j -> !useCFG(c_j) || Tagset.CONJ(R)).forEach(
+        c_j -> {
+          if (!Tagset.CONJ(R)) {
+            Left_Arg(newC_j, L, c_j); // X\Y c_j\L
+          }
+          Left_Modify(newC_j, L); // X\X
+      });
     }
   }
 
   private void induceRight(POS L, InducedCAT R) {
     if (!Tagset.Punct(L)) {
-      ConcurrentHashMap<InducedCAT, Boolean> newC_i = grammar.newLexCats.get(L);
-      ConcurrentHashMap<InducedCAT, Boolean> C_i = grammar.LexCats.get(L);
-      // We are new but R isn't, lets modify him
-      if (C_i.isEmpty()) {
-        Right_Modify(newC_i, R);
-        // We've all been around the block
-      } else if (!useCFG(R)) {
-        // If i isn't a conjunction or punctuation
-        C_i.keySet().stream().filter(c_i -> !useCFG(c_i) || Tagset.CONJ(L)).forEach(
-          c_i -> {
-            if (!Tagset.CONJ(L)) {
-              Right_Arg(newC_i, c_i, R);
-            }
-            Right_Modify(newC_i, R);
-        });
-      }
+      extendRight(L, R, grammar.LexCats.get(L).keySet(), grammar.newLexCats.get(L));
     }
   }
 
-
+  private static void extendRight(POS L, InducedCAT R, Set<InducedCAT> C_i,
+                                  ConcurrentHashMap<InducedCAT, Boolean> newC_i) {
+    // We are new but R isn't, lets modify him
+    if (C_i.isEmpty()) {
+      Right_Modify(newC_i, R);
+      // We've all been around the block
+    } else if (!useCFG(R)) {
+      // If i isn't a conjunction or punctuation
+      C_i.stream().filter(c_i -> !useCFG(c_i) || Tagset.CONJ(L)).forEach(
+        c_i -> {
+          if (!Tagset.CONJ(L)) {
+            Right_Arg(newC_i, c_i, R);
+          }
+          Right_Modify(newC_i, R);
+      });
+    }
+  }
 
   private static boolean useCFG(InducedCAT cat) {
     return cat.D.equals(Direction.None) && (InducedCAT.CONJ(cat) || InducedCAT.PUNC(cat.atom));

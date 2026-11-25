@@ -77,6 +77,8 @@ public strictfp final class Configuration implements Serializable {
    * Allow complex arguments
    */
   public static boolean complexArgs = false;
+  /** Number of local induction rounds per token in IOneToken. */
+  public static int oneTokenRounds = 3;
   /**
    * Allow TOP to complex arguments
    */
@@ -212,10 +214,20 @@ public strictfp final class Configuration implements Serializable {
   public static int testK = 1;
 
   // // SYSTEM ////
+  public enum IOBackend {
+    cpu,
+    cuda
+  }
+
   /**
    * Max allowable threads for parallelization
    */
   public static int threadCount = Math.min(100, Runtime.getRuntime().availableProcessors());
+
+  /**
+   * Backend used for Inside-Outside computation (cpu or cuda)
+   */
+  public static IOBackend ioBackend = IOBackend.cpu;
 
   /**
    * Whether to print all intermediate model files
@@ -380,6 +392,9 @@ public strictfp final class Configuration implements Serializable {
       case "threadcount":
         threadCount = Integer.parseInt(val);
         break;
+      case "iobackend":
+        ioBackend = IOBackend.valueOf(val.trim().toLowerCase());
+        break;
       case "ignorepunctuation":
         ignorePunctuation = Boolean.parseBoolean(val);
         break;
@@ -409,6 +424,10 @@ public strictfp final class Configuration implements Serializable {
         break;
       case "allowxbxbx":
         allowXbXbX = Boolean.parseBoolean(val);
+        break;
+      case "onetokenrounds":
+        oneTokenRounds = Integer.parseInt(val);
+        if (oneTokenRounds < 1) throw new IllegalArgumentException("oneTokenRounds must be positive");
         break;
       case "complexargs":
         complexArgs = Boolean.parseBoolean(val);
@@ -524,6 +543,7 @@ public strictfp final class Configuration implements Serializable {
     printConfig("maxArity", maxArity, "Maximum lexical arity");
     printConfig("maxModArity", maxModArity, "Maximum lexical arity for Modifiers");
     printConfig("induceValidOnly", induceValidOnly, "");
+    printConfig("oneTokenRounds", oneTokenRounds, "Local rounds per token for IOneToken");
     printConfig("complexArgs", complexArgs, "Allow complex arguments");
     printConfig("complexTOP", complexTOP, "Allow TOP to complex arguments ");
     printConfig("ALPHA_SCHEME", ALPHA_SCHEME, "Should hyper-parameters be used as constants or X^a schemes?");
@@ -565,6 +585,7 @@ public strictfp final class Configuration implements Serializable {
     printConfig("CondProb_threshold", CondProb_threshold , "Threshold for discarding categories based on cond prob");
     // // SYSTEM ////
     printConfig("threadCount", threadCount, "Number of threads to use");
+    printConfig("ioBackend", ioBackend.toString(), "Inside-Outside backend: cpu or cuda");
     ////  Push Notification ////
     printConfig("api_key", api_key, "API Key for push notification from notifymyandroid.com");
 

@@ -421,12 +421,26 @@ public class ArgumentModel extends Model<Grammar> {
     return value;
   }
 
+  public PYDistribution getPComb() { return p_Comb; }
+  public PYDistribution getPTag() { return p_Tag; }
+  public PYDistribution getPArg() { return p_Arg; }
+  public PYDistribution getPType() { return p_Type; }
+  public PYDistribution getPWord() { return p_Word; }
+  public PYDistribution getPHasPunct() { return p_HasPunct; }
+  public PYDistribution getPPunct() { return p_Punct; }
+  public static boolean isLexicalized() { return lexicalized; }
+  public static boolean isLexicalTransition() { return lexicalTransition; }
+  public static long getTrueConst() { return TRUE; }
+  public static long getFalseConst() { return FALSE; }
+  public static long getLeftConst() { return LEFT; }
+  public static long getRightConst() { return RIGHT; }
+
   /**
    * Re-weights a constituent based on crossing a bracketing
    * @param cell Cell whose span we're weighting
    * @return Scaling factor
    */
-  double bracketProbability(Cell<?> cell) {
+  public double bracketProbability(Cell<?> cell) {
     if (Configuration.softBracketConstraints) {
       if (!cell.chart.crossingBrackets(cell.X, cell.Y)) {
         return Configuration.softBracketWeightingLog;
@@ -444,7 +458,7 @@ public class ArgumentModel extends Model<Grammar> {
    * @param category Category producing the span
    * @return Weighting factor
    */
-  double entityProbability(Cell<?> cell, long category) {
+  public double entityProbability(Cell<?> cell, long category) {
     if (Configuration.softEntityNConstraints
         && cell.chart.fullEntity(cell.X, cell.Y)) {
       if (InducedCAT.N(grammar.Categories.get(category))) {
@@ -534,6 +548,15 @@ public class ArgumentModel extends Model<Grammar> {
   @Override
   public void count(ChartItem<Grammar> parent, BackPointer<Grammar> backPointer, double countValue,
                     CountsArray countsArray)  {
+    countForEncoding(parent, backPointer, countValue, countsArray, lexicalized, lexicalTransition);
+  }
+
+  /**
+   * Accumulates edge counts using explicit lexicalized/lexicalTransition flags
+   * so offline forest encoding does not mutate shared static state.
+   */
+  public void countForEncoding(ChartItem<Grammar> parent, BackPointer<Grammar> backPointer, double countValue,
+                               CountsArray countsArray, boolean lexicalizedFlag, boolean lexicalTransitionFlag) {
     ArgumentBackPointer ca = (ArgumentBackPointer) backPointer;
 
     if(!Configuration.ignorePunctuation &&
@@ -543,14 +566,14 @@ public class ArgumentModel extends Model<Grammar> {
     }
 
     long rt = ca.Type();
-    if (lexicalTransition) {
+    if (lexicalTransitionFlag) {
       countsArray.add(p_Word, emitWord_cond(parent), parent.word(), countValue);
     } else {
       countsArray.add(p_Type, type_cond(parent), ca.Type(), countValue);
 
       if (rt == LEX) {
         countsArray.add(p_Tag, emit_cond(parent), parent.tag(), countValue);
-        if (lexicalized) {
+        if (lexicalizedFlag) {
           countsArray.add(p_Word, emitWord_cond(parent), parent.word(), countValue);
         }
       } else {
@@ -725,7 +748,7 @@ public class ArgumentModel extends Model<Grammar> {
    * @return Conditioning Variables
    */
   @SuppressWarnings("static-method")
-  CondOutcomePair type_cond(ChartItem<Grammar> parent) {
+  public CondOutcomePair type_cond(ChartItem<Grammar> parent) {
     return new CondOutcomePair(parent.Category);
   }
 
@@ -738,7 +761,7 @@ public class ArgumentModel extends Model<Grammar> {
    * @return Conditioning Variables
    */
   @SuppressWarnings("static-method")
-  CondOutcomePair comb_cond(ChartItem<Grammar> parent, ArgumentBackPointer backPointer) {
+  public CondOutcomePair comb_cond(ChartItem<Grammar> parent, ArgumentBackPointer backPointer) {
     return new CondOutcomePair(parent.Category, backPointer.Type(), backPointer.Y());
   }
 
@@ -749,7 +772,7 @@ public class ArgumentModel extends Model<Grammar> {
    * @return Conditioning Variables
    */
   @SuppressWarnings("static-method")
-  CondOutcomePair emit_cond(ChartItem<Grammar> parent) {
+  public CondOutcomePair emit_cond(ChartItem<Grammar> parent) {
     return new CondOutcomePair(parent.Category);
   }
 
@@ -759,7 +782,7 @@ public class ArgumentModel extends Model<Grammar> {
    * @return Conditioning Variables
    */
   @SuppressWarnings("static-method")
-  CondOutcomePair emitWord_cond(ChartItem<Grammar> parent) {
+  public CondOutcomePair emitWord_cond(ChartItem<Grammar> parent) {
     return new CondOutcomePair(parent.Category);
   }
 
@@ -771,7 +794,7 @@ public class ArgumentModel extends Model<Grammar> {
    * @return Conditioning Variables
    */
   @SuppressWarnings("static-method")
-  CondOutcomePair arg_cond(ChartItem<Grammar> parent, ArgumentBackPointer backPointer) {
+  public CondOutcomePair arg_cond(ChartItem<Grammar> parent, ArgumentBackPointer backPointer) {
     return new CondOutcomePair(parent.Category, backPointer.Type());
   }
 
@@ -887,7 +910,7 @@ public class ArgumentModel extends Model<Grammar> {
    * @param ca Backpointer
    * @return conditioning variables
    */
-  private static CondOutcomePair emitPunct_cond(ChartItem<Grammar> p, ArgumentBackPointer ca) {
+  public static CondOutcomePair emitPunct_cond(ChartItem<Grammar> p, ArgumentBackPointer ca) {
     if(ca.Type() == RIGHT) {
       return new CondOutcomePair(LEFT,punc(ca.rightChild().punc()),p.Category);
     }
@@ -905,7 +928,7 @@ public class ArgumentModel extends Model<Grammar> {
    * @param p punctuation history
    * @return Hashed long values
    */
-  static long punc(Punctuation p){
+  public static long punc(Punctuation p){
     if(p == Punctuation.FW) {
       return FW;
     }
@@ -920,7 +943,7 @@ public class ArgumentModel extends Model<Grammar> {
    * @param ca Backpointer
    * @return Conditioning context
    */
-  private static CondOutcomePair hasPunct_cond(ArgumentBackPointer ca) {
+  public static CondOutcomePair hasPunct_cond(ArgumentBackPointer ca) {
     if(ca.rule.Type.equals(Rule_Type.FW_PUNCT)) {
       return new CondOutcomePair(LEFT,punc(ca.rightChild().punc()));
     }

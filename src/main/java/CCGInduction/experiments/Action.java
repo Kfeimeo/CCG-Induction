@@ -13,6 +13,8 @@ public enum Action {
   MergeTrainTest,
   /** Perform a round of induction on POS tags */
   I,
+  /** Induce one token at a time against frozen POS seeds, then union by POS. */
+  IOneToken,
   /** Perform a round of induction on POS tags and against trees */
   ITr,
   /** Induce Tags ( Baum-Welch ) {@link UnsupervisedInduction} */
