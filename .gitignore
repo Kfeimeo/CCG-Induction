@@ -2,6 +2,6 @@
 hdp-ccg.iml
 .idea
 target
-
+out
 # Experiment-specific files
 out-*
