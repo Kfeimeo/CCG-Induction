@@ -27,12 +27,15 @@ Please don't hesitate to contact me or file bugs.  I have tried to clean up the 
 git clone https://github.com/ybisk/CCG-Induction.git
 ```
 
-### Compiling Maven code ###
-* [Download and Install Maven](http://maven.apache.org/download.cgi)
-* Move into git repo:  ```cd CCG-Induction/ ```
-* Building a jar file: ```mvn package -DskipTests```
+### Build with Maven
 
-All the classes (and files under resources) are in ```target/```
+Install a JDK and [Apache Maven](https://maven.apache.org/download.cgi). From the repository root (the directory containing `pom.xml`), build the executable JAR and run the tests with
+
+```sh
+mvn package
+```
+
+To package without running tests, use `mvn package -DskipTests`. Both commands produce `target/CCGInduction-1.0-jar-with-dependencies.jar`.
 
 ### Running the code ###
 ```java -jar target/CCGInduction-1.0-jar-with-dependencies.jar```
