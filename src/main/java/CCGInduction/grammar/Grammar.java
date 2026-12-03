@@ -324,6 +324,28 @@ public class Grammar implements Serializable {
     M_NT = NT(M);
     QP_NT = NT(QP);
     conj_NT = NT(conj);
+    if (Configuration.englishPhraseSeeds) {
+      InducedCAT np = new InducedCAT(InducedCAT.NP);
+      createRule(TOP, NT(np), Rule_Type.TYPE_TOP);
+      createRule(TOP, NT(S.backward(np)), Rule_Type.TYPE_TOP);
+      createRule(TOP, NT(S.forward(np)), Rule_Type.TYPE_TOP);
+      for (POS tag : Tagset.tags()) {
+        switch (tag.toString()) {
+          case "PRP":
+          case "NNP":
+          case "NNPS":
+            createRule(NT(np), Lex(tag.toString()), Rule_Type.PRODUCTION);
+            break;
+          case "DT":
+            createRule(NT(np.forward(N)), Lex(tag.toString()), Rule_Type.PRODUCTION);
+            break;
+          case "IN":
+            createRule(P_NT, Lex(tag.toString()), Rule_Type.PRODUCTION);
+            createRule(NT(P.forward(np)), Lex(tag.toString()), Rule_Type.PRODUCTION);
+            break;
+        }
+      }
+    }
     // Include ``prior knowledge"
     for (POS t : Tagset.noun()) {
       createRule(N_NT, Lex(t.toString()), Rule_Type.PRODUCTION);

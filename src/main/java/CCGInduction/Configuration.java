@@ -82,6 +82,7 @@ public strictfp final class Configuration implements Serializable {
   /**
    * Allow TOP to complex arguments
    */
+  public static boolean englishPhraseSeeds = false;
   public static boolean complexTOP = false;
   /**
    * Raise variational hyperparameter to n
@@ -443,6 +444,9 @@ public strictfp final class Configuration implements Serializable {
       case "complexargs":
         complexArgs = Boolean.parseBoolean(val);
         break;
+      case "englishphraseseeds":
+        englishPhraseSeeds = Boolean.parseBoolean(val);
+        break;
       case "complextop":
         complexTOP = Boolean.parseBoolean(val);
         break;
@@ -556,6 +560,7 @@ public strictfp final class Configuration implements Serializable {
     printConfig("induceValidOnly", induceValidOnly, "");
     printConfig("oneTokenRounds", oneTokenRounds, "Local rounds per token for IOneToken");
     printConfig("complexArgs", complexArgs, "Allow complex arguments");
+    printConfig("englishPhraseSeeds", englishPhraseSeeds, "Seed English NP and PP categories");
     printConfig("complexTOP", complexTOP, "Allow TOP to complex arguments ");
     printConfig("ALPHA_SCHEME", ALPHA_SCHEME, "Should hyper-parameters be used as constants or X^a schemes?");
     printConfig("alphaPower", Arrays.toString(alphaPower), "Raise variational hyperparameter to n");
@@ -597,7 +602,7 @@ public strictfp final class Configuration implements Serializable {
     // // SYSTEM ////
     printConfig("threadCount", threadCount, "Number of threads to use");
     printConfig("ioBackend", ioBackend.toString(), "Inside-Outside backend: cpu or cuda");
-    printConfig("chartSpillToDisk", chartSpillToDisk, "Store parsed training charts in a temporary disk file");
+    printConfig("chartSpillToDisk", chartSpillToDisk, "Force disk storage for training charts (otherwise automatic)");
     printConfig("cudaBatchSentences", cudaBatchSentences, "Maximum sentences per serialized CUDA batch");
     ////  Push Notification ////
     printConfig("api_key", api_key, "API Key for push notification from notifymyandroid.com");

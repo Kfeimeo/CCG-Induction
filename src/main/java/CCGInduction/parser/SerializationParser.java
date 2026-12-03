@@ -2,10 +2,9 @@ package CCGInduction.parser;
 
 import CCGInduction.grammar.Grammar;
 import CCGInduction.models.Model;
-import org.nustaq.serialization.FSTConfiguration;
-import org.nustaq.serialization.FSTObjectOutput;
 
 import java.io.BufferedOutputStream;
+import java.io.ObjectOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.zip.GZIPOutputStream;
@@ -20,13 +19,7 @@ import java.util.zip.GZIPOutputStream;
  */
 public class SerializationParser<G extends Grammar, C extends Chart<G>> extends Parser<G,C> {
 
-  // Thread-local Fast Serialization configuration
-  private final ArrayList<byte[]> serialized_data = new ArrayList<>();
   private final SerializableCharts<G, C> storedCharts;
-  static final ThreadLocal<FSTConfiguration> conf = new ThreadLocal() {
-    public FSTConfiguration initialValue() {
-      return FSTConfiguration.createDefaultConfiguration();
-    }};
 
   /**
    * Parses and then serializes and stores (in the original charts
@@ -52,26 +45,12 @@ public class SerializationParser<G extends Grammar, C extends Chart<G>> extends 
     chart.cleanForest(localModel.Test);
     if (chart.success()) {
       ByteArrayOutputStream bos = new ByteArrayOutputStream();
-      try (BufferedOutputStream buffered = new BufferedOutputStream(new GZIPOutputStream(bos))) {
-        FSTObjectOutput oos = conf.get().getObjectOutput(buffered);
+      try (BufferedOutputStream buffered = new BufferedOutputStream(new GZIPOutputStream(bos));
+           ObjectOutputStream oos = new ObjectOutputStream(buffered)) {
         oos.writeObject(chart);
-        oos.flush();
       }
-      byte[] data = bos.toByteArray();
-      if (storedCharts.spillsToDisk()) {
-        storedCharts.appendToSpill(data);
-      } else {
-        serialized_data.add(data);
-      }
+      storedCharts.appendChart(bos.toByteArray());
     }
-  }
-
-  @Override
-  protected void reduce() throws Exception {
-    if (!storedCharts.spillsToDisk()) {
-      storedCharts.addData(serialized_data);
-    }
-    super.reduce();
   }
 
   @Override

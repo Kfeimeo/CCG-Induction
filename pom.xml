@@ -19,11 +19,6 @@
             <version>2.2.4</version>
         </dependency>
         <dependency>
-            <groupId>de.ruedigermoeller</groupId>
-            <artifactId>fst</artifactId>
-            <version>2.16</version>
-        </dependency>
-        <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
             <version>4.11</version>
@@ -51,9 +46,6 @@
                         <manifest>
                             <mainClass>CCGInduction.Main</mainClass>
                         </manifest>
-                        <manifestEntries>
-                            <Add-Opens>java.base/java.lang java.base/java.lang.reflect java.base/java.util java.base/java.util.concurrent java.base/java.util.concurrent.atomic java.base/java.math java.base/java.io java.base/java.net java.base/java.nio java.base/java.text java.desktop/java.awt java.desktop/java.awt.geom</Add-Opens>
-                        </manifestEntries>
                     </archive>
                 </configuration>
             </plugin>
@@ -64,9 +56,6 @@
                         <manifest>
                             <mainClass>CCGInduction.Main</mainClass>
                         </manifest>
-                        <manifestEntries>
-                            <Add-Opens>java.base/java.lang java.base/java.lang.reflect java.base/java.util java.base/java.util.concurrent java.base/java.util.concurrent.atomic java.base/java.math java.base/java.io java.base/java.net java.base/java.nio java.base/java.text java.desktop/java.awt java.desktop/java.awt.geom</Add-Opens>
-                        </manifestEntries>
                     </archive>
                     <descriptorRefs>
                         <descriptorRef>jar-with-dependencies</descriptorRef>

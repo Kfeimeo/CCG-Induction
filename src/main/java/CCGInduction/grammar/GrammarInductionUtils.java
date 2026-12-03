@@ -31,7 +31,7 @@ class GrammarInductionUtils {
       return false;
     }
     // N is not allowed to take arguments
-    if (InducedCAT.N(Base)) {
+    if (InducedCAT.N(Base) || InducedCAT.NP(Base)) {
       return false;
     }
     // conj is not allowed to be an argument

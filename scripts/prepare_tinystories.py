@@ -15,7 +15,7 @@ import json
 import os
 import random
 from pathlib import Path
-from typing import Iterable, List, Tuple
+from typing import Iterable, List, Optional, Tuple
 
 import nltk
 from nltk.tag.mapping import map_tag
@@ -154,23 +154,23 @@ def sample_sentences(
     stories: Iterable[str],
     num_sentences: int,
     seed: int,
-    max_scan_stories: int,
+    max_scan_stories: Optional[int],
 ) -> List[str]:
-    """Collect sentences from stories and randomly sample `num_sentences`."""
+    """Collect sentences from stories and randomly sample `num_sentences` (<= 0 means all)."""
     rng = random.Random(seed)
     pool: List[str] = []
     for i, story in enumerate(stories):
-        if i >= max_scan_stories:
+        if max_scan_stories is not None and max_scan_stories > 0 and i >= max_scan_stories:
             break
         for sent in nltk.sent_tokenize(story):
             sent = sent.strip()
             if sent:
                 pool.append(sent)
-        # Keep memory bounded while ensuring enough diversity
-        if len(pool) >= num_sentences * 5 and i >= 10000:
+        # Keep memory bounded when subsampling while ensuring enough diversity
+        if num_sentences > 0 and len(pool) >= num_sentences * 5 and i >= 10000:
             break
 
-    if len(pool) <= num_sentences:
+    if num_sentences <= 0 or len(pool) <= num_sentences:
         rng.shuffle(pool)
         return pool
     return rng.sample(pool, num_sentences)
@@ -221,14 +221,20 @@ def main() -> None:
         help="Path to local TinyStories file (.txt, .jsonl, .json, .parquet, or .gz). "
              "If omitted, streams from HuggingFace `roneneldan/TinyStories`.",
     )
-    parser.add_argument("--num-sentences", type=int, default=20000, help="Total sentences to sample.")
+    parser.add_argument(
+        "--num-sentences",
+        type=int,
+        default=2000,
+        help="Total sentences to sample (set to 0 or negative to use the full dataset).",
+    )
     parser.add_argument("--val-ratio", type=float, default=0.1, help="Validation split ratio.")
     parser.add_argument("--seed", type=int, default=42, help="Random seed.")
     parser.add_argument(
         "--max-scan-stories",
         type=int,
-        default=50000,
-        help="Max number of stories to scan before sampling.",
+        default=None,
+        help="Max number of stories to scan before sampling (defaults to 50000 when "
+             "--num-sentences > 0, or unlimited when --num-sentences <= 0).",
     )
     parser.add_argument(
         "--out-dir",
@@ -245,12 +251,19 @@ def main() -> None:
     else:
         stories = iter_stories_from_hf(split="train")
 
-    print(f"Sampling {args.num_sentences} sentences...")
+    max_scan_stories = args.max_scan_stories
+    if max_scan_stories is None and args.num_sentences > 0:
+        max_scan_stories = 50000
+
+    if args.num_sentences <= 0:
+        print("Collecting all sentences from the full dataset...")
+    else:
+        print(f"Sampling {args.num_sentences} sentences...")
     sentences = sample_sentences(
         stories,
         num_sentences=args.num_sentences,
         seed=args.seed,
-        max_scan_stories=args.max_scan_stories,
+        max_scan_stories=max_scan_stories,
     )
 
     val_count = max(1, int(len(sentences) * args.val_ratio))

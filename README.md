@@ -48,7 +48,7 @@ All the classes (and files under resources) are in ```target/```
 	    java -cp CCGInduction.jar CCGInduction.utils.ConvertFromAUTO
 	    java -cp CCGInduction.jar CCGInduction.utils.ComputeLexicon
 
-> **Note for JDK 11+ / JDK 17–25**: `fst:2.16` chart serialization uses reflective access to JDK internals. The packaged `target/CCGInduction-1.0-jar-with-dependencies.jar` already embeds the required `Add-Opens` entry in `META-INF/MANIFEST.MF`, so `java -jar ...` works directly on JDK 8 through JDK 25 without extra flags. When running via `java -cp` or `mvn test` on JDK 11+, pass `--add-opens` flags for `java.base` (`java.lang`, `java.lang.reflect`, `java.util`, `java.util.concurrent`, `java.util.concurrent.atomic`, `java.math`, `java.io`, `java.net`, `java.nio`, `java.text`) and `java.desktop` (`java.awt`, `java.awt.geom`) to `ALL-UNNAMED`.
+Training charts use standard Java object streams with GZIP compression.
 
 ### Inside-Outside Backends (`ioBackend=cpu|cuda`) ###
 
@@ -89,10 +89,10 @@ To enable `ioBackend=cuda`, build the native JNI + CUDA library (`ccg_cuda_io`) 
 #### Large training corpora
 
 ```powershell
-java -jar target/CCGInduction-1.0-jar-with-dependencies.jar config/Config.TinyStories.properties ioBackend=cuda chartSpillToDisk=true cudaBatchSentences=16 threadCount=4 folder=out/ExperimentOutput_TinyStories_LowMemory
+java -jar target/CCGInduction-1.0-jar-with-dependencies.jar config/Config.TinyStories.properties ioBackend=cuda cudaBatchSentences=16 threadCount=4 folder=out/ExperimentOutput_TinyStories_LowMemory
 ```
 
-- `chartSpillToDisk=true` writes compressed training charts to a temporary file. It works with CPU and CUDA. Use `-Djava.io.tmpdir=...` before `-jar` to select a drive with enough free space.
+- Compressed training charts move to a temporary file when available JVM heap falls below 25% during storage. Set `chartSpillToDisk=true` to force disk storage from the start. It works with CPU and CUDA. Use `-Djava.io.tmpdir=...` before `-jar` to select a drive with enough free space.
 - CUDA reads and encodes one batch at a time in this mode. Smaller `cudaBatchSentences` values reduce peak batch memory. Every EM iteration still processes the full set of parsed charts before updating the model.
 - If parsing itself runs out of memory, lower `threadCount` to reduce concurrent forests. Lowering `longestSentence` also reduces forest size and excludes longer sentences from training. The raw training sentences, grammar, and model still occupy JVM heap.
 
