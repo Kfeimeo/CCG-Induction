@@ -6,3 +6,6 @@ out
 # Experiment-specific files
 out-*
 /out/
+
+# C++ port
+/cpp/build/
