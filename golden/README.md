@@ -38,6 +38,7 @@ is validated against them.
 | `cats.jsonl.gz` | category strings: parsing (`InducedCAT.valueOf`) with hash and properties, the string rewrites of `CCGCategoryUtilities`, and all pairwise equalities and generalised compositions |
 | `nf.jsonl.gz` | complete truth tables of the unary and binary normal-form constraints (`NF`) for every normal form, rule type and arity 0-3 |
 | `ccgcat.jsonl.gz` | derivation steps on `CCGcat` feature structures (the scripts of `CCGcatTest`, coordination under every CoNLL dependency style, random steps): operation, arguments, and a full dump of the result and of the arguments afterwards, shared objects included |
+| `trees.jsonl.gz` | derivations in AUTO format (`golden/data/trees.auto`: those of `ChartTest` and `TreeTest` plus parses the golden experiments produced), read one after the other into one grammar: the tree with spans, heads and rules, its CCG dependencies, its CoNLL dependencies under each convention for coordination, and the chart a supervised parse makes of it |
 
 Forest records are canonical: sentences are ordered by id, items by
 (span length, start, category, type, arity, punctuation) and back-pointers by

@@ -53,7 +53,10 @@ port's results in the layout of the reference data, and
 | `ccgi/grammar/induction.hpp` | `GrammarInductionUtils`, `GrammarInductionFromTags` | induction from tag neighbours, also one token at a time |
 | `ccgi/grammar/combinator.hpp` | rule creation in `parser.InductionParser` | which rule, if any, combines two categories under a parse action |
 | `ccgi/parser/chart.hpp` | `parser.Chart`, `CoarseToFineChart`, `Cell`, `ChartItem`, `BackPointer`, `Punctuation` | the packed forest of a sentence in a memory arena of its own (`std::pmr`); span constraints, pruning to what TOP reaches |
-| `ccgi/parser/induction_parser.hpp` | `parser.CYKParser`, `InductionParser`, `InductionChart.getLex`, `Grammar.combine` | single-threaded CYK parsing that extends the grammar while training; `parse_corpus` is the parse step of the training regimen |
+| `ccgi/parser/induction_parser.hpp` | `parser.CYKParser`, `InductionParser`, `InductionChart.getLex`, `Grammar.combine` | single-threaded CYK parsing that extends the grammar while training, charts from given derivations (`fromAUTO`); `parse_corpus` is the parse step of the training regimen |
+| `ccgi/parser/tree.hpp` | `grammar.Tree` | a derivation read from the AUTO format; CoNLL heads |
+| `ccgi/parser/dependencies.hpp` | `Chart.featureStructure`, `CCGdependencies`, `CoNLLdependencies` | feature structures bottom up, then the dependencies they filled |
+| `ccgi/data/auto_format.hpp` | AUTO helpers of `CCGCategoryUtilities`, `Sentence(AUTO)` | leaves of a derivation, its sentence; `Sentences` reads AUTO corpora |
 
 Deliberate differences from the Java code:
 
@@ -67,8 +70,9 @@ Deliberate differences from the Java code:
   with an exception).
 - `to_lower` follows `Character.toLowerCase` per code point; the
   context-dependent rule for a word-final Greek sigma is not applied.
-- CCGbank AUTO files (`readAUTO`, AUTO corpora, `ConvertFromAUTO`) and
-  `grammar.Tree` are not ported yet: they need the parser's chart and model.
+- Trees are read from derivations only; trees of the best parses of a chart,
+  and writing derivations as AUTO or TeX (`ConvertFromAUTO`), need the
+  model's probabilities and come with it.
 - `CCGcat` raises `CCGcatError` where Java throws a runtime exception
   (`conjunction` there ends the process). Its id counters are process-wide
   atomics; only the equality of ids matters. Unused parts of the Java class

@@ -63,6 +63,7 @@ add_library(ccgi
   src/grammar/normal_form.cpp
   src/grammar/rule.cpp
   src/config/configuration.cpp
+  src/data/auto_format.cpp
   src/data/json_format.cpp
   src/data/sentence.cpp
   src/data/sentences.cpp
@@ -70,7 +71,9 @@ add_library(ccgi
   src/data/word_table.cpp
   src/io/text_file.cpp
   src/parser/chart.cpp
+  src/parser/dependencies.cpp
   src/parser/induction_parser.cpp
+  src/parser/tree.cpp
   src/math/log.cpp
   src/util/hash.cpp
   src/util/java_text.cpp

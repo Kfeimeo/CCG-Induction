@@ -378,8 +378,9 @@ TEST(Sentences, RejectsMalformedInput) {
   data::Sentences bad(r.context(), 1, 20, {shortline.string()});
   EXPECT_THROW(bad.next(), std::runtime_error);
   const auto autofile = write_temp("file.auto", "ID=wsj_0001.1 PARSER=GOLD NUMPARSE=1\n");
-  data::Sentences unsupported(r.context(), 1, 20, {autofile.string()});
-  EXPECT_THROW(unsupported.next(), std::runtime_error);
+  // An AUTO corpus with an id but no derivation holds no sentence.
+  data::Sentences empty(r.context(), 1, 20, {autofile.string()});
+  EXPECT_EQ(empty.next(), nullptr);
   EXPECT_THROW(data::Sentences(r.context(), 1, 20, {"/no/such/corpus"}), std::runtime_error);
   std::filesystem::remove(shortline);
   std::filesystem::remove(autofile);

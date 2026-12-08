@@ -1,5 +1,7 @@
 #include "ccgi/data/sentences.hpp"
 
+#include "ccgi/data/auto_format.hpp"
+
 #include <stdexcept>
 
 #include "ccgi/util/java_text.hpp"
@@ -70,7 +72,13 @@ Sentence* Sentences::read_sentence() {
       sentence->add_word((*words)[i], sentence->json->fbid_for_entity(static_cast<int>(i)), context_);
     }
   } else if (line.front() == 'I') {
-    throw std::runtime_error("AUTO corpora are not supported by the C++ port yet: " + files_[current_file_]);
+    // An AUTO corpus: lines with an ID, each followed by its derivation.
+    do {
+      if (!util::java_trim(line).empty() && line.front() == '(') {
+        sentence = std::make_unique<Sentence>(sentence_from_auto(line, context_));
+        break;
+      }
+    } while (read_line(line));
   } else {
     do {
       if (util::java_trim(line).empty()) {

@@ -22,11 +22,16 @@ class InductionParser {
   InductionParser(grammar::Grammar& grammar, config::Action action);
 
   /// Fills the chart. chart.success() tells whether the sentence has a parse.
+  /// A sentence that comes with derivations gets exactly those, and so does
+  /// every sentence of a supervised parse.
   void parse(Chart& chart);
+  /// The chart of the derivations the sentence came with (Chart.fromAUTO).
+  void from_auto(Chart& chart);
 
   [[nodiscard]] bool test() const noexcept { return test_; }
 
  private:
+  void cyk(Chart& chart);
   void lexical_cell(Chart& chart, int i);
   void binary_cell(Chart& chart, int i, int j);
   void lexical_items(Chart& chart, Cell& cell, int i);

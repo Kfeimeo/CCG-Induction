@@ -26,6 +26,7 @@ add_executable(ccgi_tests
   normal_form_test.cpp
   parser_test.cpp
   text_file_test.cpp
+  tree_test.cpp
   version_test.cpp
 )
 target_link_libraries(ccgi_tests PRIVATE ccgi::ccgi GTest::gtest_main nlohmann_json::nlohmann_json)

@@ -122,6 +122,8 @@ class Chart {
   // ---- cells
   /// Creates the (empty) cell of a span.
   Cell& new_cell(int i, int j);
+  /// The cell of a span, created when it is not there yet.
+  Cell& ensure_cell(int i, int j);
   [[nodiscard]] Cell* cell(int i, int j) const { return cells_.empty() ? nullptr : cells_[index(i, j)]; }
   /// False once the forest was dropped because the sentence did not parse.
   [[nodiscard]] bool has_cells() const noexcept { return !cells_.empty(); }

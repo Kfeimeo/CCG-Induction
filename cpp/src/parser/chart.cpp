@@ -177,6 +177,11 @@ Cell& Chart::new_cell(int i, int j) {
   return *cell;
 }
 
+Cell& Chart::ensure_cell(int i, int j) {
+  Cell* present = cell(i, j);
+  return present != nullptr ? *present : new_cell(i, j);
+}
+
 ChartItem* Chart::new_item(const Cell& cell, std::int64_t category, RuleType type, int arity, Punctuation punc) {
   std::pmr::polymorphic_allocator<> allocator(memory_.get());
   return allocator.new_object<ChartItem>(category, type, arity, punc, cell.x, cell.y, memory_.get());

@@ -452,13 +452,33 @@ std::vector<JsonSentence> JsonSentence::read_conll(const std::filesystem::path& 
   return sentences;
 }
 
+namespace {
+
+// String.format("%-Ns"): padded on the right to N UTF-16 code units.
+std::string left(const std::optional<std::string>& value, std::size_t width) {
+  std::string text = value.value_or("null");
+  std::size_t units = 0;
+  for (const char ch : text) {
+    const auto byte = static_cast<unsigned char>(ch);
+    if ((byte & 0xC0U) != 0x80U) {
+      units += byte >= 0xF0U ? 2 : 1;
+    }
+  }
+  if (units < width) {
+    text.append(width - units, ' ');
+  }
+  return text;
+}
+
+}  // namespace
+
 std::string JsonSentence::parg_string(const std::vector<PargDep>& deps) const {
   std::string out = "<s> " + std::to_string(deps.size()) + "\n";
   for (const PargDep& dep : deps) {
-    out += std::format("{:2d}\t{:2d}\t{:<20}\t{:<2d}\t{:<10}\t{:<10}\t{:<4}\n", dep.dependent, dep.head,
-                       dep.category.value_or("null"), dep.slot,
-                       words->at(static_cast<std::size_t>(dep.dependent)).word.value_or("null"),
-                       words->at(static_cast<std::size_t>(dep.head)).word.value_or("null"), dep.bounded.value_or(""));
+    out += std::format("{:2d}\t{:2d}\t{}\t{:<2d}\t{}\t{}\t{}\n", dep.dependent, dep.head, left(dep.category, 20),
+                       dep.slot, left(words->at(static_cast<std::size_t>(dep.dependent)).word, 10),
+                       left(words->at(static_cast<std::size_t>(dep.head)).word, 10),
+                       left(dep.bounded.value_or(""), 4));
   }
   return out + "<\\s>";
 }
@@ -467,9 +487,9 @@ std::string JsonSentence::conll_string(const std::vector<CoNLLDep>& deps) const 
   std::string out;
   for (const CoNLLDep& dep : deps) {
     const JsonWord& word = words->at(static_cast<std::size_t>(dep.index - 1));
-    out += std::format("{:3d}\t{:<10}\t{:<10}\t{:<5}\t{:<5}\t{:<5}\t_\t{:<3d}\t{}\n", dep.index,
-                       word.word.value_or("null"), word.lemma.value_or("null"), word.cpos.value_or("null"),
-                       word.pos.value_or("null"), word.upos.value_or("null"), dep.head, dep.label.value_or("null"));
+    out += std::format("{:3d}\t{}\t{}\t{}\t{}\t{}\t_\t{:<3d}\t{}\n", dep.index, left(word.word, 10),
+                       left(word.lemma, 10), left(word.cpos, 5), left(word.pos, 5), left(word.upos, 5), dep.head,
+                       dep.label.value_or("null"));
   }
   return out;
 }

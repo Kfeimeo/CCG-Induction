@@ -257,7 +257,7 @@ public class GoldenExport {
     return rule.Type + " " + grammar.prettyCat(rule.A) + " -> " + grammar.prettyCat(rule.B);
   }
 
-  private static Map<String, Object> chartRecord(Chart<Grammar> chart, Grammar grammar, boolean insideOutside) {
+  static Map<String, Object> chartRecord(Chart<Grammar> chart, Grammar grammar, boolean insideOutside) {
     // Collect the forest reachable from TOP. Every production owns a private
     // copy of its LEX leaf (see Grammar.LexChartItem); those copies are equal
     // in every respect but identity, so they are merged into one record.

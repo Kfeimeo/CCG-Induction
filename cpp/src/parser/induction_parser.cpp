@@ -7,6 +7,7 @@
 #include "ccgi/ccg/category.hpp"
 #include "ccgi/grammar/combinator.hpp"
 #include "ccgi/grammar/normal_form.hpp"
+#include "ccgi/parser/tree.hpp"
 
 namespace ccgi::parser {
 
@@ -20,6 +21,151 @@ InductionParser::InductionParser(grammar::Grammar& grammar, Action action)
     : grammar_(&grammar), action_(action), test_(action == Action::Test || action == Action::SupervisedTest) {}
 
 void InductionParser::parse(Chart& chart) {
+  const std::optional<data::JsonSentence>& json = chart.sentence().json;
+  if (json && json->syn_pars && !json->syn_pars->empty() && json->syn_pars->front().syn_par) {
+    from_auto(chart);
+  } else if (action_ == Action::Supervised) {
+    from_auto(chart);
+    for (int i = 0; i < chart.length(); ++i) {
+      for (int j = i; j < chart.length(); ++j) {
+        if (const Cell* cell = chart.cell(i, j)) {
+          for (ChartItem* item : cell->values()) {
+            item->parses = 1;
+          }
+        }
+      }
+    }
+  } else {
+    cyk(chart);
+  }
+}
+
+namespace {
+
+bool same_item(const ChartItem* one, const ChartItem* two) {
+  if (one == nullptr || two == nullptr) {
+    return one == two;
+  }
+  return one->x == two->x && one->y == two->y && one->same_class(two->category, two->type, two->arity, two->punc);
+}
+
+// Drops back pointers that repeat an earlier one (removeRedundantBPs).
+void remove_redundant(ChartItem& parent) {
+  std::pmr::vector<BackPointer>& bps = parent.children;
+  std::size_t kept = 0;
+  for (std::size_t i = 0; i < bps.size(); ++i) {
+    bool repeated = false;
+    for (std::size_t j = 0; j < kept && !repeated; ++j) {
+      repeated = bps[j].rule == bps[i].rule && same_item(bps[j].left, bps[i].left) &&
+                 same_item(bps[j].right, bps[i].right);
+    }
+    if (!repeated) {
+      bps[kept++] = bps[i];
+    }
+  }
+  bps.resize(kept);
+}
+
+// The item a node of a derivation stands for in its cell (Chart.fromTree).
+ChartItem* item_of(const Tree& tree, const Cell& cell) {
+  const Rule& rule = tree.rule.value();
+  if (!rule.is_binary()) {
+    return cell.find(tree.category, rule.type, 0, Punctuation::None);
+  }
+  if (rule.type == RuleType::FW_PUNCT) {
+    return cell.find(tree.category, tree.right->type, tree.right->arity, Punctuation::FW);
+  }
+  if (rule.type == RuleType::BW_PUNCT) {
+    return cell.find(tree.category, tree.left->type, tree.left->arity, Punctuation::BW);
+  }
+  if (rule.type == RuleType::FW_CONJOIN) {
+    return cell.find(tree.category, tree.right->type, tree.right->arity, Punctuation::None);
+  }
+  if (rule.type == RuleType::BW_CONJOIN && grammar::is_type_raising(tree.right->type)) {
+    return cell.find(tree.category, tree.left->type, tree.left->arity, Punctuation::None);
+  }
+  return cell.find(tree.category, rule.type, rule.arity, Punctuation::None);
+}
+
+// Enters a derivation bottom up; false when a node has no item to stand on.
+bool add_derivation(Chart& chart, const Tree& tree) {
+  const Rule& rule = tree.rule.value();
+  if (tree.x == tree.y && !tree.left->left) {
+    Cell& cell = chart.ensure_cell(tree.x, tree.y);
+    if (cell.find(rule.a, rule.type, 0, Punctuation::None) == nullptr) {
+      cell.add(chart.lexical_item(cell, rule));
+    }
+    return true;
+  }
+  if (!add_derivation(chart, *tree.left) || (tree.right && !add_derivation(chart, *tree.right))) {
+    return false;
+  }
+  Cell& cell = chart.ensure_cell(tree.x, tree.y);
+  ChartItem* left = item_of(*tree.left, *chart.cell(tree.left->x, tree.left->y));
+  if (left == nullptr) {
+    return false;
+  }
+  ChartItem* parent = nullptr;
+  if (tree.right) {
+    ChartItem* right = item_of(*tree.right, *chart.cell(tree.right->x, tree.right->y));
+    if (right == nullptr) {
+      return false;
+    }
+    parent = chart.add_binary(cell, rule, *left, *right);
+  } else {
+    parent = cell.find(rule.a, rule.type, 0, Punctuation::None);
+    if (parent == nullptr) {
+      parent = cell.add(chart.new_item(cell, rule.a, rule.type, 0));
+    }
+    parent->children.push_back(BackPointer{rule, left, nullptr});
+  }
+  remove_redundant(*parent);
+  return true;
+}
+
+}  // namespace
+
+void InductionParser::from_auto(Chart& chart) {
+  const data::Sentence& sentence = chart.sentence();
+  std::vector<std::string> derivations;
+  if (sentence.auto_parse) {
+    derivations.push_back(*sentence.auto_parse);
+  }
+  if (sentence.json && sentence.json->syn_pars) {
+    for (const data::JsonParse& parse : *sentence.json->syn_pars) {
+      derivations.push_back(parse.syn_par.value());
+    }
+  }
+  chart.top = nullptr;
+  chart.parses = 0;
+  for (const std::string& derivation : derivations) {
+    const std::unique_ptr<Tree> tree = tree_from_auto(derivation, *grammar_);
+    if (!add_derivation(chart, *tree)) {
+      return;  // skipped, as in the reference
+    }
+  }
+  Cell* cell = chart.length() > 0 ? chart.cell(0, chart.length() - 1) : nullptr;
+  if (cell == nullptr) {
+    throw grammar::ParseFailure("No derivation spans the sentence");
+  }
+  ChartItem* top = nullptr;
+  for (ChartItem* child : cell->values()) {
+    const Rule rule = grammar::create_unary_induction_rule(*grammar_, ccg::Category(ccg::atom::TOP),
+                                                           grammar_->category(child->category));
+    if (top == nullptr) {
+      top = chart.new_item(*cell, rule.a, rule.type, 0);
+    }
+    top->children.push_back(BackPointer{rule, child, nullptr});
+  }
+  if (top == nullptr) {
+    throw grammar::ParseFailure("No derivation spans the sentence");
+  }
+  remove_redundant(*top);
+  chart.top = cell->add(top);
+  chart.parses = static_cast<double>(derivations.size());
+}
+
+void InductionParser::cyk(Chart& chart) {
   const int n = chart.length();
   for (int s = 0; s < n; ++s) {
     for (int i = 0; i < n - s; ++i) {
