@@ -24,6 +24,7 @@ add_executable(ccgi_tests
   logger_test.cpp
   math_test.cpp
   normal_form_test.cpp
+  parser_test.cpp
   text_file_test.cpp
   version_test.cpp
 )

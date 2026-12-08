@@ -1,0 +1,57 @@
+#pragma once
+
+// CYK parsing with the induced grammar (CCGInduction.parser.CYKParser,
+// InductionParser, InductionChart.getLex, Grammar.combine). While training,
+// parsing also extends the grammar: pairs of categories that were never
+// tried are combined with whatever the parse action allows.
+
+#include <memory>
+#include <vector>
+
+#include "ccgi/config/configuration.hpp"
+#include "ccgi/data/sentences.hpp"
+#include "ccgi/grammar/grammar.hpp"
+#include "ccgi/parser/chart.hpp"
+
+namespace ccgi::parser {
+
+class InductionParser {
+ public:
+  /// The action decides how much of CCG may be used; Test and SupervisedTest
+  /// parse with the rules that training kept and nothing else.
+  InductionParser(grammar::Grammar& grammar, config::Action action);
+
+  /// Fills the chart. chart.success() tells whether the sentence has a parse.
+  void parse(Chart& chart);
+
+  [[nodiscard]] bool test() const noexcept { return test_; }
+
+ private:
+  void lexical_cell(Chart& chart, int i);
+  void binary_cell(Chart& chart, int i, int j);
+  void lexical_items(Chart& chart, Cell& cell, int i);
+  void combine(Chart& chart, Cell& cell, const Cell::Items& left, const Cell::Items& right,
+               const grammar::RuleSet& rules);
+  void unary(Chart& chart, Cell& cell, grammar::RuleType type);
+  void check_for_success(Chart& chart);
+
+  grammar::Grammar* grammar_;
+  config::Action action_;
+  bool test_;
+};
+
+/// May a rule join these children, given the punctuation they absorbed?
+/// Punctuation attaches to a constituent only once it is complete
+/// (Grammar.MaxProjectionPunctuation).
+[[nodiscard]] bool max_projection_punctuation(const grammar::Rule& rule, const ChartItem& left,
+                                              const ChartItem& right) noexcept;
+
+using Charts = std::vector<std::unique_ptr<Chart>>;
+
+/// Parses the corpus with a parse action of the training regimen (B0 ...
+/// B3Mod_B2TR_B0Else) and keeps the forests of the sentences that parse, in
+/// corpus order. Arguments of categories are no longer complex from here on.
+Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& grammar, data::Sentences& corpus,
+                    config::Action action);
+
+}  // namespace ccgi::parser

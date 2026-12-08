@@ -52,6 +52,8 @@ port's results in the layout of the reference data, and
 | `ccgi/grammar/grammar.hpp` | `grammar.Grammar` | symbols, lexicon, rules, validity caches, merge; implements `data::GrammarSink` |
 | `ccgi/grammar/induction.hpp` | `GrammarInductionUtils`, `GrammarInductionFromTags` | induction from tag neighbours, also one token at a time |
 | `ccgi/grammar/combinator.hpp` | rule creation in `parser.InductionParser` | which rule, if any, combines two categories under a parse action |
+| `ccgi/parser/chart.hpp` | `parser.Chart`, `CoarseToFineChart`, `Cell`, `ChartItem`, `BackPointer`, `Punctuation` | the packed forest of a sentence in a memory arena of its own (`std::pmr`); span constraints, pruning to what TOP reaches |
+| `ccgi/parser/induction_parser.hpp` | `parser.CYKParser`, `InductionParser`, `InductionChart.getLex`, `Grammar.combine` | single-threaded CYK parsing that extends the grammar while training; `parse_corpus` is the parse step of the training regimen |
 
 Deliberate differences from the Java code:
 
@@ -77,5 +79,13 @@ Deliberate differences from the Java code:
   `Q` atom and the never-filled type-raising maps are dropped.
 - `Grammar` is not synchronised internally. Java uses concurrent maps; the
   locking scheme is decided together with the parallel parser.
-- The chart-dependent parts of `Grammar` (lexical chart items, combining
-  cells), induction from trees and the tag mapper come with the parser.
+- Charts are kept in memory in corpus order; there is no serialisation to
+  disk between passes. A chart owns one arena: items dropped by pruning are
+  only released with the chart.
+- A chart item does not carry a copy of its category (`iCAT`); the grammar
+  is asked. Every back pointer holds its rule by value.
+- The parser has no model yet: `ContextBuilder` stands in for the hooks of
+  `Model` with the behaviour of the base class. Inside/outside scores, the
+  k best derivations and coarse-to-fine charts come with the models.
+- Parsing is single-threaded and works on the grammar directly (Java gives
+  each thread a copy and merges them afterwards).

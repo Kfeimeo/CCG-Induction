@@ -69,6 +69,8 @@ add_library(ccgi
   src/data/tagset.cpp
   src/data/word_table.cpp
   src/io/text_file.cpp
+  src/parser/chart.cpp
+  src/parser/induction_parser.cpp
   src/math/log.cpp
   src/util/hash.cpp
   src/util/java_text.cpp

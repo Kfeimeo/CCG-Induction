@@ -151,6 +151,7 @@ public class GoldenExport {
           case B0: case B1: case B1Mod: case B1ModTR: case B2: case B2Mod: case B2ModTR:
           case B3Mod_B2TR_B0Else:
             dumpCharts("forest." + stage + "." + action + ".jsonl", false);
+            dumpGrammar("grammar." + stage + "." + action + ".jsonl");
             break;
           case IO:
             dumpCharts("io." + stage + ".jsonl", true);

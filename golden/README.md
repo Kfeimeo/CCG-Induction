@@ -13,9 +13,9 @@ is validated against them.
 | `sentences.jsonl.gz` | the training sentences as read: every token with its normalised word, 64-bit word id, lemma and tags, plus the per-sentence flags |
 | `tagset.txt` | the tag set after reading the corpus (`Tagset.serialize()`) |
 | `categories.jsonl.gz` | every category of the final grammar with its id and structural properties |
-| `grammar.N.ACTION.jsonl.gz` | lexicon and rules of the grammar after model initialisation and after each induction step (`I`, `IOneToken`), as sorted lines |
+| `grammar.N.ACTION.jsonl.gz` | lexicon and rules of the grammar after model initialisation, after each induction step (`I`, `IOneToken`) and after each parse action (parsing adds rules and marks the ones it used as valid), as sorted lines |
 | `combine.jsonl.gz` | for each of the eight parse actions, every ordered pair of final-grammar categories that combines: rule type, parent, arity, head, and the same triple read as a treebank production (`supervised`); `FAILED` where the parser gives up |
-| `forest.N.ACTION.jsonl.gz` | packed parse forest of each training sentence after parse action `ACTION` (step `N` of the training regimen) |
+| `forest.N.ACTION.jsonl.gz` | packed parse forest of each training sentence after parse action `ACTION` (step `N` of the training regimen): the items TOP reaches, sorted, each with its back pointers; `id` is always 0 because the charts went through Java serialisation, so the lines are in text order |
 | `io.N.init.jsonl.gz` | the same forests with sentence likelihood and inside/outside scores, right after model initialisation |
 | `io.N.jsonl.gz` | likewise, after Inside-Outside step `N` has converged |
 | `nll.jsonl.gz` | corpus log-likelihood of every EM iteration, full precision |

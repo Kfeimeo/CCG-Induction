@@ -5,15 +5,20 @@
 //
 // Run it from the repository root: paths inside the configurations are
 // relative to it. Each phase of the port adds the files it can produce; for
-// now these are the settings, the training sentences, the tag set and the
-// grammar after each step of the training regimen up to the first parse.
+// now these are the settings, the training sentences, the tag set, the
+// grammar after each induction step of the training regimen and the parse
+// forests of the first parse.
 
 #include <algorithm>
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
 #include <iostream>
+#include <map>
+#include <stdexcept>
 #include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 #include "ccgi/config/configuration.hpp"
@@ -23,6 +28,8 @@
 #include "ccgi/grammar/grammar.hpp"
 #include "ccgi/grammar/induction.hpp"
 #include "ccgi/io/text_file.hpp"
+#include "ccgi/parser/chart.hpp"
+#include "ccgi/parser/induction_parser.hpp"
 #include "ccgi/util/java_text.hpp"
 
 namespace {
@@ -158,6 +165,121 @@ void write_grammar(const std::filesystem::path& file, const grammar::Grammar& g)
   writer.close();
 }
 
+std::string pad4(int value) {
+  std::string digits = std::to_string(value);
+  return digits.size() < 4 ? std::string(4 - digits.size(), '0') + digits : digits;
+}
+
+std::string item_key(const parser::ChartItem& item, const grammar::Grammar& g) {
+  return pad4(item.y - item.x) + "|" + pad4(item.x) + "|" + pad4(item.y) + "|" + g.pretty(item.category) + "|" +
+         std::string(grammar::to_string(item.type)) + "|" + std::to_string(item.arity) + "|" +
+         std::string(parser::to_string(item.punc));
+}
+
+std::string rule_key(const grammar::Rule& rule, const grammar::Grammar& g) {
+  std::string key = std::string(grammar::to_string(rule.type)) + " " + g.pretty(rule.a) + " -> " + g.pretty(rule.b);
+  if (rule.is_binary()) {
+    key += " " + g.pretty(rule.c) + " " + std::to_string(rule.arity) + " " + std::string(grammar::to_string(rule.head));
+  }
+  return key;
+}
+
+// The forest below TOP: items in the order of their keys, back pointers
+// sorted. The leaves of the productions of a token are one record.
+std::string chart_record(const parser::Chart& chart, const grammar::Grammar& g) {
+  std::map<const parser::ChartItem*, std::string> keys;
+  std::map<std::string, const parser::ChartItem*> unique;
+  std::vector<const parser::ChartItem*> stack{chart.top};
+  keys.emplace(chart.top, item_key(*chart.top, g));
+  while (!stack.empty()) {
+    const parser::ChartItem* item = stack.back();
+    stack.pop_back();
+    const auto [slot, added] = unique.insert_or_assign(keys.at(item), item);
+    static_cast<void>(slot);
+    if (!added && !item->children.empty()) {
+      throw std::runtime_error("Duplicate chart item " + keys.at(item));
+    }
+    for (const parser::BackPointer& bp : item->children) {
+      for (const parser::ChartItem* child : {bp.left, bp.right}) {
+        if (child != nullptr && keys.emplace(child, "").second) {
+          keys[child] = item_key(*child, g);
+          stack.push_back(child);
+        }
+      }
+    }
+  }
+  std::map<std::string, int> index;
+  for (const auto& [key, item] : unique) {
+    const int next = static_cast<int>(index.size());
+    index.emplace(key, next);
+  }
+
+  std::string items = "[";
+  for (const auto& [key, item] : unique) {
+    std::vector<std::tuple<std::string, int, int>> bps;
+    for (const parser::BackPointer& bp : item->children) {
+      bps.emplace_back(rule_key(bp.rule, g), index.at(keys.at(bp.left)),
+                       bp.right != nullptr ? index.at(keys.at(bp.right)) : -1);
+    }
+    std::sort(bps.begin(), bps.end());
+    std::string list = "[";
+    for (const auto& [rule, left, right] : bps) {
+      if (list.size() > 1) {
+        list += ',';
+      }
+      JsonObject bp(list);
+      bp.text("rule", rule);
+      bp.integer("l", left);
+      if (right >= 0) {
+        bp.integer("r", right);
+      }
+      bp.close();
+    }
+    list += ']';
+    if (items.size() > 1) {
+      items += ',';
+    }
+    JsonObject record(items);
+    record.integer("x", item->x);
+    record.integer("y", item->y);
+    record.text("cat", g.pretty(item->category));
+    record.text("type", grammar::to_string(item->type));
+    record.integer("arity", item->arity);
+    record.text("punc", parser::to_string(item->punc));
+    record.raw("bps", list);
+    record.close();
+  }
+  items += ']';
+
+  std::string line;
+  JsonObject record(line);
+  // The reference charts went through Java serialization, which drops the
+  // number of the sentence: every record carries 0.
+  record.integer("id", 0);
+  record.text("tags", chart.sentence().as_tags(g.tagset()));
+  record.text("words", chart.sentence().to_string(g.words(), g.tagset()));
+  record.raw("parses", util::java_double_to_string(chart.parses));
+  record.integer("top", index.at(keys.at(chart.top)));
+  record.raw("items", items);
+  record.close();
+  return line;
+}
+
+// One line per parsed sentence, in the order of the lines' text.
+void write_forests(const std::filesystem::path& file, const parser::Charts& charts, const grammar::Grammar& g) {
+  std::vector<std::string> lines;
+  for (const auto& chart : charts) {
+    lines.push_back(chart_record(*chart, g));
+  }
+  std::sort(lines.begin(), lines.end());
+  io::TextWriter writer(file);
+  for (const std::string& line : lines) {
+    writer.write(line);
+    writer.write("\n");
+  }
+  writer.close();
+}
+
 void write_text(const std::filesystem::path& file, std::string_view text) {
   io::TextWriter writer(file);
   writer.write(text);
@@ -228,8 +350,25 @@ int run(const std::vector<std::string>& arguments) {
         }
         break;
       }
+      case Action::B0:
+      case Action::B1:
+      case Action::B1Mod:
+      case Action::B1ModTR:
+      case Action::B2:
+      case Action::B2Mod:
+      case Action::B2ModTR:
+      case Action::B3Mod_B2TR_B0Else: {
+        const parser::Charts charts = parser::parse_corpus(c, grammar, corpus, action);
+        std::cout << charts.size() << " of " << corpus.size() << " sentence(s) parsed with "
+                  << config::to_string(action) << "\n";
+        write_forests(out / ("forest." + std::to_string(stage) + "." + std::string(config::to_string(action)) +
+                             ".jsonl.gz"),
+                      charts, grammar);
+        write_grammar(out / name, grammar);
+        return 0;  // learning is not ported yet
+      }
       default:
-        return 0;  // parsing and learning are not ported yet
+        return 0;
     }
     write_grammar(out / name, grammar);
   }
