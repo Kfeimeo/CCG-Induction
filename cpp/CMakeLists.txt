@@ -55,6 +55,8 @@ add_library(ccgi
   src/version.cpp
   src/ccg/atoms.cpp
   src/ccg/category.cpp
+  src/ccg/ccgcat.cpp
+  src/ccg/dependencies.cpp
   src/grammar/combinator.cpp
   src/grammar/grammar.cpp
   src/grammar/induction.cpp

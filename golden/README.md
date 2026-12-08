@@ -37,6 +37,7 @@ is validated against them.
 | `json.jsonl.gz` | the JSON sentence format: read-write round trips and the CoNLL conversion of `english.example` |
 | `cats.jsonl.gz` | category strings: parsing (`InducedCAT.valueOf`) with hash and properties, the string rewrites of `CCGCategoryUtilities`, and all pairwise equalities and generalised compositions |
 | `nf.jsonl.gz` | complete truth tables of the unary and binary normal-form constraints (`NF`) for every normal form, rule type and arity 0-3 |
+| `ccgcat.jsonl.gz` | derivation steps on `CCGcat` feature structures (the scripts of `CCGcatTest`, coordination under every CoNLL dependency style, random steps): operation, arguments, and a full dump of the result and of the arguments afterwards, shared objects included |
 
 Forest records are canonical: sentences are ordered by id, items by
 (span length, start, category, type, arity, punctuation) and back-pointers by

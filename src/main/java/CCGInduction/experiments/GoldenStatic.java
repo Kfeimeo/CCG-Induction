@@ -48,6 +48,7 @@ final class GoldenStatic {
     json(new File(outDir, "json.jsonl"));
     normalForms(new File(outDir, "nf.jsonl"));
     categories(new File(outDir, "cats.jsonl"));
+    GoldenCCGcat.export(new File(outDir, "ccgcat.jsonl"));
   }
 
   /**

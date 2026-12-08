@@ -14,6 +14,7 @@ include(GoogleTest)
 
 add_executable(ccgi_tests
   category_test.cpp
+  ccgcat_test.cpp
   configuration_test.cpp
   data_test.cpp
   golden_data_test.cpp

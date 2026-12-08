@@ -45,6 +45,8 @@ port's results in the layout of the reference data, and
 | `ccgi/data/sentence.hpp`, `sentences.hpp`, `lexical_token.hpp` | `data.Sentence`, `Sentences`, `LexicalToken` | CoNLL-style and JSON corpora |
 | `ccgi/ccg/atoms.hpp` | `ccg.CCGAtomic`, the atom constants and punctuation set of `InducedCAT` | a table object; built-in atoms keep the Java ids |
 | `ccgi/ccg/category.hpp` | `ccg.InducedCAT`, `ccg.Direction`, string rewrites of `CCGCategoryUtilities` | immutable value type with shared children; hash and so category ids identical to Java |
+| `ccgi/ccg/ccgcat.hpp` | `ccg.CCGcat` | feature structures that yield the dependencies of a derivation; a literal port that keeps Java's sharing and in-place updates |
+| `ccgi/ccg/dependencies.hpp` | `ccg.HeadWordList`, `DepList`, `DepRel` | linked lists with shared nodes, as in Java |
 | `ccgi/grammar/rule.hpp` | `grammar.Rule`, `Unary`, `Binary`, `Rule_Type`, `Rule_Direction`, `valid` | one value struct |
 | `ccgi/grammar/normal_form.hpp` | `grammar.NF`, the parsing-power check of the parser | pure functions |
 | `ccgi/grammar/grammar.hpp` | `grammar.Grammar` | symbols, lexicon, rules, validity caches, merge; implements `data::GrammarSink` |
@@ -63,8 +65,13 @@ Deliberate differences from the Java code:
   with an exception).
 - `to_lower` follows `Character.toLowerCase` per code point; the
   context-dependent rule for a word-final Greek sigma is not applied.
-- CCGbank AUTO files (`readAUTO`, AUTO corpora) are not read yet: they need
-  `CCGcat` and the tree conversion.
+- CCGbank AUTO files (`readAUTO`, AUTO corpora, `ConvertFromAUTO`) and
+  `grammar.Tree` are not ported yet: they need the parser's chart and model.
+- `CCGcat` raises `CCGcatError` where Java throws a runtime exception
+  (`conjunction` there ends the process). Its id counters are process-wide
+  atomics; only the equality of ids matters. Unused parts of the Java class
+  (PropBank fields, lexical probabilities, debug printing, left node raising)
+  are dropped.
 - Categories are values with immutable shared children, and atoms are small
   ids in a table owned by the grammar (shared by its copies). Java's unused
   `Q` atom and the never-filled type-raising maps are dropped.
