@@ -76,6 +76,9 @@ using LikelihoodListener = std::function<void(double)>;
 /// With a pool the sentences are scored side by side. Counts are summed
 /// within fixed blocks of sentences and the blocks added in corpus order,
 /// so the result is the same for any number of threads.
+///
+/// With configuration.io_backend other than cpu the forests are scored in
+/// batches on a device instead: see ccgi/cuda/inside_outside.hpp.
 void inside_outside(const parser::Charts& charts, Model& model, double threshold,
                     const LikelihoodListener& listener = {}, util::ThreadPool* pool = nullptr);
 

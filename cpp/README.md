@@ -18,6 +18,14 @@ ctest --preset release
 Presets: `release`, `debug`, `asan` (AddressSanitizer + UBSan) and `tsan`
 (ThreadSanitizer). All of them treat warnings as errors.
 
+### GPU
+
+`-DCCGI_ENABLE_CUDA=ON` (with the CUDA toolkit installed) builds the GPU
+backend of inside-outside; `ioBackend=cuda` selects it at run time. Without
+that option the port has no dependency on CUDA, and `ioBackend=cuda` stops
+with an error. `ioBackend=reference` runs the same batched algorithm on the
+CPU with any build.
+
 Floating point follows the `strictfp` Java code: no fast-math and no FMA
 contraction (`-ffp-contract=off`).
 
@@ -27,7 +35,9 @@ Results are compared with the Java reference data in `../golden`; see
 `../golden/README.md` for the format and the equivalence standard.
 `ccgi_golden_export CONFIG OUT_DIR` (run from the repository root) writes the
 port's results in the layout of the reference data, and
-`../golden/check_cpp.sh` compares them.
+`../golden/check_cpp.sh` compares them. With
+`CCGI_EXPORT_IO_BACKEND=reference` in the environment the exporter trains
+with the batched inside-outside (CTest `golden.compare.batched`).
 
 ## What is ported
 
@@ -63,6 +73,9 @@ port's results in the layout of the reference data, and
 | `ccgi/models/argument_model.hpp` | `models.ArgumentModel`, `ArgumentBackPointer` | the argument model with punctuation and lexicalisation |
 | `ccgi/models/hdp_argument_model.hpp` | `models.HDPArgumentModel` | its hierarchical version: the model the experiments train |
 | `ccgi/models/pcfg_model.hpp` | `models.PCFGModel`, `AAAI12Model` | the two simple models, repaired (see below) |
+| `ccgi/cuda/forest_batch.hpp` | `learning.cuda.CudaForestEncoder`, `CudaForestBatch` | the forests of many sentences as flat arrays; edges with the same probability and counts share a type |
+| `ccgi/cuda/backend.hpp` | `learning.cuda.CudaNativeBridge`, `native/jni_cuda_io.cpp` | where a batch is scored: the GPU (`src/cuda/cuda_io.cu`, the kernels of the Java version unchanged, linked without JNI) or the same passes as loops on the CPU |
+| `ccgi/cuda/inside_outside.hpp` | `learning.cuda.CudaInsideOutside`, `CudaTimingStats` | EM over forest batches |
 | `ccgi/hmm/bigram_model.hpp` | `hmm.BigramModel`, `BaumWelch`, `Trellis`, `State`, `Viterbi` | tag induction with a bigram HMM |
 
 Deliberate differences from the Java code:
@@ -107,6 +120,27 @@ Deliberate differences from the Java code:
   blocks added in corpus order. A run is therefore reproducible bit for bit
   with any number of threads; the results equal Java's up to the rounding of
   sums taken in another order.
+- The batched inside-outside (`ioBackend=cuda` or `reference`):
+  - The model says what the probability of a step is made of
+    (`ArgumentModel::factors`) and the encoder records what `count` adds, so
+    the encoder knows nothing about the models (Java's repeats their
+    formulas). A test holds `factors` to `prob`.
+  - An edge type has one list of counts, for the model as it is when the
+    forests are encoded; they are encoded again when the model turns from
+    tags to words (Java keeps three lists per type and caches the encoding
+    with the charts on disk).
+  - Types, parameters and count slots are numbered by first use, so a batch
+    is the same for any number of encoding threads.
+  - Chunks of `cudaBatchSentences` sentences stay on the device while it
+    has room and are sent for every pass otherwise. There is no third tier
+    that decodes charts from disk, as there are no charts on disk.
+  - `ioBackend=reference` is new. It matches the CPU path up to rounding
+    (the golden data pass with it) and, being loops over flat arrays, takes
+    about half the time of the recursive CPU path on one thread; only the
+    encoding uses the thread pool.
+  - The GPU path itself is not exercised by the tests: they need no GPU.
+    The wrapper around the native interface is tested against a CPU
+    implementation of that interface.
 - Inside and outside scores live in the chart items and are reset at the
   start of each inside pass (Java gets fresh charts from disk every pass).
 - A context with its outcome is one small value (`learning::Pair`, at most

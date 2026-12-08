@@ -341,6 +341,41 @@ double ArgumentModel::punctuation(const Chart& chart, const ChartItem& parent, c
                  p_punct.p(emit_punct_cond(parent, bp), tag_at(chart, mark.x)));
 }
 
+// The steps of prob(), in the same order.
+ArgumentModel::Factors ArgumentModel::factors(const Chart& chart, const ChartItem& parent,
+                                              const BackPointer& bp) const {
+  Factors result;
+  const bool punctuated = !configuration().ignore_punctuation;
+  if (punctuated && punctuation_rule(bp)) {
+    const ChartItem& mark = bp.rule.type == RuleType::FW_PUNCT ? *bp.left : *bp.right;
+    result.add(p_has_punct, has_punct_cond(bp), true_id);
+    result.add(p_punct, emit_punct_cond(parent, bp), tag_at(chart, mark.x));
+    return result;
+  }
+  if (bp.type == lex) {
+    if (punctuation_token(chart, parent.x)) {
+      return result;
+    }
+    result.add(p_type, type_cond(parent), bp.type);
+    if (!lexicalized || lexical_transition) {
+      result.add(p_tag, emit_cond(parent), tag_at(chart, parent.x));
+    } else {
+      result.add(p_word, emit_word_cond(parent), word_at(chart, parent.x));
+    }
+    return result;
+  }
+  result.add(p_type, type_cond(parent), bp.type);
+  result.add(p_comb, comb_cond(parent, bp), bp.combinator);
+  result.add(p_arg, arg_cond(parent, bp), bp.y);
+  result.fixed = lg::mul(bracket_probability(chart, parent), entity_probability(chart, parent));
+  if (punctuated && (!bp.is_unary() || bp.rule.type == RuleType::TYPE_TOP)) {
+    const ChartItem& complete = (!bp.is_unary() && bp.rule.head == RuleDirection::Left) ? *bp.right : *bp.left;
+    result.add(p_has_punct, {left, punc(complete.punc)}, false_id);
+    result.add(p_has_punct, {right, punc(complete.punc)}, false_id);
+  }
+  return result;
+}
+
 // ---------------------------------------------------------------- counts
 
 void ArgumentModel::punctuation_count(CountsArray& counts, double value, const Chart& chart, const ChartItem& parent,

@@ -26,7 +26,9 @@ enum class TagType { Coarse, Fine, Universal, Induced, Custom };
 enum class AutoType { CCGBANK, CANDC };
 enum class CoNLLDependency { None, CC_X1___CC_X2, X1_CC___X1_X2, X1_CC___CC_X2, X1_X2___X2_CC, X2_X1___X2_CC };
 enum class AutoConversion { PARG, CONLL, TEX };
-enum class IOBackend { cpu, cuda };
+/// cuda scores the forests on a GPU; reference runs the same batched
+/// algorithm on the CPU (not in the Java version).
+enum class IOBackend { cpu, cuda, reference };
 
 std::string_view to_string(Action value);
 std::string_view to_string(Training value);

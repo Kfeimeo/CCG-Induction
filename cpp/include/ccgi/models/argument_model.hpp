@@ -5,7 +5,9 @@
 // (CCGInduction.models.ArgumentModel, ArgumentBackPointer). Punctuation is
 // generated where it attaches to a complete constituent.
 
+#include <array>
 #include <map>
+#include <utility>
 
 #include "ccgi/models/model.hpp"
 
@@ -48,6 +50,19 @@ class ArgumentModel : public Model {
              double value, learning::CountsArray& counts) override;
   void init() override;
   void update() override;
+
+  /// prob() taken apart: a weight that never changes and the probabilities
+  /// it is multiplied with, each read from a distribution.
+  struct Factors {
+    double fixed = 0;
+    int size = 0;
+    std::array<std::pair<const learning::Distribution*, learning::Pair>, 5> terms;
+    void add(const learning::Distribution& distribution, const learning::Pair& context, std::int64_t outcome) {
+      terms.at(static_cast<std::size_t>(size++)) = {&distribution, learning::Pair(outcome, context)};
+    }
+  };
+  [[nodiscard]] Factors factors(const parser::Chart& chart, const parser::ChartItem& parent,
+                                const parser::BackPointer& bp) const;
 
   /// Weight of a span given the brackets and the named entities of the sentence.
   [[nodiscard]] double bracket_probability(const parser::Chart& chart, const parser::ChartItem& item) const;

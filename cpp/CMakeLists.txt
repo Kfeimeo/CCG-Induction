@@ -12,6 +12,7 @@ endif()
 
 option(CCGI_BUILD_TESTS "Build the unit tests" ON)
 option(CCGI_WERROR "Treat warnings as errors" OFF)
+option(CCGI_ENABLE_CUDA "Build the GPU backend of inside-outside (needs the CUDA toolkit)" OFF)
 set(CCGI_SANITIZE "" CACHE STRING "Sanitizers to enable, e.g. 'address,undefined' or 'thread'")
 
 # Settings shared by every target of the port.
@@ -64,6 +65,9 @@ add_library(ccgi
   src/grammar/normal_form.cpp
   src/grammar/rule.cpp
   src/config/configuration.cpp
+  src/cuda/backend_reference.cpp
+  src/cuda/forest_encoder.cpp
+  src/cuda/inside_outside.cpp
   src/data/auto_format.cpp
   src/data/json_format.cpp
   src/data/sentence.cpp
@@ -91,6 +95,22 @@ add_library(ccgi::ccgi ALIAS ccgi)
 target_include_directories(ccgi PUBLIC include)
 target_link_libraries(ccgi PUBLIC ccgi_options Threads::Threads PRIVATE ZLIB::ZLIB nlohmann_json::nlohmann_json)
 target_compile_definitions(ccgi PRIVATE CCGI_VERSION="${PROJECT_VERSION}")
+
+if(CCGI_ENABLE_CUDA)
+  # The kernels are a target of their own: they are compiled by nvcc, without
+  # the warning flags of the port. -DCMAKE_CUDA_ARCHITECTURES chooses the GPUs
+  # to build for.
+  enable_language(CUDA)
+  find_package(CUDAToolkit REQUIRED)
+  add_library(ccgi_cuda_kernels STATIC src/cuda/cuda_io.cu)
+  set_target_properties(ccgi_cuda_kernels PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON
+                                                     POSITION_INDEPENDENT_CODE ON)
+  target_include_directories(ccgi_cuda_kernels PUBLIC src/cuda)
+  target_link_libraries(ccgi_cuda_kernels PUBLIC CUDA::cudart)
+  target_sources(ccgi PRIVATE src/cuda/cuda_io_backend.cpp)
+  target_compile_definitions(ccgi PRIVATE CCGI_HAVE_CUDA)
+  target_link_libraries(ccgi PRIVATE ccgi_cuda_kernels)
+endif()
 
 # Writes the port's results in the layout of the Java reference data.
 add_executable(ccgi_golden_export tools/golden_export.cpp)

@@ -16,6 +16,7 @@ add_executable(ccgi_tests
   category_test.cpp
   ccgcat_test.cpp
   configuration_test.cpp
+  cuda_test.cpp
   data_test.cpp
   golden_data_test.cpp
   grammar_test.cpp
@@ -32,6 +33,13 @@ add_executable(ccgi_tests
   tree_test.cpp
   version_test.cpp
 )
+if(NOT CCGI_ENABLE_CUDA)
+  # Without a GPU the backend on top of cuda_io.h is tested against an
+  # implementation of that interface on the CPU.
+  target_sources(ccgi_tests PRIVATE ../src/cuda/cuda_io_backend.cpp fake_cuda_io.cpp)
+  target_include_directories(ccgi_tests PRIVATE ../src/cuda)
+  target_compile_definitions(ccgi_tests PRIVATE CCGI_TEST_FAKE_CUDA)
+endif()
 target_link_libraries(ccgi_tests PRIVATE ccgi::ccgi GTest::gtest_main nlohmann_json::nlohmann_json)
 get_filename_component(CCGI_REPO_ROOT "${PROJECT_SOURCE_DIR}/.." ABSOLUTE)
 target_compile_definitions(ccgi_tests PRIVATE CCGI_REPO_ROOT="${CCGI_REPO_ROOT}")
@@ -46,4 +54,8 @@ find_program(CCGI_BASH bash)
 if(Python3_FOUND AND CCGI_BASH)
   add_test(NAME golden.compare
            COMMAND ${CCGI_BASH} ${CCGI_REPO_ROOT}/golden/check_cpp.sh $<TARGET_FILE:ccgi_golden_export>)
+  # The same with inside-outside over forest batches (the algorithm of the GPU, on the CPU).
+  add_test(NAME golden.compare.batched
+           COMMAND ${CCGI_BASH} ${CCGI_REPO_ROOT}/golden/check_cpp.sh $<TARGET_FILE:ccgi_golden_export>)
+  set_tests_properties(golden.compare.batched PROPERTIES ENVIRONMENT "CCGI_EXPORT_IO_BACKEND=reference")
 endif()

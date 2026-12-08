@@ -162,8 +162,16 @@ class PYDistribution final : public Distribution {
 /// they are handed over.
 class CountsArray {
  public:
+  CountsArray() = default;
+  CountsArray(const CountsArray&) = default;
+  CountsArray(CountsArray&&) = default;
+  CountsArray& operator=(const CountsArray&) = default;
+  CountsArray& operator=(CountsArray&&) = default;
+  virtual ~CountsArray() = default;
+
   void add_dist(Distribution& distribution) { counts_[&distribution]; }
-  void add(Distribution& distribution, const Pair& pair, double value);
+  /// Virtual for the encoder of forest batches, which records what a model counts.
+  virtual void add(Distribution& distribution, const Pair& pair, double value);
   void add(Distribution& distribution, const Pair& context, std::int64_t outcome, double value) {
     add(distribution, Pair(outcome, context), value);
   }

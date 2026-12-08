@@ -12,6 +12,7 @@
 //
 // With CCGI_EXPORT_NO_FORESTS set in the environment the forests and their
 // scores are not written: what is left times parsing and estimation.
+// CCGI_EXPORT_IO_BACKEND=reference (or cuda) overrides ioBackend.
 
 #include <algorithm>
 #include <cstdlib>
@@ -352,6 +353,9 @@ int run(const std::vector<std::string>& arguments) {
   // The training regimen as far as the port goes.
   using config::Action;
   const bool forests = std::getenv("CCGI_EXPORT_NO_FORESTS") == nullptr;
+  if (const char* backend = std::getenv("CCGI_EXPORT_IO_BACKEND")) {
+    c.io_backend = std::string_view(backend) == "cuda" ? config::IOBackend::cuda : config::IOBackend::reference;
+  }
   util::ThreadPool pool(c.thread_count);
   std::unique_ptr<models::Model> model;
   parser::Charts charts;

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <string>
 
+#include "ccgi/cuda/inside_outside.hpp"
 #include "ccgi/math/log.hpp"
 
 namespace ccgi::models {
@@ -220,6 +221,13 @@ void inside_outside(const parser::Charts& charts, Model& model, double threshold
   util::ThreadPool alone(1);
   if (pool == nullptr) {
     pool = &alone;
+  }
+  if (model.configuration().io_backend != config::IOBackend::cpu) {
+    cuda::Backend& backend = model.configuration().io_backend == config::IOBackend::cuda
+                                 ? cuda::cuda_backend()
+                                 : cuda::reference_backend();
+    cuda::inside_outside(charts, model, threshold, listener, *pool, backend);
+    return;
   }
   double previous = lg::kZero;
   for (int iteration = 0; iteration <= model.configuration().max_iterations; ++iteration) {
