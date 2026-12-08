@@ -16,6 +16,7 @@
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <vector>
 #include <string_view>
 #include <utility>
 
@@ -116,6 +117,11 @@ class Grammar final : public data::GrammarSink {
 
   /// Takes over what a thread-local copy learnt.
   void merge(const Grammar& local);
+  /// From now on this (thread-local) grammar remembers the categories it
+  /// registers, and adopt_categories hands them to the grammar it is a copy
+  /// of: what cannot wait for merge().
+  void track_new_categories() { track_categories_ = true; }
+  void adopt_categories(Grammar& local);
   /// Writes all rules to FOLDER/file_name when verbose model printing is on.
   void print(std::string_view file_name) const;
   [[nodiscard]] std::string rule_to_string(const Rule& rule) const;
@@ -140,6 +146,8 @@ class Grammar final : public data::GrammarSink {
   std::shared_ptr<ccg::Atoms> atoms_;
 
   std::map<std::int64_t, ccg::Category> categories_;
+  bool track_categories_ = false;
+  std::vector<std::int64_t> new_categories_;
   std::map<Children, RuleSet> rules_;
   std::map<Children, Valid> unary_check_;
   std::map<Children, Valid> combination_check_;

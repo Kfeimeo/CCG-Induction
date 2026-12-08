@@ -51,7 +51,9 @@ class Model : public parser::ContextBuilder, public learning::DistributionOwner 
   double inside(parser::Chart& chart) const;
   /// Outside log probabilities; after inside().
   void outside(parser::Chart& chart) const;
-  /// Expected counts of every step of the forest; after outside().
+  /// Expected counts of every step of the forest; after outside(). Like
+  /// inside and outside this only reads the model: charts can be scored
+  /// side by side.
   void counts(parser::Chart& chart, learning::CountsArray& counts);
 
  protected:
@@ -70,7 +72,15 @@ using LikelihoodListener = std::function<void(double)>;
 /// threshold (relative), or configuration.max_iterations. The counts of the
 /// last iteration are left in the distributions: the caller updates the
 /// model once more (Model.InsideOutside).
+///
+/// With a pool the sentences are scored side by side. Counts are summed
+/// within fixed blocks of sentences and the blocks added in corpus order,
+/// so the result is the same for any number of threads.
 void inside_outside(const parser::Charts& charts, Model& model, double threshold,
-                    const LikelihoodListener& listener = {});
+                    const LikelihoodListener& listener = {}, util::ThreadPool* pool = nullptr);
+
+/// One pass of the above: scores every chart, fills model.ll and returns
+/// the expected counts.
+learning::CountsArray expected_counts(const parser::Charts& charts, Model& model, util::ThreadPool& pool);
 
 }  // namespace ccgi::models

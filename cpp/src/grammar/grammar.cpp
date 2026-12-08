@@ -60,7 +60,17 @@ std::int64_t Grammar::nt(const Category& category) {
     throw GrammarError("Hash Conflict\t" + to_string(category) + "\t" + words_->word(id));
   }
   categories_.emplace(id, category);
+  if (track_categories_) {
+    new_categories_.push_back(id);
+  }
   return id;
+}
+
+void Grammar::adopt_categories(Grammar& local) {
+  for (const std::int64_t id : local.new_categories_) {
+    categories_.insert_or_assign(id, local.categories_.at(id));
+  }
+  local.new_categories_.clear();
 }
 
 std::int64_t Grammar::nt_recursively(const Category& category) {

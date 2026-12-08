@@ -75,11 +75,11 @@ struct Corpus {
     }
   }
 
-  void parse(models::Model& model) {
+  void parse(models::Model& model, util::ThreadPool* pool = nullptr) {
     for (learning::Distribution* distribution : model.distributions()) {
       model.prior_counts.add_dist(*distribution);
     }
-    charts = parser::parse_corpus(configuration, grammar, *sentences, Action::B1Mod, model);
+    charts = parser::parse_corpus(configuration, grammar, *sentences, Action::B1Mod, model, pool);
     tokens = marks = 0;
     for (const auto& chart : charts) {
       for (int i = 0; i < chart->length(); ++i) {
@@ -218,6 +218,52 @@ TEST(ArgumentModel, TestingLeavesTheModelAlone) {
   ASSERT_TRUE(chart.success());
   EXPECT_TRUE(model.p_type.contexts.empty());
   EXPECT_TRUE(model.base_tags.contexts.empty());
+}
+
+// The rules of a grammar with what is known about them.
+std::string rules_of(const grammar::Grammar& g) {
+  std::string text;
+  for (const auto& [children, rules] : g.all_rules()) {
+    for (const grammar::Rule& rule : rules) {
+      text += g.rule_to_string(rule) + (g.required_rules.contains(rule) ? " required" : "") +
+              (rule.is_binary() ? std::string(grammar::to_string(g.combination(rule.b, rule.c)))
+                                : std::string(grammar::to_string(g.unary_check(rule.a, rule.b)))) +
+              "\n";
+    }
+  }
+  return text;
+}
+
+TEST(Threads, ParsingAndEstimationDoNotDependOnThem) {
+  std::vector<std::string> grammars;
+  std::vector<std::vector<double>> traces;
+  std::vector<std::vector<double>> scores;
+  for (const int threads : {1, 2, 5}) {
+    Corpus corpus("threads" + std::to_string(threads));
+    util::ThreadPool pool(threads);
+    models::HDPArgumentModel model(corpus.grammar);
+    corpus.induce();
+    corpus.parse(model, &pool);
+    ASSERT_EQ(corpus.charts.size(), 4U);
+    grammars.push_back(rules_of(corpus.grammar) + std::to_string(corpus.grammar.categories().size()));
+    model.prior_counts.prior_counts();
+    model.init();
+    std::vector<double> likelihoods;
+    models::inside_outside(corpus.charts, model, 1e-5, [&](double ll) { likelihoods.push_back(ll); }, &pool);
+    model.update();
+    traces.push_back(std::move(likelihoods));
+    std::vector<double> final_scores;
+    for (const auto& chart : corpus.charts) {
+      final_scores.push_back(chart->parses);
+      final_scores.push_back(model.inside(*chart));
+    }
+    scores.push_back(std::move(final_scores));
+  }
+  for (std::size_t i = 1; i < grammars.size(); ++i) {
+    EXPECT_EQ(grammars[i], grammars[0]);
+    EXPECT_EQ(traces[i], traces[0]);  // bit for bit
+    EXPECT_EQ(scores[i], scores[0]);
+  }
 }
 
 // Starts the model from the counts of the forests and runs EM.

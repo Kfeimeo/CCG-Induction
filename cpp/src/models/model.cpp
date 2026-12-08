@@ -176,23 +176,54 @@ void Model::counts_recurse(const Chart& chart, ChartItem& parent, learning::Coun
   }
 }
 
-void inside_outside(const parser::Charts& charts, Model& model, double threshold, const LikelihoodListener& listener) {
+namespace {
+
+struct BlockResult {
+  learning::CountsArray counts;
+  std::vector<double> ll;
+};
+
+constexpr std::size_t kBlock = 16;  // sentences whose counts are summed together
+
+}  // namespace
+
+learning::CountsArray expected_counts(const parser::Charts& charts, Model& model, util::ThreadPool& pool) {
+  learning::CountsArray accumulated;
+  for (learning::Distribution* distribution : model.distributions()) {
+    accumulated.add_dist(*distribution);
+  }
+  model.ll.clear();
+  util::ordered_blocks(
+      pool, charts.size(), kBlock,
+      [&](std::size_t begin, std::size_t end, int /*worker*/) {
+        BlockResult result;
+        for (std::size_t i = begin; i < end; ++i) {
+          parser::Chart& chart = *charts[i];
+          if (chart.success()) {
+            model.inside(chart);
+            model.outside(chart);
+            model.counts(chart, result.counts);
+            result.ll.push_back(chart.likelihood);
+          }
+        }
+        return result;
+      },
+      [&](BlockResult&& result) {
+        accumulated.add_all(result.counts);
+        model.ll.insert(model.ll.end(), result.ll.begin(), result.ll.end());
+      });
+  return accumulated;
+}
+
+void inside_outside(const parser::Charts& charts, Model& model, double threshold, const LikelihoodListener& listener,
+                    util::ThreadPool* pool) {
+  util::ThreadPool alone(1);
+  if (pool == nullptr) {
+    pool = &alone;
+  }
   double previous = lg::kZero;
   for (int iteration = 0; iteration <= model.configuration().max_iterations; ++iteration) {
-    learning::CountsArray accumulated;
-    for (learning::Distribution* distribution : model.distributions()) {
-      accumulated.add_dist(*distribution);
-    }
-    model.ll.clear();
-    for (const auto& chart : charts) {
-      if (chart->success()) {
-        model.inside(*chart);
-        model.outside(*chart);
-        model.counts(*chart, accumulated);
-        model.ll.push_back(chart->likelihood);
-      }
-    }
-    accumulated.update_distributions();
+    expected_counts(charts, model, *pool).update_distributions();
 
     const double likelihood = lg::sorted_product(model.ll);
     if (listener) {

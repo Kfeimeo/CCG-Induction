@@ -38,6 +38,7 @@ else()
 endif()
 
 find_package(ZLIB REQUIRED)
+find_package(Threads REQUIRED)
 
 include(FetchContent)
 # Uses an installed nlohmann_json when there is one, otherwise downloads it.
@@ -84,10 +85,11 @@ add_library(ccgi
   src/util/hash.cpp
   src/util/java_text.cpp
   src/util/logger.cpp
+  src/util/thread_pool.cpp
 )
 add_library(ccgi::ccgi ALIAS ccgi)
 target_include_directories(ccgi PUBLIC include)
-target_link_libraries(ccgi PUBLIC ccgi_options PRIVATE ZLIB::ZLIB nlohmann_json::nlohmann_json)
+target_link_libraries(ccgi PUBLIC ccgi_options Threads::Threads PRIVATE ZLIB::ZLIB nlohmann_json::nlohmann_json)
 target_compile_definitions(ccgi PRIVATE CCGI_VERSION="${PROJECT_VERSION}")
 
 # Writes the port's results in the layout of the Java reference data.

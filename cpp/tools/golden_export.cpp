@@ -9,6 +9,9 @@
 // grammar after each induction step of the training regimen, the parse
 // forests, and the inside and outside scores and the likelihood during
 // expectation maximisation. Testing is skipped.
+//
+// With CCGI_EXPORT_NO_FORESTS set in the environment the forests and their
+// scores are not written: what is left times parsing and estimation.
 
 #include <algorithm>
 #include <cstdlib>
@@ -348,6 +351,8 @@ int run(const std::vector<std::string>& arguments) {
 
   // The training regimen as far as the port goes.
   using config::Action;
+  const bool forests = std::getenv("CCGI_EXPORT_NO_FORESTS") == nullptr;
+  util::ThreadPool pool(c.thread_count);
   std::unique_ptr<models::Model> model;
   parser::Charts charts;
   bool parsed = false;
@@ -418,14 +423,16 @@ int run(const std::vector<std::string>& arguments) {
         for (learning::Distribution* distribution : model->distributions()) {
           model->prior_counts.add_dist(*distribution);
         }
-        charts = parser::parse_corpus(c, grammar, corpus, action, *model);
+        charts = parser::parse_corpus(c, grammar, corpus, action, *model, &pool);
         parsed = true;
         threshold = c.threshold;
         std::cout << charts.size() << " of " << corpus.size() << " sentence(s) parsed with "
                   << config::to_string(action) << "\n";
-        write_forests(out / ("forest." + std::to_string(stage) + "." + std::string(config::to_string(action)) +
-                             ".jsonl.gz"),
-                      charts, grammar);
+        if (forests) {
+          write_forests(out / ("forest." + std::to_string(stage) + "." + std::string(config::to_string(action)) +
+                               ".jsonl.gz"),
+                        charts, grammar);
+        }
         break;
       }
       case Action::IO: {
@@ -436,7 +443,9 @@ int run(const std::vector<std::string>& arguments) {
         if (threshold == c.threshold && !model->initialized) {
           model->prior_counts.prior_counts();
           model->init();
-          write_scores(out / (prefix + ".init.jsonl.gz"), charts, *model);
+          if (forests) {
+            write_scores(out / (prefix + ".init.jsonl.gz"), charts, *model);
+          }
         }
         if (c.train_k > 1 || c.viterbi) {
           return finish();  // not ported yet
@@ -449,10 +458,12 @@ int run(const std::vector<std::string>& arguments) {
           record.raw("ll", util::java_double_to_string(likelihood));
           record.close();
           nll += '\n';
-        });
+        }, &pool);
         model->update();
         threshold /= 10;
-        write_scores(out / (prefix + ".jsonl.gz"), charts, *model);
+        if (forests) {
+          write_scores(out / (prefix + ".jsonl.gz"), charts, *model);
+        }
         continue;
       }
       case Action::lexicalize: {

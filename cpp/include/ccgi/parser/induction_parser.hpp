@@ -12,6 +12,7 @@
 #include "ccgi/data/sentences.hpp"
 #include "ccgi/grammar/grammar.hpp"
 #include "ccgi/parser/chart.hpp"
+#include "ccgi/util/thread_pool.hpp"
 
 namespace ccgi::parser {
 
@@ -59,7 +60,11 @@ using Charts = std::vector<std::unique_ptr<Chart>>;
 Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& grammar, data::Sentences& corpus,
                     config::Action action);
 /// The same, with a model that sees every step of the forests that are kept.
+/// With a pool of several threads the sentences are parsed side by side,
+/// every thread with a copy of the grammar that is merged back at the end;
+/// the model sees the forests one after the other, in corpus order, so the
+/// result does not depend on the number of threads.
 Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& grammar, data::Sentences& corpus,
-                    config::Action action, ContextBuilder& contexts);
+                    config::Action action, ContextBuilder& contexts, util::ThreadPool* pool = nullptr);
 
 }  // namespace ccgi::parser

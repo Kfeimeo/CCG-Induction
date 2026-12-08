@@ -226,6 +226,11 @@ ChartItem* Chart::lexical_item(const Cell& cell, const grammar::Rule& rule) {
 }
 
 void Chart::clean_forest(bool test, ContextBuilder& contexts) {
+  count_forest(test);
+  trim_forest(contexts);
+}
+
+void Chart::count_forest(bool test) {
   if (!success()) {
     cells_.clear();
     cells_.shrink_to_fit();
@@ -236,6 +241,12 @@ void Chart::clean_forest(bool test, ContextBuilder& contexts) {
     parent_count(*top);
     top->outside_parses = 1;
     outside_parses(*top);
+  }
+}
+
+void Chart::trim_forest(ContextBuilder& contexts) {
+  if (!success()) {
+    return;
   }
   trim(*top, contexts);
   for (Cell* cell : cells_) {

@@ -168,6 +168,15 @@ class Chart {
   /// Keeps what TOP can reach and drops the rest; drops everything when the
   /// sentence did not parse (CoarseToFineChart.cleanForest).
   void clean_forest(bool test, ContextBuilder& contexts);
+  /// The two halves of clean_forest. count_forest touches nothing but the
+  /// chart, so charts can be parsed and counted side by side, each with a
+  /// grammar of its thread; trim_forest then shows the forest to the model
+  /// and the grammar the charts share.
+  void count_forest(bool test);
+  void trim_forest(ContextBuilder& contexts);
+  /// The grammar the chart belongs to from now on: the one a thread-local
+  /// copy was merged into.
+  void rebind(grammar::Grammar& grammar) noexcept { grammar_ = &grammar; }
 
  private:
   [[nodiscard]] std::size_t index(int i, int j) const {

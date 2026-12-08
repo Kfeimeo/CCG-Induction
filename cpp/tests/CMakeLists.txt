@@ -28,6 +28,7 @@ add_executable(ccgi_tests
   normal_form_test.cpp
   parser_test.cpp
   text_file_test.cpp
+  thread_pool_test.cpp
   tree_test.cpp
   version_test.cpp
 )

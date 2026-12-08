@@ -400,20 +400,60 @@ Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& gram
 }
 
 Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& grammar, data::Sentences& corpus,
-                    Action action, ContextBuilder& contexts) {
+                    Action action, ContextBuilder& contexts, util::ThreadPool* pool) {
   configuration.complex_args = false;
   grammar.first_prepare = false;
-  InductionParser parser(grammar, action);
-  contexts.set_test(parser.test());
-  Charts charts;
+  util::ThreadPool alone(1);
+  if (pool == nullptr) {
+    pool = &alone;
+  }
+  const auto threads = static_cast<std::size_t>(pool->size());
+  // One thread parses with the grammar itself, several with a copy each.
+  std::vector<std::unique_ptr<grammar::Grammar>> copies;
+  std::vector<std::unique_ptr<InductionParser>> parsers;
+  for (std::size_t worker = 0; worker < threads; ++worker) {
+    if (threads > 1) {
+      copies.push_back(std::make_unique<grammar::Grammar>(grammar));
+      copies.back()->track_new_categories();
+    }
+    parsers.push_back(std::make_unique<InductionParser>(threads > 1 ? *copies.back() : grammar, action));
+  }
+  const bool test = parsers.front()->test();
+  contexts.set_test(test);
+
+  // The sentences of the lengths the corpus was asked for.
+  std::vector<const data::Sentence*> sentences;
   corpus.reset_index();
   while (const data::Sentence* sentence = corpus.next()) {
-    auto chart = std::make_unique<Chart>(*sentence, grammar);
-    parser.parse(*chart);
-    chart->clean_forest(parser.test(), contexts);
-    if (chart->success()) {
-      charts.push_back(std::move(chart));
+    sentences.push_back(sentence);
+  }
+  Charts charts;
+  const std::size_t round = threads * 16;
+  Charts parsed;
+  for (std::size_t first = 0; first < sentences.size(); first += round) {
+    const std::size_t n = std::min(round, sentences.size() - first);
+    parsed.clear();
+    parsed.resize(n);
+    pool->run(n, [&](std::size_t index, int worker) {
+      const auto w = static_cast<std::size_t>(worker);
+      auto chart = std::make_unique<Chart>(*sentences[first + index], threads > 1 ? *copies[w] : grammar);
+      parsers[w]->parse(*chart);
+      chart->count_forest(test);
+      parsed[index] = std::move(chart);
+    });
+    for (const auto& copy : copies) {
+      grammar.adopt_categories(*copy);
     }
+    for (auto& chart : parsed) {
+      if (chart->success()) {
+        chart->rebind(grammar);
+        chart->trim_forest(contexts);
+        charts.push_back(std::move(chart));
+      }
+    }
+  }
+  for (const auto& copy : copies) {
+    grammar.merge(*copy);
   }
   corpus.reset_index();
   return charts;

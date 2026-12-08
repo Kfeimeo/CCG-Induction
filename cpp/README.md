@@ -37,6 +37,7 @@ port's results in the layout of the reference data, and
 | `ccgi/util/hash.hpp` | `utils.Hash` | 64-bit string hash; ids are identical to the Java ones |
 | `ccgi/util/java_text.hpp` | JDK behaviour | `Double.toString`, `String.split`, `trim`, `toLowerCase`, Gson string escaping |
 | `ccgi/util/logger.hpp` | `utils.Logger` | an object instead of static state |
+| `ccgi/util/thread_pool.hpp` | the executors of `parser.Mapper` and its users | a fixed pool for loops over independent items; `ordered_blocks` reduces in a fixed order |
 | `ccgi/io/text_file.hpp` | `utils.TextFile` | plain and gzip text, streaming reader and writer |
 | `ccgi/config/configuration.hpp` | `Configuration` | a value type instead of static fields |
 | `ccgi/data/tagset.hpp` | `data.Tagset`, `data.POS` | an object; tags are interned ids |
@@ -87,8 +88,9 @@ Deliberate differences from the Java code:
 - Categories are values with immutable shared children, and atoms are small
   ids in a table owned by the grammar (shared by its copies). Java's unused
   `Q` atom and the never-filled type-raising maps are dropped.
-- `Grammar` is not synchronised internally. Java uses concurrent maps; the
-  locking scheme is decided together with the parallel parser.
+- `Grammar` is not synchronised internally (Java uses concurrent maps).
+  When several threads parse, each has a copy of the grammar that is merged
+  back afterwards, as in Java.
 - Charts are kept in memory in corpus order; there is no serialisation to
   disk between passes. A chart owns one arena: items dropped by pruning are
   only released with the chart.
@@ -98,10 +100,13 @@ Deliberate differences from the Java code:
   that are kept and writes what it generates for a step into the back
   pointer. Without a model the parser uses the base class. The k best
   derivations and coarse-to-fine charts are not ported yet.
-- Parsing and EM are single-threaded and work on the grammar and the model
-  directly (Java gives each thread a copy and merges them afterwards). Counts
-  are therefore added in a fixed order, and a run is reproducible; the
-  results equal Java's up to the rounding of sums taken in another order.
+- Threads (`threadCount`) never change a result. Sentences are parsed side
+  by side, but the model sees the forests one after the other in corpus
+  order (Java gives each thread a copy of the model and merges the copies).
+  In EM the counts are summed within fixed blocks of 16 sentences and the
+  blocks added in corpus order. A run is therefore reproducible bit for bit
+  with any number of threads; the results equal Java's up to the rounding of
+  sums taken in another order.
 - Inside and outside scores live in the chart items and are reset at the
   start of each inside pass (Java gets fresh charts from disk every pass).
 - A context with its outcome is one small value (`learning::Pair`, at most
