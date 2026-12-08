@@ -8,8 +8,13 @@ import CCGInduction.data.Sentences;
 import CCGInduction.data.Tagset;
 import CCGInduction.grammar.Binary;
 import CCGInduction.grammar.Grammar;
+import CCGInduction.data.POS;
 import CCGInduction.grammar.Rule;
+import CCGInduction.models.ArgumentModel;
 import CCGInduction.models.Model;
+import CCGInduction.parser.InductionParser;
+import CCGInduction.parser.Parser;
+import CCGInduction.utils.IntPair;
 import CCGInduction.parser.BackPointer;
 import CCGInduction.parser.Chart;
 import CCGInduction.parser.ChartItem;
@@ -139,6 +144,10 @@ public class GoldenExport {
           case readTrainingFiles:
             dumpSentences();
             break;
+          case ArgumentModel: case HDPArgumentModel: case PCFGModel: case AAAI12Model:
+          case I: case IOneToken:
+            dumpGrammar("grammar." + stage + "." + action + ".jsonl");
+            break;
           case B0: case B1: case B1Mod: case B1ModTR: case B2: case B2Mod: case B2ModTR:
           case B3Mod_B2TR_B0Else:
             dumpCharts("forest." + stage + "." + action + ".jsonl", false);
@@ -151,6 +160,7 @@ public class GoldenExport {
         }
       }
       dumpCategories();
+      dumpCombinations();
     } finally {
       Model.likelihoodListener = null;
       nll.close();
@@ -342,6 +352,115 @@ public class GoldenExport {
   }
 
   /** Structural properties of every category the grammar knows, sorted by name. */
+  /**
+   * The lexicon (categories per tag) and every rule of the grammar. Before the
+   * first parse this is a function of the tag sequences alone.
+   */
+  private void dumpGrammar(String name) throws IOException {
+    Grammar grammar = experiment.grammar();
+    ArrayList<String> lines = new ArrayList<>();
+    for (POS tag : grammar.LexCats.keySet()) {
+      ArrayList<String> cats = new ArrayList<>();
+      for (InducedCAT cat : grammar.LexCats.get(tag).keySet())
+        cats.add(cat.toString());
+      Collections.sort(cats);
+      Map<String, Object> rec = new LinkedHashMap<>();
+      rec.put("kind", "lexicon");
+      rec.put("tag", tag.toString());
+      rec.put("cats", cats);
+      lines.add(GSON.toJson(rec));
+    }
+    for (IntPair children : grammar.Rules.keySet()) {
+      for (Rule rule : grammar.Rules.get(children).keySet()) {
+        Map<String, Object> rec = new LinkedHashMap<>();
+        rec.put("kind", "rule");
+        rec.put("type", rule.Type.toString());
+        rec.put("a", grammar.prettyCat(rule.A));
+        rec.put("aId", Long.toString(rule.A));
+        rec.put("b", grammar.prettyCat(rule.B));
+        rec.put("bId", Long.toString(rule.B));
+        if (rule instanceof Binary) {
+          Binary binary = (Binary) rule;
+          rec.put("c", grammar.prettyCat(binary.C));
+          rec.put("cId", Long.toString(binary.C));
+          rec.put("arity", binary.arity);
+          rec.put("head", binary.head.toString());
+        } else {
+          rec.put("check", grammar.unaryCheck(rule.A, rule.B).toString());
+        }
+        lines.add(GSON.toJson(rec));
+      }
+    }
+    Collections.sort(lines);
+    try (Writer w = writer(name)) {
+      for (String line : lines) {
+        w.write(line);
+        w.write('\n');
+      }
+    }
+  }
+
+  private static final Action[] PARSE_ACTIONS = {Action.B0, Action.B1, Action.B1Mod, Action.B1ModTR,
+      Action.B2, Action.B2Mod, Action.B2ModTR, Action.B3Mod_B2TR_B0Else};
+
+  /**
+   * How every ordered pair of the final grammar's categories combines under
+   * each parse action: one record per action and left category, listing the
+   * right categories that yield a rule. Runs on a copy of the grammar.
+   */
+  private void dumpCombinations() throws IOException {
+    ArrayList<InducedCAT> cats = new ArrayList<>(experiment.grammar().Categories.values());
+    cats.sort((x, y) -> x.toString().compareTo(y.toString()));
+    try (Writer w = writer("combine.jsonl")) {
+      for (Action action : PARSE_ACTIONS) {
+        Model<Grammar> model = new ArgumentModel(experiment.grammar().copy());
+        InductionParser<Grammar> parser = new InductionParser<>(action);
+        for (InducedCAT left : cats) {
+          ArrayList<Object> results = new ArrayList<>();
+          for (InducedCAT right : cats) {
+            Map<String, Object> res = new LinkedHashMap<>();
+            res.put("right", right.toString());
+            Binary rule;
+            try {
+              rule = parser.induceRule(model, action, left.copy(), right.copy());
+            } catch (Parser.FailedParsingAssertion e) {
+              // Pairs the parser gives up on (the sentence then fails to parse).
+              res.put("type", "FAILED");
+              results.add(res);
+              continue;
+            }
+            if (rule == null)
+              continue;
+            res.put("type", rule.Type.toString());
+            res.put("parent", model.grammar.prettyCat(rule.A));
+            res.put("parentId", Long.toString(rule.A));
+            res.put("arity", rule.arity);
+            res.put("head", rule.head.toString());
+            // The same triple read as a treebank production.
+            String supervised;
+            try {
+              Binary again = parser.createSupervisedRule(model, model.grammar.Categories.get(rule.A).copy(),
+                  left.copy(), right.copy());
+              supervised = again.Type + " " + again.arity + " " + again.head;
+            } catch (Parser.FailedParsingAssertion e) {
+              supervised = "FAILED";
+            } catch (RuntimeException e) {
+              supervised = "EXCEPTION " + e.getClass().getSimpleName();
+            }
+            res.put("supervised", supervised);
+            results.add(res);
+          }
+          Map<String, Object> rec = new LinkedHashMap<>();
+          rec.put("action", action.toString());
+          rec.put("left", left.toString());
+          rec.put("results", results);
+          w.write(GSON.toJson(rec));
+          w.write('\n');
+        }
+      }
+    }
+  }
+
   private void dumpCategories() throws IOException {
     ArrayList<String> lines = new ArrayList<>();
     for (InducedCAT cat : experiment.grammar().Categories.values()) {
@@ -357,6 +476,7 @@ public class GoldenExport {
       }
       Map<String, Object> rec = new LinkedHashMap<>();
       rec.put("cat", name);
+      rec.put("id", Long.toString(experiment.grammar().NT(cat)));
       rec.put("readable", readable);
       rec.put("reparsed", parsed == null ? null : parsed.toString());
       rec.put("reparsedEqual", cat.equals(parsed));

@@ -13,13 +13,16 @@ FetchContent_MakeAvailable(googletest)
 include(GoogleTest)
 
 add_executable(ccgi_tests
+  category_test.cpp
   configuration_test.cpp
   data_test.cpp
   golden_data_test.cpp
+  grammar_test.cpp
   java_text_test.cpp
   json_format_test.cpp
   logger_test.cpp
   math_test.cpp
+  normal_form_test.cpp
   text_file_test.cpp
   version_test.cpp
 )

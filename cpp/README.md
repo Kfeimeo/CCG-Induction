@@ -43,6 +43,13 @@ port's results in the layout of the reference data, and
 | `ccgi/data/word_table.hpp` | `Grammar.Words`, `Grammar.Lex` | the word half of the grammar's string table |
 | `ccgi/data/json_format.hpp` | `data.JSON.*` | Gson-compatible reading and writing |
 | `ccgi/data/sentence.hpp`, `sentences.hpp`, `lexical_token.hpp` | `data.Sentence`, `Sentences`, `LexicalToken` | CoNLL-style and JSON corpora |
+| `ccgi/ccg/atoms.hpp` | `ccg.CCGAtomic`, the atom constants and punctuation set of `InducedCAT` | a table object; built-in atoms keep the Java ids |
+| `ccgi/ccg/category.hpp` | `ccg.InducedCAT`, `ccg.Direction`, string rewrites of `CCGCategoryUtilities` | immutable value type with shared children; hash and so category ids identical to Java |
+| `ccgi/grammar/rule.hpp` | `grammar.Rule`, `Unary`, `Binary`, `Rule_Type`, `Rule_Direction`, `valid` | one value struct |
+| `ccgi/grammar/normal_form.hpp` | `grammar.NF`, the parsing-power check of the parser | pure functions |
+| `ccgi/grammar/grammar.hpp` | `grammar.Grammar` | symbols, lexicon, rules, validity caches, merge; implements `data::GrammarSink` |
+| `ccgi/grammar/induction.hpp` | `GrammarInductionUtils`, `GrammarInductionFromTags` | induction from tag neighbours, also one token at a time |
+| `ccgi/grammar/combinator.hpp` | rule creation in `parser.InductionParser` | which rule, if any, combines two categories under a parse action |
 
 Deliberate differences from the Java code:
 
@@ -57,4 +64,11 @@ Deliberate differences from the Java code:
 - `to_lower` follows `Character.toLowerCase` per code point; the
   context-dependent rule for a word-final Greek sigma is not applied.
 - CCGbank AUTO files (`readAUTO`, AUTO corpora) are not read yet: they need
-  the category parser, which arrives with the grammar.
+  `CCGcat` and the tree conversion.
+- Categories are values with immutable shared children, and atoms are small
+  ids in a table owned by the grammar (shared by its copies). Java's unused
+  `Q` atom and the never-filled type-raising maps are dropped.
+- `Grammar` is not synchronised internally. Java uses concurrent maps; the
+  locking scheme is decided together with the parallel parser.
+- The chart-dependent parts of `Grammar` (lexical chart items, combining
+  cells), induction from trees and the tag mapper come with the parser.

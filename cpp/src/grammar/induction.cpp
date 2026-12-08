@@ -1,0 +1,318 @@
+#include "ccgi/grammar/induction.hpp"
+
+namespace ccgi::grammar {
+
+using ccg::Category;
+using ccg::Direction;
+using config::Configuration;
+
+namespace {
+
+// Conjunctions and punctuation are handled by dedicated rules, not by induction.
+bool use_cfg(const Grammar& grammar, const Category& cat) {
+  return cat.direction() == Direction::None && (ccg::is_conj(cat) || grammar.atoms().is_punctuation(cat.atom()));
+}
+
+// A pair of adjacent tags takes part in induction unless the right one is a
+// conjunction, or the left one is and is not sentence initial.
+bool allows_pair(const data::Tagset& tagset, data::Pos left, data::Pos right, int left_index) {
+  return !tagset.is_conjunction(right) && (!tagset.is_conjunction(left) || left_index == 0);
+}
+
+// The tag on the right of `left` gets categories that take or modify it.
+void extend_left(const Grammar& grammar, const Category& left, data::Pos right_tag, const CategorySet& current,
+                 CategorySet& out) {
+  const Configuration& c = grammar.configuration();
+  if (current.empty()) {
+    left_modify(c, out, left);
+  } else if (!use_cfg(grammar, left)) {
+    const bool conjunction = grammar.tagset().is_conjunction(right_tag);
+    for (const Category& own : current) {
+      if (use_cfg(grammar, own) && !conjunction) {
+        continue;
+      }
+      if (!conjunction) {
+        left_arg(c, out, left, own);
+      }
+      left_modify(c, out, left);
+    }
+  }
+}
+
+// The tag on the left of `right` gets categories that take or modify it.
+void extend_right(const Grammar& grammar, data::Pos left_tag, const Category& right, const CategorySet& current,
+                  CategorySet& out) {
+  const Configuration& c = grammar.configuration();
+  if (current.empty()) {
+    right_modify(c, out, right);
+  } else if (!use_cfg(grammar, right)) {
+    const bool conjunction = grammar.tagset().is_conjunction(left_tag);
+    for (const Category& own : current) {
+      if (use_cfg(grammar, own) && !conjunction) {
+        continue;
+      }
+      if (!conjunction) {
+        right_arg(c, out, own, right);
+      }
+      right_modify(c, out, right);
+    }
+  }
+}
+
+const CategorySet& lexicon(const Grammar& grammar, data::Pos tag) {
+  const auto it = grammar.lex_cats().find(tag);
+  if (it == grammar.lex_cats().end()) {
+    throw GrammarError("no lexicon entry for tag " + grammar.tagset().name(tag));
+  }
+  return it->second;
+}
+
+CategorySet induce_token(const Grammar& grammar, data::Pos tag, const CategorySet& seeds,
+                         const CategorySet* left_seeds, const CategorySet* right_seeds, int rounds) {
+  // Neighbours keep their seed categories even when they have the same tag.
+  CategorySet local = seeds;
+  for (int round = 0; round < rounds; ++round) {
+    CategorySet added;
+    if (left_seeds != nullptr) {
+      for (const Category& neighbour : *left_seeds) {
+        if (!use_cfg(grammar, neighbour)) {
+          extend_left(grammar, neighbour, tag, local, added);
+        }
+      }
+    }
+    if (right_seeds != nullptr) {
+      for (const Category& neighbour : *right_seeds) {
+        if (!use_cfg(grammar, neighbour)) {
+          extend_right(grammar, tag, neighbour, local, added);
+        }
+      }
+    }
+    bool grew = false;
+    for (const Category& cat : added) {
+      if (valid_category(grammar.configuration(), cat)) {
+        grew = local.insert(cat).second || grew;
+      }
+    }
+    if (!grew) {
+      break;
+    }
+  }
+  for (const Category& seed : seeds) {
+    local.erase(seed);
+  }
+  return local;
+}
+
+}  // namespace
+
+bool ok_argument(const Configuration& c, const Category& base, const Category& argument) {
+  // Arguments cannot have [conj]
+  if (argument.has_conj) {
+    return false;
+  }
+  // The arity is capped
+  if (base.arity() >= c.max_arity) {
+    return false;
+  }
+  // No X|X where X is a modifier or atomic
+  if ((base.modifier || ccg::is_atomic(base)) && base == argument) {
+    return false;
+  }
+  // N takes no arguments
+  if (ccg::is_n(base) || ccg::is_np(base)) {
+    return false;
+  }
+  // conj is never an argument
+  if (ccg::is_conj(argument)) {
+    return false;
+  }
+  // Atomic categories take atomic arguments
+  if (ccg::is_atomic(base) && !ccg::is_atomic(argument)) {
+    return false;
+  }
+  // At most one complex argument
+  if (!ccg::is_atomic(argument) && !ccg::is_atomic(base.arg())) {
+    return false;
+  }
+  // Categories that contain modifiers have their own arity limit
+  if (contains_modifier(base) && base.arity() == c.max_mod_arity) {
+    return false;
+  }
+  // X|X must be a modifier unless it is (S|N)|(S|N): only add X to X|Y when Y is atomic
+  if (argument == base && base.arg() != nullptr && !ccg::is_atomic(base.arg())) {
+    return false;
+  }
+  if (!c.complex_args) {
+    return ccg::is_atomic(argument);
+  }
+  if (ccg::is_atomic(argument)) {
+    return true;
+  }
+  // Modifiers are not arguments
+  if (argument.modifier) {
+    return false;
+  }
+  // The only complex argument is S|N
+  return argument.direction() != Direction::None && ccg::is_n(argument.arg()) && ccg::is_s(argument.res());
+}
+
+bool sentential(const Category& category) {
+  return ccg::is_s(category) || (category.res() != nullptr && sentential(*category.res()));
+}
+
+bool sentential_argument(const Category& category) {
+  return !category.modifier && ((category.arg() != nullptr && sentential(*category.arg())) ||
+                                (category.res() != nullptr && sentential_argument(*category.res())));
+}
+
+bool contains_modifier(const Category& category) {
+  if (category.modifier) {
+    return true;
+  }
+  if (ccg::is_atomic(category)) {
+    return false;
+  }
+  return contains_modifier(category.result()) || contains_modifier(category.argument());
+}
+
+bool valid_category(const Configuration& c, const Category& category) {
+  const bool has_modifier = contains_modifier(category);
+  if (has_modifier && category.arity() > c.max_mod_arity) {
+    return false;
+  }
+  return has_modifier || category.arity() <= c.max_arity;
+}
+
+void right_modify(const Configuration& c, CategorySet& out, const Category& right) {
+  // x/x for x atomic or itself y|y
+  if (right.arity() < c.max_mod_arity &&
+      (ccg::is_atomic(right) || (right.arg() != nullptr && *right.arg() == *right.res()))) {
+    Category modifier = right.forward(right);
+    modifier.modifier = true;
+    out.insert(std::move(modifier));
+  }
+}
+
+void left_modify(const Configuration& c, CategorySet& out, const Category& left) {
+  // x\x for x atomic or itself y|y, but not conj\conj
+  if (left.arity() < c.max_mod_arity &&
+      (ccg::is_atomic(left) || (left.arg() != nullptr && *left.arg() == *left.res())) &&
+      (left.direction() != Direction::None || !ccg::is_conj(left))) {
+    Category modifier = left.backward(left);
+    modifier.modifier = true;
+    out.insert(std::move(modifier));
+  }
+}
+
+void right_arg(const Configuration& c, CategorySet& out, const Category& left, const Category& right) {
+  if (ok_argument(c, left, right)) {
+    out.insert(left.forward(right));
+  }
+}
+
+void left_arg(const Configuration& c, CategorySet& out, const Category& left, const Category& right) {
+  if (!ok_argument(c, right, left)) {
+    return;
+  }
+  // \Y may be added to any modifier except Y/Y: (N/N)\N would duplicate (N\N)/N
+  if (right.modifier && right.direction() == Direction::FW && left == right.argument()) {
+    if (c.allow_xbxbx) {
+      out.insert(right.backward(left));
+    }
+    return;
+  }
+  // No \Y on X/Z with Y and Z atomic: (S/N)\N would duplicate (S\N)/N
+  if (ccg::is_atomic(left) && !right.modifier && ccg::is_atomic(right.arg()) &&
+      right.direction() == Direction::FW) {
+    return;
+  }
+  out.insert(right.backward(left));
+}
+
+void collect_seeds(Grammar& grammar) {
+  const data::Tagset& tagset = grammar.tagset();
+  for (const data::Pos tag : tagset.tags()) {
+    if (tagset.is_punctuation(tag)) {
+      continue;
+    }
+    CategorySet& cats = grammar.lex_cats()[tag];
+    cats.clear();
+    grammar.new_lex_cats()[tag].clear();
+    // What survived of this tag's productions
+    for (const Rule& rule : grammar.rules(grammar.lex(tagset.name(tag)))) {
+      if (!grammar.configuration().induce_valid_only || grammar.first_prepare ||
+          grammar.unary_check(rule.a, rule.b) == Valid::Valid || rule.a == grammar.s_nt) {
+        cats.insert(grammar.category(rule.a));
+      }
+    }
+  }
+}
+
+void induce_from_tags(Grammar& grammar, const data::Sentence& sentence, const std::set<data::Pos>& tags_to_induce) {
+  const data::Tagset& tagset = grammar.tagset();
+  const config::TagType tag_type = grammar.configuration().tag_type;
+  for (int i = 0; i + 1 < sentence.length_no_punct(); ++i) {
+    const data::Pos current = sentence.get_no_punct(i).tag(tag_type);
+    const data::Pos next = sentence.get_no_punct(i + 1).tag(tag_type);
+    if (!allows_pair(tagset, current, next, i)) {
+      continue;
+    }
+    if (tags_to_induce.contains(current) && !tagset.is_punctuation(current)) {
+      const CategorySet& own = lexicon(grammar, current);
+      CategorySet& out = grammar.new_lex_cats()[current];
+      for (const Category& right : lexicon(grammar, next)) {
+        if (!use_cfg(grammar, right)) {
+          extend_right(grammar, current, right, own, out);
+        }
+      }
+    }
+    if (tags_to_induce.contains(next) && !tagset.is_punctuation(next)) {
+      const CategorySet& own = lexicon(grammar, next);
+      CategorySet& out = grammar.new_lex_cats()[next];
+      const bool conjunction = tagset.is_conjunction(next);
+      for (const Category& left : lexicon(grammar, current)) {
+        if (!use_cfg(grammar, left) || conjunction) {
+          extend_left(grammar, left, next, own, out);
+        }
+      }
+    }
+  }
+}
+
+void induce_one_token_at_a_time(Grammar& grammar, data::Sentences& sentences,
+                                const std::set<data::Pos>& protected_tags, int rounds) {
+  collect_seeds(grammar);
+  const data::Tagset& tagset = grammar.tagset();
+  const config::TagType tag_type = grammar.configuration().tag_type;
+  struct Reset {
+    data::Sentences& sentences;
+    ~Reset() { sentences.reset_index(); }
+  } reset{sentences};
+  while (const data::Sentence* sentence = sentences.next()) {
+    const int length = sentence->length_no_punct();
+    for (int i = 0; i < length; ++i) {
+      const data::Pos tag = sentence->get_no_punct(i).tag(tag_type);
+      if (tagset.is_punctuation(tag) || protected_tags.contains(tag)) {
+        continue;
+      }
+      const CategorySet* left_seeds = nullptr;
+      if (i > 0) {
+        const data::Pos left = sentence->get_no_punct(i - 1).tag(tag_type);
+        if (allows_pair(tagset, left, tag, i - 1)) {
+          left_seeds = &lexicon(grammar, left);
+        }
+      }
+      const CategorySet* right_seeds = nullptr;
+      if (i + 1 < length) {
+        const data::Pos right = sentence->get_no_punct(i + 1).tag(tag_type);
+        if (allows_pair(tagset, tag, right, i)) {
+          right_seeds = &lexicon(grammar, right);
+        }
+      }
+      CategorySet induced = induce_token(grammar, tag, lexicon(grammar, tag), left_seeds, right_seeds, rounds);
+      grammar.new_lex_cats()[tag].merge(induced);
+    }
+  }
+}
+
+}  // namespace ccgi::grammar

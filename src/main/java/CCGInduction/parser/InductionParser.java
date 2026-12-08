@@ -317,6 +317,15 @@ public class InductionParser<G extends Grammar> extends CYKParser<G> {
     return createRule(model,action, b, c);
   }
 
+  /**
+   * The rule that combines two categories under a parse action, or null.
+   * Entry point for the reference data export; parsing reaches the same code
+   * through canCombine.
+   */
+  public Binary induceRule(Model<G> model, Action action, InducedCAT left, InducedCAT right) {
+    return createRule(model, action, left, right);
+  }
+
   private Binary createRule(Model<G> model, Action action, InducedCAT... categories) {
     InducedCAT parent = null;
     if (categories.length == 3)

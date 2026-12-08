@@ -53,6 +53,13 @@ FetchContent_MakeAvailable(nlohmann_json)
 
 add_library(ccgi
   src/version.cpp
+  src/ccg/atoms.cpp
+  src/ccg/category.cpp
+  src/grammar/combinator.cpp
+  src/grammar/grammar.cpp
+  src/grammar/induction.cpp
+  src/grammar/normal_form.cpp
+  src/grammar/rule.cpp
   src/config/configuration.cpp
   src/data/json_format.cpp
   src/data/sentence.cpp

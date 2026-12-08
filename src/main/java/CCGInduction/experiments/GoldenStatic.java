@@ -1,6 +1,12 @@
 package CCGInduction.experiments;
 
+import CCGInduction.Configuration;
+import CCGInduction.ccg.CCGCategoryUtilities;
+import CCGInduction.ccg.InducedCAT;
 import CCGInduction.data.JSON.JSONFormat;
+import CCGInduction.grammar.NF;
+import CCGInduction.grammar.Normal_Form;
+import CCGInduction.grammar.Rule_Type;
 import CCGInduction.learning.DoubleArray;
 import CCGInduction.utils.Hash;
 import CCGInduction.utils.Math.Log;
@@ -40,6 +46,177 @@ final class GoldenStatic {
     hashes(new File(outDir, "hash.jsonl"));
     doubles(new File(outDir, "doubles.jsonl"));
     json(new File(outDir, "json.jsonl"));
+    normalForms(new File(outDir, "nf.jsonl"));
+    categories(new File(outDir, "cats.jsonl"));
+  }
+
+  /**
+   * The normal form filters as truth tables. Binary: one record per form and
+   * parent rule type; bit ((((b*T + c)*4 + parentArity)*4 + leftArity)*4 +
+   * rightArity) tells whether children built by rule types b and c may be
+   * combined. Unary: bit (previous*T + current).
+   */
+  private static void normalForms(File file) throws IOException {
+    Rule_Type[] types = Rule_Type.values();
+    java.lang.reflect.Method binary;
+    try {
+      binary = NF.class.getDeclaredMethod("binaryNF", Rule_Type.class, int.class, Rule_Type.class, int.class,
+          Rule_Type.class, int.class);
+      binary.setAccessible(true);
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(e);
+    }
+    Normal_Form saved = Configuration.NF;
+    try (Writer w = writer(file)) {
+      for (Normal_Form form : Normal_Form.values()) {
+        Configuration.NF = form;
+        StringBuilder unary = new StringBuilder();
+        for (Rule_Type previous : types)
+          for (Rule_Type current : types)
+            unary.append(NF.unaryNF(previous, current) ? '1' : '0');
+        Map<String, Object> rec = new LinkedHashMap<>();
+        rec.put("kind", "unary");
+        rec.put("form", form.toString());
+        rec.put("bits", unary.toString());
+        w.write(GSON.toJson(rec));
+        w.write('\n');
+        for (Rule_Type a : types) {
+          StringBuilder bits = new StringBuilder();
+          for (Rule_Type b : types)
+            for (Rule_Type c : types)
+              for (int aa = 0; aa < 4; ++aa)
+                for (int ba = 0; ba < 4; ++ba)
+                  for (int ca = 0; ca < 4; ++ca) {
+                    try {
+                      bits.append((Boolean) binary.invoke(null, a, aa, b, ba, c, ca) ? '1' : '0');
+                    } catch (ReflectiveOperationException e) {
+                      throw new IllegalStateException(e);
+                    }
+                  }
+          rec = new LinkedHashMap<>();
+          rec.put("kind", "binary");
+          rec.put("form", form.toString());
+          rec.put("parent", a.toString());
+          rec.put("bits", bits.toString());
+          w.write(GSON.toJson(rec));
+          w.write('\n');
+        }
+      }
+    } finally {
+      Configuration.NF = saved;
+    }
+  }
+
+  private static final String[] CATEGORY_STRINGS = {
+      "N", "S", "NP", "PP", "conj", ",", ".", ":", ";", "LRB", "RRB", "TOP", "M", "QP", "LCP",
+      "S/S", "S\\S", "N/N", "N\\N", "S/.S", "N/.N", "S\\.S", "S\\N", "S/N", "(S\\N)/N", "(S/N)\\N",
+      "(S\\N)\\(S\\N)", "(S\\N)/(S\\N)", "(S\\N)\\.(S\\N)", "((S\\N)/(S\\N))/N", "(S\\N)/PP", "PP/N",
+      "(N\\N)/N", "(N\\.N)/N", "(N/N)\\N", "(N/.N)/.(N/.N)", "(N/N)/(N/N)", "((S\\N)\\(S\\N))/N",
+      "((S\\N)/N)/N", "(S/S)/N", "(S/.S)/N", "S/(S\\N)", "S\\(S/N)", "(S\\N)/S", "((S\\N)/S)/N",
+      "S[dcl]", "S[dcl]\\NP", "(S[dcl]\\NP)/NP", "(S[b]\\NP)/(S[adj]\\NP)", "NP[nb]/N", "N[num]",
+      "(S[dcl]\\NP)/(S[b]\\NP)", "((S\\NP)\\(S\\NP))/NP", "(S\\NP)\\(S\\NP)", "(NP\\NP)/NP", "NP\\NP",
+      "S[dcl]/S[dcl]", "(S/S)/NP", "S[conj]", "N[conj]", "(S\\N)[conj]", "S\\N[conj]", "NP[conj]",
+      "(S[dcl]\\NP)[conj]", "S[dcl][conj]", "(N/N)[conj]", "(S\\N)/N[conj]", "((S\\N)/N)[conj]",
+      "(S[dcl]\\NP~SB)/(S[b]\\NP)", "NP/N", "NP\\N", "(NP/N)/(NP/N)", "(S[to]\\NP)/(S[b]\\NP)",
+      "S[em]/S[dcl]", "((S[dcl]\\NP)/PP)/NP", "(S\\NP)/(S\\NP)", "PP/NP", "(NP\\NP)/(S[dcl]\\NP)",
+      "X", "S/", "(S", "S)", "", "]", "[conj]", "N[", "S\\", "(S\\N", "S\\N)", "()", "/N", "S//N", "(S)/N",
+      "((S\\N))/N", "S/N/N", "S[dcl", "N]", "(N)", "S/.(N)", "conj\\conj", "(S\\N)\\conj", ",\\,"};
+
+  private static String describe(InducedCAT cat) {
+    return cat == null ? null : cat + " " + cat.hashCode() + " " + cat.modifier + " " + cat.composition_arity;
+  }
+
+  /**
+   * Reading and comparing categories. The strings are read in order in a JVM
+   * that has parsed no category before, which fixes the ids of the feature
+   * atoms and with them the hash codes.
+   */
+  private static void categories(File file) throws IOException {
+    ArrayList<InducedCAT> cats = new ArrayList<>();
+    try (Writer w = writer(file)) {
+      for (String text : CATEGORY_STRINGS) {
+        Map<String, Object> rec = new LinkedHashMap<>();
+        rec.put("kind", "parse");
+        rec.put("in", text);
+        InducedCAT cat;
+        try {
+          cat = InducedCAT.valueOf(text);
+          rec.put("status", cat == null ? "null" : "ok");
+        } catch (RuntimeException e) {
+          cat = null;
+          rec.put("status", "exception");
+        }
+        if (cat != null) {
+          cats.add(cat);
+          rec.put("string", cat.toString());
+          rec.put("hash", cat.hashCode());
+          rec.put("arity", cat.arity);
+          rec.put("modifier", cat.modifier);
+          rec.put("hasConj", cat.has_conj);
+          rec.put("hasFeat", cat.hasFeat());
+          rec.put("feature", cat.CCGbank_feature == null ? null : cat.CCGbank_feature.toString());
+          rec.put("atomic", InducedCAT.atomic(cat));
+          rec.put("depth", cat.depth());
+          rec.put("numberOfArguments", cat.numberOfArguments());
+          rec.put("numberOfNomArguments", cat.numberOfNomArguments());
+          ArrayList<String> arguments = new ArrayList<>();
+          for (int i = 1; i <= cat.numberOfArguments(); ++i)
+            arguments.add(cat.Arg(i) + " " + cat.Mod(i));
+          rec.put("arguments", arguments);
+        }
+        w.write(GSON.toJson(rec));
+        w.write('\n');
+      }
+      for (String text : CATEGORY_STRINGS) {
+        if (text.isEmpty())
+          continue;
+        Map<String, Object> rec = new LinkedHashMap<>();
+        rec.put("kind", "text");
+        rec.put("in", text);
+        rec.put("simplify", CCGCategoryUtilities.simplifyCCG(text));
+        rec.put("dropArgNoFeats", CCGCategoryUtilities.dropArgNoFeats(text));
+        rec.put("noFeats", CCGCategoryUtilities.noFeats(text));
+        rec.put("cleanSemantics", CCGCategoryUtilities.cleanSemanticsFromCategory(text));
+        w.write(GSON.toJson(rec));
+        w.write('\n');
+      }
+      Action[] actions = {Action.B2, Action.Supervised};
+      for (InducedCAT left : cats) {
+        StringBuilder equal = new StringBuilder(), noConj = new StringBuilder(), soft = new StringBuilder(),
+            softNP = new StringBuilder(), softNoConj = new StringBuilder();
+        ArrayList<Object> compositions = new ArrayList<>();
+        for (InducedCAT right : cats) {
+          equal.append(left.equals(right) ? '1' : '0');
+          noConj.append(left.equalsWithoutConj(right) ? '1' : '0');
+          soft.append(CCGCategoryUtilities.softEquality(left, right) ? '1' : '0');
+          softNP.append(CCGCategoryUtilities.softNPEquality(left, right) ? '1' : '0');
+          softNoConj.append(CCGCategoryUtilities.softEqualityNoConj(left, right) ? '1' : '0');
+          for (Action action : actions) {
+            InducedCAT fw = InducedCAT.GenComp(left, right, Rule_Type.FW_COMPOSE, 1, 100, action);
+            InducedCAT bw = InducedCAT.GenComp(left, right, Rule_Type.BW_COMPOSE, 1, 100, action);
+            if (fw != null || bw != null) {
+              Map<String, Object> res = new LinkedHashMap<>();
+              res.put("right", right.toString());
+              res.put("action", action.toString());
+              res.put("fw", describe(fw));
+              res.put("bw", describe(bw));
+              compositions.add(res);
+            }
+          }
+        }
+        Map<String, Object> rec = new LinkedHashMap<>();
+        rec.put("kind", "pairs");
+        rec.put("left", left.toString());
+        rec.put("equal", equal.toString());
+        rec.put("equalWithoutConj", noConj.toString());
+        rec.put("soft", soft.toString());
+        rec.put("softNP", softNP.toString());
+        rec.put("softNoConj", softNoConj.toString());
+        rec.put("compositions", compositions);
+        w.write(GSON.toJson(rec));
+        w.write('\n');
+      }
+    }
   }
 
   private static Writer writer(File file) throws IOException {

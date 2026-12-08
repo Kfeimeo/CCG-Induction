@@ -12,7 +12,9 @@ is validated against them.
 | `Settings.properties` | the settings as echoed by the run; the output folder is replaced by `RUN_FOLDER` |
 | `sentences.jsonl.gz` | the training sentences as read: every token with its normalised word, 64-bit word id, lemma and tags, plus the per-sentence flags |
 | `tagset.txt` | the tag set after reading the corpus (`Tagset.serialize()`) |
-| `categories.jsonl.gz` | every category of the final grammar with its structural properties |
+| `categories.jsonl.gz` | every category of the final grammar with its id and structural properties |
+| `grammar.N.ACTION.jsonl.gz` | lexicon and rules of the grammar after model initialisation and after each induction step (`I`, `IOneToken`), as sorted lines |
+| `combine.jsonl.gz` | for each of the eight parse actions, every ordered pair of final-grammar categories that combines: rule type, parent, arity, head, and the same triple read as a treebank production (`supervised`); `FAILED` where the parser gives up |
 | `forest.N.ACTION.jsonl.gz` | packed parse forest of each training sentence after parse action `ACTION` (step `N` of the training regimen) |
 | `io.N.init.jsonl.gz` | the same forests with sentence likelihood and inside/outside scores, right after model initialisation |
 | `io.N.jsonl.gz` | likewise, after Inside-Outside step `N` has converged |
@@ -33,6 +35,8 @@ is validated against them.
 | `hash.jsonl.gz` | the 64-bit string hash that serves as word and category id |
 | `doubles.jsonl.gz` | bit patterns and their `Double.toString` rendering |
 | `json.jsonl.gz` | the JSON sentence format: read-write round trips and the CoNLL conversion of `english.example` |
+| `cats.jsonl.gz` | category strings: parsing (`InducedCAT.valueOf`) with hash and properties, the string rewrites of `CCGCategoryUtilities`, and all pairwise equalities and generalised compositions |
+| `nf.jsonl.gz` | complete truth tables of the unary and binary normal-form constraints (`NF`) for every normal form, rule type and arity 0-3 |
 
 Forest records are canonical: sentences are ordered by id, items by
 (span length, start, category, type, arity, punctuation) and back-pointers by

@@ -5,8 +5,10 @@
 //
 // Run it from the repository root: paths inside the configurations are
 // relative to it. Each phase of the port adds the files it can produce; for
-// now these are the settings, the training sentences and the tag set.
+// now these are the settings, the training sentences, the tag set and the
+// grammar after each step of the training regimen up to the first parse.
 
+#include <algorithm>
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
@@ -18,20 +20,14 @@
 #include "ccgi/data/sentences.hpp"
 #include "ccgi/data/tagset.hpp"
 #include "ccgi/data/word_table.hpp"
+#include "ccgi/grammar/grammar.hpp"
+#include "ccgi/grammar/induction.hpp"
 #include "ccgi/io/text_file.hpp"
 #include "ccgi/util/java_text.hpp"
 
 namespace {
 
 using namespace ccgi;
-
-// Grammar side effects of reading are not part of this phase.
-struct NoGrammar : data::GrammarSink {
-  void punctuation_tag(std::string_view) override {}
-  std::int64_t supertag(std::string_view category, bool) override {
-    throw std::runtime_error("corpus with categories is not supported yet: " + std::string(category));
-  }
-};
 
 class JsonObject {
  public:
@@ -106,6 +102,62 @@ void write_sentences(const std::filesystem::path& file, data::Sentences& corpus,
   corpus.reset_index();
 }
 
+// The lexicon and every rule, one JSON record per line, sorted.
+void write_grammar(const std::filesystem::path& file, const grammar::Grammar& g) {
+  std::vector<std::string> lines;
+  for (const auto& [tag, cats] : g.lex_cats()) {
+    std::vector<std::string> names;
+    for (const ccg::Category& cat : cats) {
+      names.push_back(g.to_string(cat));
+    }
+    std::sort(names.begin(), names.end());
+    std::string list = "[";
+    for (const std::string& name : names) {
+      if (list.size() > 1) {
+        list += ',';
+      }
+      util::append_json_string(list, name);
+    }
+    list += ']';
+    std::string line;
+    JsonObject record(line);
+    record.text("kind", "lexicon");
+    record.text("tag", g.tagset().name(tag));
+    record.raw("cats", list);
+    record.close();
+    lines.push_back(std::move(line));
+  }
+  for (const auto& [children, rules] : g.all_rules()) {
+    for (const grammar::Rule& rule : rules) {
+      std::string line;
+      JsonObject record(line);
+      record.text("kind", "rule");
+      record.text("type", grammar::to_string(rule.type));
+      record.text("a", g.pretty(rule.a));
+      record.text("aId", std::to_string(rule.a));
+      record.text("b", g.pretty(rule.b));
+      record.text("bId", std::to_string(rule.b));
+      if (rule.is_binary()) {
+        record.text("c", g.pretty(rule.c));
+        record.text("cId", std::to_string(rule.c));
+        record.integer("arity", rule.arity);
+        record.text("head", grammar::to_string(rule.head));
+      } else {
+        record.text("check", grammar::to_string(g.unary_check(rule.a, rule.b)));
+      }
+      record.close();
+      lines.push_back(std::move(line));
+    }
+  }
+  std::sort(lines.begin(), lines.end());
+  io::TextWriter writer(file);
+  for (const std::string& line : lines) {
+    writer.write(line);
+    writer.write("\n");
+  }
+  writer.close();
+}
+
 void write_text(const std::filesystem::path& file, std::string_view text) {
   io::TextWriter writer(file);
   writer.write(text);
@@ -132,11 +184,55 @@ int run(const std::vector<std::string>& arguments) {
     tagset.read_tag_mapping(std::filesystem::path(*c.tagset));
   }
   data::WordTable words;
-  NoGrammar grammar;
+  grammar::Grammar grammar(c, tagset, words);
   data::Sentences corpus({c, tagset, words, &grammar}, c.shortest_sentence, c.longest_sentence, c.train_files);
   write_sentences(out / "sentences.jsonl.gz", corpus, c, tagset, words);
   write_text(out / "tagset.txt", tagset.serialize());
   std::cout << corpus.size() << " sentence(s) read, output in " << out.string() << "\n";
+
+  // The training regimen as far as the port goes: everything before the first parse.
+  using config::Action;
+  int stage = 0;
+  for (const Action action : c.training_regimen) {
+    ++stage;
+    const std::string name = "grammar." + std::to_string(stage) + "." + std::string(config::to_string(action)) + ".jsonl.gz";
+    switch (action) {
+      case Action::readTrainingFiles:
+        continue;
+      case Action::ArgumentModel:
+      case Action::HDPArgumentModel:
+      case Action::PCFGModel:
+      case Action::AAAI12Model:
+        if (c.source == config::Training::induction) {
+          grammar.init();
+        } else {
+          grammar.initialized = true;
+        }
+        break;
+      case Action::I: {
+        grammar::collect_seeds(grammar);
+        const std::vector<data::Pos> tags = tagset.tags();
+        const std::set<data::Pos> all(tags.begin(), tags.end());
+        while (const data::Sentence* sentence = corpus.next()) {
+          grammar::induce_from_tags(grammar, *sentence, all);
+        }
+        corpus.reset_index();
+        grammar.incorporate_new_rules();
+        break;
+      }
+      case Action::IOneToken: {
+        grammar::induce_one_token_at_a_time(grammar, corpus, {}, c.one_token_rounds);
+        const auto& fresh = grammar.new_lex_cats();
+        if (std::any_of(fresh.begin(), fresh.end(), [](const auto& entry) { return !entry.second.empty(); })) {
+          grammar.incorporate_new_rules();
+        }
+        break;
+      }
+      default:
+        return 0;  // parsing and learning are not ported yet
+    }
+    write_grammar(out / name, grammar);
+  }
   return 0;
 }
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <compare>
 #include <filesystem>
 #include <optional>
 #include <shared_mutex>
@@ -17,7 +18,7 @@ class Pos {
  public:
   Pos() = default;
   [[nodiscard]] int id() const noexcept { return id_; }
-  friend bool operator==(Pos, Pos) = default;
+  friend auto operator<=>(Pos, Pos) = default;
 
  private:
   friend class Tagset;
