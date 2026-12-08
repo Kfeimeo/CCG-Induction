@@ -2,6 +2,10 @@ package CCGInduction.experiments;
 
 import CCGInduction.Configuration;
 import CCGInduction.ccg.InducedCAT;
+import CCGInduction.data.LexicalToken;
+import CCGInduction.data.Sentence;
+import CCGInduction.data.Sentences;
+import CCGInduction.data.Tagset;
 import CCGInduction.grammar.Binary;
 import CCGInduction.grammar.Grammar;
 import CCGInduction.grammar.Rule;
@@ -69,9 +73,16 @@ public class GoldenExport {
   public static void main(String[] args) throws Exception {
     if (args.length != 2) {
       System.err.println("usage: GoldenExport <config.properties> <outDir>");
+      System.err.println("       GoldenExport --static <outDir>");
       System.exit(1);
     }
     File outDir = new File(args[1]);
+    if (args[0].equals("--static")) {
+      //noinspection ResultOfMethodCallIgnored
+      outDir.mkdirs();
+      GoldenStatic.export(outDir);
+      return;
+    }
     Configuration config = new Configuration(new String[] {args[0]});
     Configuration.Folder = new File(outDir, "run").getPath();
     //noinspection ResultOfMethodCallIgnored
@@ -125,6 +136,9 @@ public class GoldenExport {
         }
         experiment.perform(action);
         switch (action) {
+          case readTrainingFiles:
+            dumpSentences();
+            break;
           case B0: case B1: case B1Mod: case B1ModTR: case B2: case B2Mod: case B2ModTR:
           case B3Mod_B2TR_B0Else:
             dumpCharts("forest." + stage + "." + action + ".jsonl", false);
@@ -145,6 +159,52 @@ public class GoldenExport {
 
   private Writer writer(String name) throws IOException {
     return Files.newBufferedWriter(new File(outDir, name).toPath(), StandardCharsets.UTF_8);
+  }
+
+  /** The training corpus as the reader produced it, and the tag set it left behind. */
+  private void dumpSentences() throws IOException {
+    Grammar grammar = experiment.grammar();
+    Sentences sentences = experiment.training_sentences;
+    //noinspection StatementWithEmptyBody
+    while (sentences.next() != null) ;
+    sentences.reset_index();
+    try (Writer w = writer("sentences.jsonl")) {
+      Sentence sentence;
+      while ((sentence = sentences.next()) != null) {
+        ArrayList<Object> tokens = new ArrayList<>();
+        for (LexicalToken token : sentence.sentence_wP) {
+          Map<String, Object> rec = new LinkedHashMap<>();
+          rec.put("raw", grammar.Words.get(token.rawWord()));
+          rec.put("word", token.word(grammar));
+          rec.put("wordId", Long.toString(token.word()));
+          rec.put("lemma", token.lemma(grammar));
+          rec.put("coarse", String.valueOf(token.coarse()));
+          rec.put("fine", String.valueOf(token.fine()));
+          rec.put("universal", String.valueOf(token.universal()));
+          rec.put("induced", String.valueOf(token.induced()));
+          rec.put("tag", String.valueOf(token.tag()));
+          rec.put("punct", Tagset.Punct(token.tag()));
+          rec.put("fbid", token.FBid());
+          tokens.add(rec);
+        }
+        Map<String, Object> rec = new LinkedHashMap<>();
+        rec.put("id", sentence.id);
+        rec.put("length", sentence.length());
+        rec.put("lengthNoPunct", sentence.length_noP());
+        rec.put("firstWord", sentence.firstWord);
+        rec.put("lastWord", sentence.lastWord);
+        rec.put("question", sentence.isQuestion());
+        rec.put("statement", sentence.isStatement());
+        rec.put("tags", sentence.asTags());
+        rec.put("tokens", tokens);
+        w.write(GSON.toJson(rec));
+        w.write('\n');
+      }
+    }
+    sentences.reset_index();
+    try (Writer w = writer("tagset.txt")) {
+      w.write(Tagset.serialize());
+    }
   }
 
   /** One line per successfully parsed training sentence, ordered by sentence id. */

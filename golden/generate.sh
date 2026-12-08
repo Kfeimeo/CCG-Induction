@@ -32,5 +32,17 @@ for config in golden/configs/*.properties; do
   done
   # Human readable experiment output: grammar, lexicon, distributions, test parses.
   cp "$WORK/$name"/run/*.gz "$dest/run/"
+  cp "$WORK/$name/tagset.txt" "$dest/"
+  # The settings echo the output folder, which is a scratch path: normalise it.
+  sed -E 's|^Folder=[^ ]*|Folder=RUN_FOLDER|' "$WORK/$name/run/Settings.properties" > "$dest/Settings.properties"
+done
+
+# Experiment independent building blocks: log arithmetic, hashing, formats.
+echo "== static"
+java -cp "$JAR" CCGInduction.experiments.GoldenExport --static "$WORK/static" > "$WORK/static.log" 2>&1 \
+  || { tail -n 30 "$WORK/static.log"; echo "export failed, full log: $WORK/static.log" >&2; exit 1; }
+mkdir -p "$OUT/static"
+for f in "$WORK/static"/*.jsonl; do
+  gzip -9 -n -c "$f" > "$OUT/static/$(basename "$f").gz"
 done
 echo "Golden data written to $OUT (scratch files in $WORK)"

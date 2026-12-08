@@ -13,12 +13,28 @@ FetchContent_MakeAvailable(googletest)
 include(GoogleTest)
 
 add_executable(ccgi_tests
-  version_test.cpp
-  text_file_test.cpp
+  configuration_test.cpp
+  data_test.cpp
   golden_data_test.cpp
+  java_text_test.cpp
+  json_format_test.cpp
+  logger_test.cpp
+  math_test.cpp
+  text_file_test.cpp
+  version_test.cpp
 )
-target_link_libraries(ccgi_tests PRIVATE ccgi::ccgi GTest::gtest_main)
+target_link_libraries(ccgi_tests PRIVATE ccgi::ccgi GTest::gtest_main nlohmann_json::nlohmann_json)
+get_filename_component(CCGI_REPO_ROOT "${PROJECT_SOURCE_DIR}/.." ABSOLUTE)
+target_compile_definitions(ccgi_tests PRIVATE CCGI_REPO_ROOT="${CCGI_REPO_ROOT}")
 # Java reference data the port is validated against (see golden/README.md).
 get_filename_component(CCGI_GOLDEN_DIR "${PROJECT_SOURCE_DIR}/../golden/reference" ABSOLUTE)
 target_compile_definitions(ccgi_tests PRIVATE CCGI_GOLDEN_DIR="${CCGI_GOLDEN_DIR}")
 gtest_discover_tests(ccgi_tests DISCOVERY_MODE PRE_TEST)
+
+# End to end: export with the port, compare with the Java reference data.
+find_package(Python3 COMPONENTS Interpreter)
+find_program(CCGI_BASH bash)
+if(Python3_FOUND AND CCGI_BASH)
+  add_test(NAME golden.compare
+           COMMAND ${CCGI_BASH} ${CCGI_REPO_ROOT}/golden/check_cpp.sh $<TARGET_FILE:ccgi_golden_export>)
+endif()

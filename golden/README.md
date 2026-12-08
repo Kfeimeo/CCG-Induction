@@ -9,6 +9,9 @@ is validated against them.
 
 | File | Content |
 |---|---|
+| `Settings.properties` | the settings as echoed by the run; the output folder is replaced by `RUN_FOLDER` |
+| `sentences.jsonl.gz` | the training sentences as read: every token with its normalised word, 64-bit word id, lemma and tags, plus the per-sentence flags |
+| `tagset.txt` | the tag set after reading the corpus (`Tagset.serialize()`) |
 | `categories.jsonl.gz` | every category of the final grammar with its structural properties |
 | `forest.N.ACTION.jsonl.gz` | packed parse forest of each training sentence after parse action `ACTION` (step `N` of the training regimen) |
 | `io.N.init.jsonl.gz` | the same forests with sentence likelihood and inside/outside scores, right after model initialisation |
@@ -20,6 +23,16 @@ is validated against them.
 |---|---|---|
 | `sample` | `src/main/resources/english.example` (6 sentences, 4 parse) | `I,I,B2Mod,IO,Test,lexicalize,IO,Test` |
 | `tinystories60` | `data/tinystories60.naacl`, the first 60 sentences of 4-12 tokens from the TinyStories validation file | `IOneToken,B3Mod_B2TR_B0Else,IO,IO,IO,lexicalize,IO,Test` |
+
+`reference/static/` holds building blocks that do not depend on an experiment
+(exporter: `CCGInduction.experiments.GoldenStatic`):
+
+| File | Content |
+|---|---|
+| `math.jsonl.gz` | log-space arithmetic (`Log.add/div/mul/subtract/sum/equal/One`, `LogDouble`, `DoubleArray.prod`, `Sample.digamma`) on a grid of edge cases and random arguments; `MathException` where Java throws |
+| `hash.jsonl.gz` | the 64-bit string hash that serves as word and category id |
+| `doubles.jsonl.gz` | bit patterns and their `Double.toString` rendering |
+| `json.jsonl.gz` | the JSON sentence format: read-write round trips and the CoNLL conversion of `english.example` |
 
 Forest records are canonical: sentences are ordered by id, items by
 (span length, start, category, type, arity, punctuation) and back-pointers by
@@ -56,6 +69,17 @@ Two independent Java runs differ by at most about `1e-10` relative (order of
 floating point summation), and their forests are identical, so the default
 tolerance leaves two orders of magnitude of headroom. Use `--only TEXT` and
 `--allow-missing` to check a partial port.
+
+## Checking the C++ port
+
+```sh
+golden/check_cpp.sh cpp/build/release/ccgi_golden_export
+```
+
+runs the C++ exporter on every configuration and compares what it writes
+with the reference; files the port does not produce yet are skipped. It is
+also registered as the CTest test `golden.compare`. The unit tests in
+`cpp/tests` read the reference files directly as well.
 
 The distribution printouts in `run/` sort their probability column and their
 count column independently, so a count does not belong to the outcome printed

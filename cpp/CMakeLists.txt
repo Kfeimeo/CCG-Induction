@@ -39,14 +39,40 @@ endif()
 
 find_package(ZLIB REQUIRED)
 
+include(FetchContent)
+# Uses an installed nlohmann_json when there is one, otherwise downloads it.
+FetchContent_Declare(
+  nlohmann_json
+  GIT_REPOSITORY https://github.com/nlohmann/json.git
+  GIT_TAG v3.11.3
+  GIT_SHALLOW TRUE
+  FIND_PACKAGE_ARGS NAMES nlohmann_json
+)
+set(JSON_BuildTests OFF CACHE INTERNAL "")
+FetchContent_MakeAvailable(nlohmann_json)
+
 add_library(ccgi
   src/version.cpp
+  src/config/configuration.cpp
+  src/data/json_format.cpp
+  src/data/sentence.cpp
+  src/data/sentences.cpp
+  src/data/tagset.cpp
+  src/data/word_table.cpp
   src/io/text_file.cpp
+  src/math/log.cpp
+  src/util/hash.cpp
+  src/util/java_text.cpp
+  src/util/logger.cpp
 )
 add_library(ccgi::ccgi ALIAS ccgi)
 target_include_directories(ccgi PUBLIC include)
-target_link_libraries(ccgi PUBLIC ccgi_options PRIVATE ZLIB::ZLIB)
+target_link_libraries(ccgi PUBLIC ccgi_options PRIVATE ZLIB::ZLIB nlohmann_json::nlohmann_json)
 target_compile_definitions(ccgi PRIVATE CCGI_VERSION="${PROJECT_VERSION}")
+
+# Writes the port's results in the layout of the Java reference data.
+add_executable(ccgi_golden_export tools/golden_export.cpp)
+target_link_libraries(ccgi_golden_export PRIVATE ccgi::ccgi)
 
 if(CCGI_BUILD_TESTS)
   enable_testing()
