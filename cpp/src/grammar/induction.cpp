@@ -1,5 +1,10 @@
 #include "ccgi/grammar/induction.hpp"
 
+#include <algorithm>
+#include <map>
+#include <utility>
+#include <vector>
+
 namespace ccgi::grammar {
 
 using ccg::Category;
@@ -313,6 +318,82 @@ void induce_one_token_at_a_time(Grammar& grammar, data::Sentences& sentences,
       grammar.new_lex_cats()[tag].merge(induced);
     }
   }
+}
+
+namespace {
+
+void add_words_to_known(Grammar& grammar, const std::map<std::int64_t, int>& frequency, double threshold) {
+  if (threshold >= 1) {
+    const int k = static_cast<int>(threshold);
+    for (const auto& [word, count] : frequency) {
+      if (count >= k) {
+        grammar.learned_words.insert(word);
+      }
+    }
+    return;
+  }
+  if (grammar.configuration().threshold <= 0) {
+    return;
+  }
+  // Most frequent first. The reference leaves the order of equally frequent
+  // words to a hash table; here it is the order of their ids.
+  std::vector<std::pair<std::int64_t, int>> by_frequency(frequency.begin(), frequency.end());
+  std::stable_sort(by_frequency.begin(), by_frequency.end(),
+                   [](const auto& a, const auto& b) { return a.second > b.second; });
+  long long total = 0;
+  for (const auto& [word, count] : by_frequency) {
+    total += count;
+  }
+  double mass = 0;
+  for (const auto& [word, count] : by_frequency) {
+    if (grammar.learned_words.contains(word)) {
+      mass += static_cast<double>(count) / static_cast<double>(total);
+    }
+  }
+  for (const auto& [word, count] : by_frequency) {
+    if (!grammar.learned_words.contains(word)) {
+      if (mass >= threshold) {
+        return;
+      }
+      grammar.learned_words.insert(word);
+      mass += static_cast<double>(count) / static_cast<double>(total);
+    }
+  }
+}
+
+}  // namespace
+
+void learn_frequent_words(Grammar& grammar, data::Sentences& sentences) {
+  const config::Configuration& c = grammar.configuration();
+  if (!grammar.learned_words.empty()) {
+    return;
+  }
+  if (c.lex_freq == 0 && c.noun_freq == 0 && c.verb_freq == 0 && c.func_freq == 0) {
+    return;  // not lexicalising
+  }
+  std::map<std::int64_t, int> all;
+  std::map<std::int64_t, int> nouns;
+  std::map<std::int64_t, int> verbs;
+  sentences.reset_index();
+  while (const data::Sentence* sentence = sentences.next()) {
+    for (int k = 0; k < sentence->length(); ++k) {
+      const data::Pos tag = sentence->tag(k);
+      const std::int64_t word = sentence->get(k).word();
+      if (c.lex_freq != 0) {
+        ++all[word];
+      }
+      if (c.noun_freq != 0 && grammar.tagset().is_noun(tag)) {
+        ++nouns[word];
+      }
+      if (c.verb_freq != 0 && grammar.tagset().is_verb(tag)) {
+        ++verbs[word];
+      }
+    }
+  }
+  add_words_to_known(grammar, all, c.lex_freq);
+  add_words_to_known(grammar, nouns, c.noun_freq);
+  add_words_to_known(grammar, verbs, c.verb_freq);
+  sentences.reset_index();
 }
 
 }  // namespace ccgi::grammar

@@ -58,5 +58,8 @@ using Charts = std::vector<std::unique_ptr<Chart>>;
 /// corpus order. Arguments of categories are no longer complex from here on.
 Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& grammar, data::Sentences& corpus,
                     config::Action action);
+/// The same, with a model that sees every step of the forests that are kept.
+Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& grammar, data::Sentences& corpus,
+                    config::Action action, ContextBuilder& contexts);
 
 }  // namespace ccgi::parser

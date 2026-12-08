@@ -50,13 +50,19 @@ port's results in the layout of the reference data, and
 | `ccgi/grammar/rule.hpp` | `grammar.Rule`, `Unary`, `Binary`, `Rule_Type`, `Rule_Direction`, `valid` | one value struct |
 | `ccgi/grammar/normal_form.hpp` | `grammar.NF`, the parsing-power check of the parser | pure functions |
 | `ccgi/grammar/grammar.hpp` | `grammar.Grammar` | symbols, lexicon, rules, validity caches, merge; implements `data::GrammarSink` |
-| `ccgi/grammar/induction.hpp` | `GrammarInductionUtils`, `GrammarInductionFromTags` | induction from tag neighbours, also one token at a time |
+| `ccgi/grammar/induction.hpp` | `GrammarInductionUtils`, `GrammarInductionFromTags`, `Experiment.kwords` | induction from tag neighbours, also one token at a time; the choice of the words the lexicalised model knows |
 | `ccgi/grammar/combinator.hpp` | rule creation in `parser.InductionParser` | which rule, if any, combines two categories under a parse action |
 | `ccgi/parser/chart.hpp` | `parser.Chart`, `CoarseToFineChart`, `Cell`, `ChartItem`, `BackPointer`, `Punctuation` | the packed forest of a sentence in a memory arena of its own (`std::pmr`); span constraints, pruning to what TOP reaches |
 | `ccgi/parser/induction_parser.hpp` | `parser.CYKParser`, `InductionParser`, `InductionChart.getLex`, `Grammar.combine` | single-threaded CYK parsing that extends the grammar while training, charts from given derivations (`fromAUTO`); `parse_corpus` is the parse step of the training regimen |
 | `ccgi/parser/tree.hpp` | `grammar.Tree` | a derivation read from the AUTO format; CoNLL heads |
 | `ccgi/parser/dependencies.hpp` | `Chart.featureStructure`, `CCGdependencies`, `CoNLLdependencies` | feature structures bottom up, then the dependencies they filled |
 | `ccgi/data/auto_format.hpp` | AUTO helpers of `CCGCategoryUtilities`, `Sentence(AUTO)` | leaves of a derivation, its sentence; `Sentences` reads AUTO corpora |
+| `ccgi/learning/distribution.hpp` | `learning.CondOutcomePair`, `Outcomes`, `Distribution`, `PYDistribution`, `CountsArray` | conditional distributions from expected counts: relative frequencies, and variational Dirichlet / Pitman-Yor process updates around a base distribution |
+| `ccgi/models/model.hpp` | `models.Model`, `learning.InsideOutside` | inside and outside scores, expected counts, the EM loop (`inside_outside`) |
+| `ccgi/models/argument_model.hpp` | `models.ArgumentModel`, `ArgumentBackPointer` | the argument model with punctuation and lexicalisation |
+| `ccgi/models/hdp_argument_model.hpp` | `models.HDPArgumentModel` | its hierarchical version: the model the experiments train |
+| `ccgi/models/pcfg_model.hpp` | `models.PCFGModel`, `AAAI12Model` | the two simple models, repaired (see below) |
+| `ccgi/hmm/bigram_model.hpp` | `hmm.BigramModel`, `BaumWelch`, `Trellis`, `State`, `Viterbi` | tag induction with a bigram HMM |
 
 Deliberate differences from the Java code:
 
@@ -88,8 +94,31 @@ Deliberate differences from the Java code:
   only released with the chart.
 - A chart item does not carry a copy of its category (`iCAT`); the grammar
   is asked. Every back pointer holds its rule by value.
-- The parser has no model yet: `ContextBuilder` stands in for the hooks of
-  `Model` with the behaviour of the base class. Inside/outside scores, the
-  k best derivations and coarse-to-fine charts come with the models.
-- Parsing is single-threaded and works on the grammar directly (Java gives
-  each thread a copy and merges them afterwards).
+- A model is a `parser::ContextBuilder`: it sees every step of the forests
+  that are kept and writes what it generates for a step into the back
+  pointer. Without a model the parser uses the base class. The k best
+  derivations and coarse-to-fine charts are not ported yet.
+- Parsing and EM are single-threaded and work on the grammar and the model
+  directly (Java gives each thread a copy and merges them afterwards). Counts
+  are therefore added in a fixed order, and a run is reproducible; the
+  results equal Java's up to the rounding of sums taken in another order.
+- Inside and outside scores live in the chart items and are reset at the
+  start of each inside pass (Java gets fresh charts from disk every pass).
+- A context with its outcome is one small value (`learning::Pair`, at most
+  three conditioning variables) and distributions are ordered maps.
+- Whether a model is lexicalised is a member of the model, not static state.
+- Distributions are not printed yet (`Folder/*.p_*.gz`), and nothing writes
+  the vocabulary file of the known words.
+- When the known words are chosen by their share of the tokens (`lexFreq`
+  below 1), equally frequent words are taken in the order of their ids; Java
+  takes them in the order of a hash table.
+- `PCFGModel` and `AAAI12Model` throw a `NullPointerException` in Java as
+  soon as they are used: the PCFG reads the right child of unary rules; the
+  other model never registers its emission distribution, and it builds the
+  contexts of head and sister by the head of the rule but scores them by the
+  type of the step. The port gives unary rules the right child -1, registers
+  the emission distribution and uses the type throughout. There is no Java
+  output to compare these two with; their tests check the properties of EM.
+- The HMM for tag induction takes the seed of its random start as an
+  argument (Java seeds from the clock), and `viterbi()` only sets the induced
+  tags: writing the tagged corpus comes with the experiment drivers.

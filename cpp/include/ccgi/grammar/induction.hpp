@@ -44,4 +44,11 @@ void induce_from_tags(Grammar& grammar, const data::Sentence& sentence, const st
 void induce_one_token_at_a_time(Grammar& grammar, data::Sentences& sentences,
                                 const std::set<data::Pos>& protected_tags, int rounds);
 
+/// Chooses the words the lexicalised model treats as themselves; the others
+/// are an unknown word of their tag. With lexFreq, nounFreq and verbFreq of
+/// at least 1 these are the words (nouns, verbs) seen that often; below 1
+/// the most frequent ones up to that share of the tokens. Does nothing once
+/// words are known (Experiment.kwords).
+void learn_frequent_words(Grammar& grammar, data::Sentences& sentences);
+
 }  // namespace ccgi::grammar

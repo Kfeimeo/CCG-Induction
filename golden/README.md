@@ -24,6 +24,7 @@ is validated against them.
 | Set | Corpus | Regimen |
 |---|---|---|
 | `sample` | `src/main/resources/english.example` (6 sentences, 4 parse) | `I,I,B2Mod,IO,Test,lexicalize,IO,Test` |
+| `sample_argument` | the same corpus, with the plain `ArgumentModel` and `uniformPrior=true` (the model starts from counts of the forests) | `I,I,B2Mod,IO,lexicalize,IO` |
 | `tinystories60` | `data/tinystories60.naacl`, the first 60 sentences of 4-12 tokens from the TinyStories validation file | `IOneToken,B3Mod_B2TR_B0Else,IO,IO,IO,lexicalize,IO,Test` |
 
 `reference/static/` holds building blocks that do not depend on an experiment

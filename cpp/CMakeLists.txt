@@ -69,7 +69,13 @@ add_library(ccgi
   src/data/sentences.cpp
   src/data/tagset.cpp
   src/data/word_table.cpp
+  src/hmm/bigram_model.cpp
   src/io/text_file.cpp
+  src/learning/distribution.cpp
+  src/models/argument_model.cpp
+  src/models/hdp_argument_model.cpp
+  src/models/model.cpp
+  src/models/pcfg_model.cpp
   src/parser/chart.cpp
   src/parser/dependencies.cpp
   src/parser/induction_parser.cpp

@@ -6,8 +6,9 @@
 // Run it from the repository root: paths inside the configurations are
 // relative to it. Each phase of the port adds the files it can produce; for
 // now these are the settings, the training sentences, the tag set, the
-// grammar after each induction step of the training regimen and the parse
-// forests of the first parse.
+// grammar after each induction step of the training regimen, the parse
+// forests, and the inside and outside scores and the likelihood during
+// expectation maximisation. Testing is skipped.
 
 #include <algorithm>
 #include <cstdlib>
@@ -15,6 +16,7 @@
 #include <filesystem>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -28,6 +30,8 @@
 #include "ccgi/grammar/grammar.hpp"
 #include "ccgi/grammar/induction.hpp"
 #include "ccgi/io/text_file.hpp"
+#include "ccgi/models/hdp_argument_model.hpp"
+#include "ccgi/models/pcfg_model.hpp"
 #include "ccgi/parser/chart.hpp"
 #include "ccgi/parser/induction_parser.hpp"
 #include "ccgi/util/java_text.hpp"
@@ -186,7 +190,9 @@ std::string rule_key(const grammar::Rule& rule, const grammar::Grammar& g) {
 
 // The forest below TOP: items in the order of their keys, back pointers
 // sorted. The leaves of the productions of a token are one record.
-std::string chart_record(const parser::Chart& chart, const grammar::Grammar& g) {
+// With scores: the likelihood of the sentence and the inside and outside
+// log probabilities of the items, as the last pass over the chart left them.
+std::string chart_record(const parser::Chart& chart, const grammar::Grammar& g, bool scores = false) {
   std::map<const parser::ChartItem*, std::string> keys;
   std::map<std::string, const parser::ChartItem*> unique;
   std::vector<const parser::ChartItem*> stack{chart.top};
@@ -246,6 +252,13 @@ std::string chart_record(const parser::Chart& chart, const grammar::Grammar& g) 
     record.text("type", grammar::to_string(item->type));
     record.integer("arity", item->arity);
     record.text("punc", parser::to_string(item->punc));
+    if (scores) {
+      record.raw("alpha", util::java_double_to_string(item->alpha));
+      // The leaves of a token are one record but have an outside score each.
+      if (!item->children.empty()) {
+        record.raw("beta", util::java_double_to_string(item->beta));
+      }
+    }
     record.raw("bps", list);
     record.close();
   }
@@ -259,6 +272,9 @@ std::string chart_record(const parser::Chart& chart, const grammar::Grammar& g) 
   record.text("tags", chart.sentence().as_tags(g.tagset()));
   record.text("words", chart.sentence().to_string(g.words(), g.tagset()));
   record.raw("parses", util::java_double_to_string(chart.parses));
+  if (scores) {
+    record.raw("ll", util::java_double_to_string(chart.likelihood));
+  }
   record.integer("top", index.at(keys.at(chart.top)));
   record.raw("items", items);
   record.close();
@@ -270,6 +286,23 @@ void write_forests(const std::filesystem::path& file, const parser::Charts& char
   std::vector<std::string> lines;
   for (const auto& chart : charts) {
     lines.push_back(chart_record(*chart, g));
+  }
+  std::sort(lines.begin(), lines.end());
+  io::TextWriter writer(file);
+  for (const std::string& line : lines) {
+    writer.write(line);
+    writer.write("\n");
+  }
+  writer.close();
+}
+
+// The forests with the scores the model gives them now.
+void write_scores(const std::filesystem::path& file, const parser::Charts& charts, const models::Model& model) {
+  std::vector<std::string> lines;
+  for (const auto& chart : charts) {
+    model.inside(*chart);
+    model.outside(*chart);
+    lines.push_back(chart_record(*chart, model.grammar(), true));
   }
   std::sort(lines.begin(), lines.end());
   io::TextWriter writer(file);
@@ -308,23 +341,44 @@ int run(const std::vector<std::string>& arguments) {
   data::WordTable words;
   grammar::Grammar grammar(c, tagset, words);
   data::Sentences corpus({c, tagset, words, &grammar}, c.shortest_sentence, c.longest_sentence, c.train_files);
+  grammar::learn_frequent_words(grammar, corpus);
   write_sentences(out / "sentences.jsonl.gz", corpus, c, tagset, words);
   write_text(out / "tagset.txt", tagset.serialize());
   std::cout << corpus.size() << " sentence(s) read, output in " << out.string() << "\n";
 
-  // The training regimen as far as the port goes: everything before the first parse.
+  // The training regimen as far as the port goes.
   using config::Action;
+  std::unique_ptr<models::Model> model;
+  parser::Charts charts;
+  bool parsed = false;
+  double threshold = c.threshold;
+  std::string nll;
   int stage = 0;
+  const auto finish = [&] {
+    if (model != nullptr) {
+      write_text(out / "nll.jsonl.gz", nll);
+    }
+    return 0;
+  };
   for (const Action action : c.training_regimen) {
     ++stage;
     const std::string name = "grammar." + std::to_string(stage) + "." + std::string(config::to_string(action)) + ".jsonl.gz";
     switch (action) {
       case Action::readTrainingFiles:
         continue;
-      case Action::ArgumentModel:
-      case Action::HDPArgumentModel:
       case Action::PCFGModel:
       case Action::AAAI12Model:
+      case Action::ArgumentModel:
+      case Action::HDPArgumentModel:
+        if (action == Action::HDPArgumentModel) {
+          model = std::make_unique<models::HDPArgumentModel>(grammar);
+        } else if (action == Action::ArgumentModel) {
+          model = std::make_unique<models::ArgumentModel>(grammar);
+        } else if (action == Action::PCFGModel) {
+          model = std::make_unique<models::PCFGModel>(grammar);
+        } else {
+          model = std::make_unique<models::AAAI12Model>(grammar);
+        }
         if (c.source == config::Training::induction) {
           grammar.init();
         } else {
@@ -358,21 +412,69 @@ int run(const std::vector<std::string>& arguments) {
       case Action::B2Mod:
       case Action::B2ModTR:
       case Action::B3Mod_B2TR_B0Else: {
-        const parser::Charts charts = parser::parse_corpus(c, grammar, corpus, action);
+        if (model == nullptr) {
+          return finish();
+        }
+        for (learning::Distribution* distribution : model->distributions()) {
+          model->prior_counts.add_dist(*distribution);
+        }
+        charts = parser::parse_corpus(c, grammar, corpus, action, *model);
+        parsed = true;
+        threshold = c.threshold;
         std::cout << charts.size() << " of " << corpus.size() << " sentence(s) parsed with "
                   << config::to_string(action) << "\n";
         write_forests(out / ("forest." + std::to_string(stage) + "." + std::string(config::to_string(action)) +
                              ".jsonl.gz"),
                       charts, grammar);
-        write_grammar(out / name, grammar);
-        return 0;  // learning is not ported yet
+        break;
       }
+      case Action::IO: {
+        if (model == nullptr) {
+          return finish();
+        }
+        const std::string prefix = "io." + std::to_string(stage);
+        if (threshold == c.threshold && !model->initialized) {
+          model->prior_counts.prior_counts();
+          model->init();
+          write_scores(out / (prefix + ".init.jsonl.gz"), charts, *model);
+        }
+        if (c.train_k > 1 || c.viterbi) {
+          return finish();  // not ported yet
+        }
+        int iteration = 0;
+        models::inside_outside(charts, *model, threshold, [&](double likelihood) {
+          JsonObject record(nll);
+          record.integer("stage", stage);
+          record.integer("iter", iteration++);
+          record.raw("ll", util::java_double_to_string(likelihood));
+          record.close();
+          nll += '\n';
+        });
+        model->update();
+        threshold /= 10;
+        write_scores(out / (prefix + ".jsonl.gz"), charts, *model);
+        continue;
+      }
+      case Action::lexicalize: {
+        auto* lexical = dynamic_cast<models::ArgumentModel*>(model.get());
+        if (lexical == nullptr) {
+          return finish();
+        }
+        lexical->lexicalize();
+        threshold = c.threshold;
+        if (!parsed) {
+          lexical->lexical_transition = false;
+        }
+        continue;
+      }
+      case Action::Test:
+        continue;  // not ported yet
       default:
-        return 0;
+        return finish();
     }
     write_grammar(out / name, grammar);
   }
-  return 0;
+  return finish();
 }
 
 }  // namespace

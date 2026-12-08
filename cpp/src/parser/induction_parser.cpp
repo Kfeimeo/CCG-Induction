@@ -395,10 +395,16 @@ void InductionParser::check_for_success(Chart& chart) {
 
 Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& grammar, data::Sentences& corpus,
                     Action action) {
+  ContextBuilder contexts(grammar, false);
+  return parse_corpus(configuration, grammar, corpus, action, contexts);
+}
+
+Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& grammar, data::Sentences& corpus,
+                    Action action, ContextBuilder& contexts) {
   configuration.complex_args = false;
   grammar.first_prepare = false;
   InductionParser parser(grammar, action);
-  ContextBuilder contexts(grammar, parser.test());
+  contexts.set_test(parser.test());
   Charts charts;
   corpus.reset_index();
   while (const data::Sentence* sentence = corpus.next()) {

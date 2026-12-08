@@ -62,14 +62,14 @@ void Cell::remove_unused() {
 
 // ---------------------------------------------------------------- ContextBuilder
 
-void ContextBuilder::build_unary_context(ChartItem& parent, BackPointer& back_pointer) {
+void ContextBuilder::build_unary_context(Chart& /*chart*/, ChartItem& parent, BackPointer& back_pointer) {
   if (!test_) {
     grammar_->required_rules.insert(back_pointer.rule);
     grammar_->set_unary_check(parent.category, back_pointer.left->category, grammar::Valid::Valid);
   }
 }
 
-void ContextBuilder::build_binary_context(ChartItem& /*parent*/, BackPointer& back_pointer) {
+void ContextBuilder::build_binary_context(Chart& /*chart*/, ChartItem& /*parent*/, BackPointer& back_pointer) {
   if (!test_) {
     grammar_->required_rules.insert(back_pointer.rule);
     grammar_->set_combination(back_pointer.left->category, back_pointer.right->category, grammar::Valid::Valid);
@@ -299,12 +299,12 @@ void Chart::trim(ChartItem& item, ContextBuilder& contexts) {
       trim(*bp.left, contexts);
     }
     if (bp.is_unary()) {
-      contexts.build_unary_context(item, bp);
+      contexts.build_unary_context(*this, item, bp);
     } else {
       if (!bp.right->used) {
         trim(*bp.right, contexts);
       }
-      contexts.build_binary_context(item, bp);
+      contexts.build_binary_context(*this, item, bp);
     }
   }
 }

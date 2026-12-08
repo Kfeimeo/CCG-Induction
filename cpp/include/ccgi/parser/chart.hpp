@@ -7,6 +7,7 @@
 // never freed one by one, the whole forest goes when the chart does.
 
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <memory>
 #include <memory_resource>
@@ -30,6 +31,11 @@ struct BackPointer {
   grammar::Rule rule;
   ChartItem* left = nullptr;
   ChartItem* right = nullptr;  // null for unary rules
+  // What the model generates for this step; ids the model assigns when the
+  // forest is cleaned (ArgumentBackPointer).
+  std::int64_t type = 0;        // lexical, unary, or the side of the head
+  std::int64_t combinator = 0;  // the kind of rule
+  std::int64_t y = 0;           // the argument or modifier category
   [[nodiscard]] bool is_unary() const noexcept { return right == nullptr; }
 };
 
@@ -52,6 +58,11 @@ struct ChartItem {
   int seen_parents = 0;
   double parses = 0;          // number of derivations below this item
   double outside_parses = 0;  // number of derivations around it
+  // Inside and outside log probabilities of the current pass over the chart.
+  double alpha = -std::numeric_limits<double>::infinity();
+  double beta = -std::numeric_limits<double>::infinity();
+  bool computed_probability = false;
+  bool computed_counts = false;
   std::pmr::vector<BackPointer> children;
 
   /// ChartItem.equals for two items of the same cell.
@@ -89,12 +100,18 @@ class Cell {
 /// What a model does with the back pointers of the forest that is kept
 /// (Model.buildUnaryContext, buildBinaryContext): by default the rule and
 /// its children are recorded as valid in the grammar when training.
+class Chart;
+
 class ContextBuilder {
  public:
   ContextBuilder(grammar::Grammar& grammar, bool test) : grammar_(&grammar), test_(test) {}
   virtual ~ContextBuilder() = default;
-  virtual void build_unary_context(ChartItem& parent, BackPointer& back_pointer);
-  virtual void build_binary_context(ChartItem& parent, BackPointer& back_pointer);
+  virtual void build_unary_context(Chart& chart, ChartItem& parent, BackPointer& back_pointer);
+  virtual void build_binary_context(Chart& chart, ChartItem& parent, BackPointer& back_pointer);
+
+  /// When testing, the grammar and the model are left as they are.
+  [[nodiscard]] bool test() const noexcept { return test_; }
+  void set_test(bool test) noexcept { test_ = test; }
 
  protected:
   grammar::Grammar* grammar_;
@@ -117,6 +134,7 @@ class Chart {
 
   ChartItem* top = nullptr;  // TOP
   double parses = 0;
+  double likelihood = -std::numeric_limits<double>::infinity();  // log, of the last inside pass
   [[nodiscard]] bool success() const noexcept { return top != nullptr; }
 
   // ---- cells
