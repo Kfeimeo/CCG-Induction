@@ -4,11 +4,14 @@
 #include <cmath>
 #include <filesystem>
 #include <format>
+#include <limits>
+#include <unordered_map>
 
 #include "ccgi/grammar/induction.hpp"
 #include "ccgi/io/text_file.hpp"
 #include "ccgi/math/log.hpp"
 #include "ccgi/models/hdp_argument_model.hpp"
+#include "ccgi/models/k_best.hpp"
 #include "ccgi/models/pcfg_model.hpp"
 #include "ccgi/parser/induction_parser.hpp"
 
@@ -127,6 +130,58 @@ void Experiment::inside_outside() {
   model.print("IO");
 }
 
+void Experiment::test(std::string_view base_filename, Action action) {
+  models::Model& model = need_model(action);
+  logger_->timestamp("Testing");
+  // Parsing must not change what training goes on with.
+  const bool complex_args = c_.complex_args;
+  const bool first_prepare = grammar_.first_prepare;
+  int document = 1;
+  for (const std::string& test_file : c_.test_files) {
+    // Read anew for every test: parses written into the sentences must not
+    // be taken for given derivations the next time.
+    const auto corpus = std::make_unique<data::Sentences>(data::ReadContext{c_, tagset_, words_, &grammar_}, 0,
+                                                          std::numeric_limits<int>::max(),
+                                                          std::vector<std::string>{test_file});
+    const std::filesystem::path file =
+        std::filesystem::path(c_.folder) / std::format("{}.{}.{}.JSON.gz", base_filename, test_iterations_, document);
+    logger_->logln("Printing V&C files for", file.string());
+    std::vector<data::Sentence*> sentences;
+    std::unordered_map<const data::Sentence*, std::size_t> position;
+    corpus->reset_index();
+    while (data::Sentence* sentence = corpus->next()) {
+      position.emplace(sentence, sentences.size());
+      sentences.push_back(sentence);
+    }
+    // The sentences that parse (and are no longer than longestTestSentence).
+    const parser::Charts charts = parser::parse_corpus(c_, grammar_, *corpus, action, model, &pool_);
+    std::vector<std::optional<std::string>> errors(charts.size());
+    pool_.run(charts.size(), [&](std::size_t index, int) {
+      parser::Chart& chart = *charts[index];
+      model.inside(chart);
+      errors[index] = models::viterbi(model, chart, *sentences[position.at(&chart.sentence())], c_.test_k);
+    });
+    for (std::size_t index = 0; index < charts.size(); ++index) {
+      if (errors[index]) {
+        logger_->logln("No parse written for sentence", std::format("{}: {}", charts[index]->id(), *errors[index]));
+      }
+    }
+    io::TextWriter writer(file);
+    for (data::Sentence* sentence : sentences) {
+      sentence->create_json(words_, tagset_);
+      writer.write(sentence->json->to_string());
+      writer.write("\n");
+    }
+    writer.close();
+    logger_->logln("Parsed:", std::format("{}/{}", charts.size(), sentences.size()));
+    ++document;
+  }
+  ++test_iterations_;
+  model.set_test(false);
+  c_.complex_args = complex_args;
+  grammar_.first_prepare = first_prepare;
+}
+
 void Experiment::perform(Action action) {
   switch (action) {
     case Action::readTrainingFiles:
@@ -213,7 +268,7 @@ void Experiment::perform(Action action) {
       need_model(action).print("Print");
       break;
     case Action::Test:
-      logger_->logln("Test is not ported yet");
+      test("Test", action);
       break;
     default:
       throw ExperimentError("Not ported: " + std::string(config::to_string(action)));

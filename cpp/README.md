@@ -29,6 +29,19 @@ CPU with any build.
 Floating point follows the `strictfp` Java code: no fast-math and no FMA
 contraction (`-ffp-contract=off`).
 
+## Running an experiment
+
+```sh
+cpp/build/release/ccgi CONFIG [name=value ...]
+```
+
+takes a configuration file of the Java version (and overrides of single
+settings) and carries out its `trainingRegimen`; output goes to `Folder`
+(`Output.log`, the printouts of grammar, lexicon and model, and
+`Test.N.M.JSON.gz` with the K best parses of test file M after the N-th
+`Test`). Paths in a configuration are relative to the working directory.
+Actions that are not ported yet stop the run with a message naming them.
+
 ## Validation
 
 Results are compared with the Java reference data in `../golden`; see
@@ -73,6 +86,9 @@ with the batched inside-outside (CTest `golden.compare.batched`).
 | `ccgi/models/argument_model.hpp` | `models.ArgumentModel`, `ArgumentBackPointer` | the argument model with punctuation and lexicalisation |
 | `ccgi/models/hdp_argument_model.hpp` | `models.HDPArgumentModel` | its hierarchical version: the model the experiments train |
 | `ccgi/models/pcfg_model.hpp` | `models.PCFGModel`, `AAAI12Model` | the two simple models, repaired (see below) |
+| `ccgi/models/k_best.hpp` | `ChartItem.populateTopK`, `PointersToTree`, `Chart.viterbi`, `buildAUTORecurse` | the K best derivations of a forest, found lazily; derivations in AUTO format with their dependencies |
+| `ccgi/learning/distribution.hpp` (`Distribution::print`), `Model::print`, `print_lexicon` | `Distribution.print`, `Model.print`, `Model.printLexicon` | the text printouts of a run |
+| `ccgi/experiments/experiment.hpp`, `tools/ccgi_main.cpp` | `experiments.Experiment`, `UnsupervisedInduction` | the actions of a training regimen and the `ccgi` program |
 | `ccgi/cuda/forest_batch.hpp` | `learning.cuda.CudaForestEncoder`, `CudaForestBatch` | the forests of many sentences as flat arrays; edges with the same probability and counts share a type |
 | `ccgi/cuda/backend.hpp` | `learning.cuda.CudaNativeBridge`, `native/jni_cuda_io.cpp` | where a batch is scored: the GPU (`src/cuda/cuda_io.cu`, the kernels of the Java version unchanged, linked without JNI) or the same passes as loops on the CPU |
 | `ccgi/cuda/inside_outside.hpp` | `learning.cuda.CudaInsideOutside`, `CudaTimingStats` | EM over forest batches |
@@ -90,9 +106,8 @@ Deliberate differences from the Java code:
   with an exception).
 - `to_lower` follows `Character.toLowerCase` per code point; the
   context-dependent rule for a word-final Greek sigma is not applied.
-- Trees are read from derivations only; trees of the best parses of a chart,
-  and writing derivations as AUTO or TeX (`ConvertFromAUTO`), need the
-  model's probabilities and come with it.
+- Writing derivations as TeX (`Chart.buildTeX`, `ConvertFromAUTO`) is not
+  ported.
 - `CCGcat` raises `CCGcatError` where Java throws a runtime exception
   (`conjunction` there ends the process). Its id counters are process-wide
   atomics; only the equality of ids matters. Unused parts of the Java class
@@ -111,8 +126,15 @@ Deliberate differences from the Java code:
   is asked. Every back pointer holds its rule by value.
 - A model is a `parser::ContextBuilder`: it sees every step of the forests
   that are kept and writes what it generates for a step into the back
-  pointer. Without a model the parser uses the base class. The k best
-  derivations and coarse-to-fine charts are not ported yet.
+  pointer. Without a model the parser uses the base class. Coarse-to-fine
+  charts are not ported.
+- The K best derivations keep their state beside the chart (Java keeps it
+  in the chart items). Parses of equal probability may come in another
+  order than in Java, whose order depends on its priority queue.
+- `Test` parses all sentences of a test file, then scores them side by
+  side and writes them in order; the forests of one file are in memory at
+  the same time (Java streams). The sentences are read anew for every
+  `Test`, as Java's streaming reader does.
 - Threads (`threadCount`) never change a result. Sentences are parsed side
   by side, but the model sees the forests one after the other in corpus
   order (Java gives each thread a copy of the model and merges the copies).

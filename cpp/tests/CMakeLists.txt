@@ -22,6 +22,7 @@ add_executable(ccgi_tests
   grammar_test.cpp
   java_text_test.cpp
   json_format_test.cpp
+  k_best_test.cpp
   learning_test.cpp
   logger_test.cpp
   math_test.cpp

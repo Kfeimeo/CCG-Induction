@@ -68,9 +68,11 @@ The equivalence standard:
 
 - **exact** for structure: categories, forests, rules, lexicon, sentence sets;
 - **tolerance** for every number (default relative or absolute `1e-9`);
-- **score only** for Viterbi test parses. Many parses tie on score and Java
+- **score** for Viterbi test parses. Many parses tie on score and Java
   breaks ties by hash and thread order, so the tree differs between two Java
-  runs while the score agrees.
+  runs while the score agrees. A derivation that both sides give for a
+  sentence must agree in full: its indexed categories (up to the numbering
+  of their variables) and its CCG and CoNLL dependencies.
 
 Two independent Java runs differ by at most about `1e-10` relative (order of
 floating point summation), and their forests are identical, so the default

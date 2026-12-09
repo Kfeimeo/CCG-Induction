@@ -161,6 +161,17 @@ def compare_text(report, name, ref, cand):
                 report.close(f"{name}: {key}", u, v)
 
 
+def _without_ids(derivation):
+    return re.sub(r"_\d+", "", derivation or "")
+
+
+def _renumbered(derivation):
+    """The variables of the indexed categories come from a running counter:
+    number them in order of appearance."""
+    seen = {}
+    return re.sub(r"_(\d+)", lambda m: "_" + str(seen.setdefault(m.group(1), len(seen))), derivation or "")
+
+
 def compare_test_parses(report, name, ref, cand):
     with open_text(ref) as f:
         a = [json.loads(line) for line in f if line.strip()]
@@ -177,9 +188,22 @@ def compare_test_parses(report, name, ref, cand):
         if len(px) != len(py):
             report.fail(where, f"{len(px)} parses != {len(py)} parses")
             continue
+        if x.get("parses") != y.get("parses"):
+            report.fail(where, f"{x.get('parses')} derivations != {y.get('parses')} derivations")
+        # Parses of equal score come in any order, and either side may pick
+        # another of them; a derivation both sides have must agree in full.
+        by_tree = {_without_ids(p.get("synPar")): p for p in px}
         for k, (p, q) in enumerate(zip(px, py)):
             report.close(f"{where}.synPars[{k}].score", float(p["score"]), float(q["score"]))
-            different_trees += p.get("synPar") != q.get("synPar")
+            same = by_tree.get(_without_ids(q.get("synPar")))
+            if same is None:
+                different_trees += 1
+                continue
+            if _renumbered(same.get("synPar")) != _renumbered(q.get("synPar")):
+                report.fail(f"{where}.synPars[{k}]", "indexed categories differ")
+            for key in ("depParse", "conllParse"):
+                if same.get(key) != q.get(key):
+                    report.fail(f"{where}.synPars[{k}].{key}", "dependencies of the same derivation differ")
     if different_trees:
         report.notes.append(f"{name}: {different_trees} equally scored parse(s) differ in tree shape (allowed)")
 

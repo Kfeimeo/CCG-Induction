@@ -58,6 +58,7 @@ class Experiment {
   void induce(const std::set<data::Pos>& tags);
   void parse(config::Action action);
   void inside_outside();
+  void test(std::string_view base_filename, config::Action action);
 
   config::Configuration c_;
   util::Logger* logger_;
@@ -72,6 +73,7 @@ class Experiment {
   std::optional<config::Action> last_parse_action_;
   std::set<data::Pos> read_cats_for_tag_;  // tags whose categories came from a lexicon file
   int vocab_count_ = 1;
+  int test_iterations_ = 0;
 };
 
 }  // namespace ccgi::experiments

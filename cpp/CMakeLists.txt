@@ -81,6 +81,7 @@ add_library(ccgi
   src/learning/distribution_print.cpp
   src/models/argument_model.cpp
   src/models/hdp_argument_model.cpp
+  src/models/k_best.cpp
   src/models/model.cpp
   src/models/pcfg_model.cpp
   src/parser/chart.cpp
