@@ -30,7 +30,7 @@ struct TypeKey {
   std::uint64_t fixed = 0;  // the bits of the weight
   std::array<int, 5> parameters{-1, -1, -1, -1, -1};
   std::vector<int> slots;
-  friend auto operator<=>(const TypeKey&, const TypeKey&) = default;
+  friend bool operator==(const TypeKey&, const TypeKey&) = default;
 };
 
 constexpr std::uint64_t mix(std::uint64_t hash, std::uint64_t value) noexcept {
