@@ -6,6 +6,8 @@
 
 #include <cstdint>
 #include <functional>
+#include <string>
+#include <string_view>
 #include <vector>
 
 #include "ccgi/data/sentences.hpp"
@@ -73,6 +75,16 @@ class BigramModel final : public learning::DistributionOwner {
   [[nodiscard]] double p_emit(std::int64_t word, int cluster) const { return p_word_tag.p({cluster}, word); }
   [[nodiscard]] learning::Pair backoff(const learning::Pair& context,
                                        const learning::Distribution& distribution) const override;
+  [[nodiscard]] std::string pretty_cond(const learning::Pair& context,
+                                        const learning::Distribution& distribution) const override;
+  [[nodiscard]] std::string pretty_outcome(std::int64_t outcome,
+                                           const learning::Distribution& distribution) const override;
+  /// The text printouts of both distributions (printModelsVerbose).
+  void print(std::string_view prefix);
+  /// The distributions as a file of this program, and back. The corpus and
+  /// the known words are those of the run that loads.
+  void save(const std::string& file) const;
+  void load(const std::string& file);
   [[nodiscard]] std::vector<int> best_path(Trellis& trellis) const;
   [[nodiscard]] Trellis trellis(const data::Sentence& sentence) const;
   [[nodiscard]] int clusters() const noexcept { return clusters_; }

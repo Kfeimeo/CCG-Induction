@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "ccgi/config/configuration.hpp"
+#include "ccgi/io/archive.hpp"
 
 namespace ccgi::learning {
 
@@ -117,6 +118,10 @@ class Distribution {
   /// Normalises; no outcome is left with less than the smallest rule probability.
   void normalize(Outcomes& outcomes) const;
 
+  /// Everything but the base of a PYDistribution, which its model restores.
+  virtual void save(io::ArchiveWriter& out) const;
+  virtual void load(io::ArchiveReader& in);
+
  protected:
   [[nodiscard]] const config::Configuration& configuration() const noexcept { return *configuration_; }
   [[nodiscard]] const DistributionOwner& owner() const noexcept { return *owner_; }
@@ -163,6 +168,8 @@ class PYDistribution final : public Distribution {
   [[nodiscard]] double p(const Pair& pair) const override;
   /// KL(base || this) over the outcomes of a context; -1 without a base.
   [[nodiscard]] double kl_divergence(const Pair& context) const;
+  void save(io::ArchiveWriter& out) const override;
+  void load(io::ArchiveReader& in) override;
 
  private:
   [[nodiscard]] double alpha(std::size_t outcomes, const Pair& context) const;
@@ -185,7 +192,8 @@ class CountsArray {
   CountsArray& operator=(CountsArray&&) = default;
   virtual ~CountsArray() = default;
 
-  void add_dist(Distribution& distribution) { counts_[&distribution]; }
+  /// Starts the counts of a distribution, dropping what was there (CountsArray.addDist).
+  void add_dist(Distribution& distribution) { counts_[&distribution].clear(); }
   /// Virtual for the encoder of forest batches, which records what a model counts.
   virtual void add(Distribution& distribution, const Pair& pair, double value);
   void add(Distribution& distribution, const Pair& context, std::int64_t outcome, double value) {
@@ -194,6 +202,11 @@ class CountsArray {
   void add_all(const CountsArray& other);
   /// Hands the counts over as the counts of this iteration ...
   void update_distributions() const;
+  /// Gives every distribution with counts its counts and estimates it anew:
+  /// base distributions from relative frequencies, the others
+  /// variationally; outcomes left without counts are dropped (RemapTags).
+  /// The distributions must be PYDistributions.
+  void update_changed_distributions() const;
   /// ... or as prior counts.
   void prior_counts() const;
   void clear();

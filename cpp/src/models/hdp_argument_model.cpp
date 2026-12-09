@@ -1,6 +1,13 @@
 #include "ccgi/models/hdp_argument_model.hpp"
 
+#include <cmath>
+#include <filesystem>
+#include <format>
+#include <memory>
+
+#include "ccgi/io/text_file.hpp"
 #include "ccgi/math/log.hpp"
+#include "ccgi/util/java_text.hpp"
 
 namespace ccgi::models {
 
@@ -10,6 +17,7 @@ using learning::Pair;
 using parser::BackPointer;
 using parser::Chart;
 using parser::ChartItem;
+namespace lg = math::log;
 
 namespace {
 
@@ -91,6 +99,113 @@ void HDPArgumentModel::new_sticks() {
     base_has_punct.new_sticks();
     p_has_punct_no_hist.new_sticks();
     p_has_punct.new_sticks();
+  }
+}
+
+void HDPArgumentModel::disallow_low_cond_prob_cats() {
+  initialized = false;
+  grammar::Grammar& g = grammar();
+  // p(c | t) = p(t | c) p(c) / p(t), with p(c) the share of the tag counts
+  // that are the category's.
+  double total = lg::kZero;
+  for (const auto& [pair, count] : base_tags.counts) {
+    total = lg::add(total, count);
+  }
+  std::map<std::int64_t, std::map<std::int64_t, double>> conditional;  // tag, category
+  for (const auto& [pair, p_t] : base_tags.probabilities) {
+    const std::int64_t tag = pair.outcome;
+    std::map<std::int64_t, double>& of_tag = conditional[tag];
+    of_tag.clear();
+    for (const auto& [category, outcomes] : p_tag.contexts) {
+      const Pair tag_of_category(tag, category);
+      if (!p_tag.probabilities.contains(tag_of_category)) {
+        continue;
+      }
+      double count_c = lg::kZero;
+      for (const Pair& other : outcomes) {
+        count_c = lg::add(count_c, p_tag.counts.at(other));
+      }
+      of_tag[category.variable(0)] = lg::div(lg::mul(p_tag.p(tag_of_category), lg::div(count_c, total)), p_t);
+    }
+  }
+
+  std::unique_ptr<io::TextWriter> lexicon;
+  if (configuration().print_models_verbose) {
+    lexicon = std::make_unique<io::TextWriter>(std::filesystem::path(configuration().folder) /
+                                               std::format("Lexicon{}.txt.gz", lexicon_count_));
+  }
+  const data::Tagset& tagset = g.tagset();
+  for (const data::Pos tag : tagset.tags()) {
+    // A copy: the grammar may not have the tag yet.
+    const grammar::RuleSet rules = g.rules(g.lex(tagset.name(tag)));
+    for (const grammar::Rule& rule : rules) {
+      const auto of_tag = conditional.find(rule.b);
+      const double* known = nullptr;
+      if (of_tag != conditional.end()) {
+        const auto found = of_tag->second.find(rule.a);
+        if (found != of_tag->second.end()) {
+          known = &found->second;
+        }
+      }
+      if (!tagset.is_punctuation(tag) && !tagset.is_conjunction(tag) &&
+          (known == nullptr || std::exp(*known) < configuration().cond_prob_threshold)) {
+        g.set_unary_check(rule.a, rule.b, grammar::Valid::Invalid);
+      }
+      if (lexicon) {
+        // "%13.10f   %-15s  %-5s\n"
+        std::string line;
+        util::pad_left(line, util::java_fixed(known != nullptr ? std::exp(*known) : -1.0, 10), 13);
+        line += "   ";
+        util::pad_right(line, g.pretty(rule.a), 15);
+        line += "  ";
+        util::pad_right(line, g.pretty(rule.b), 5);
+        line += '\n';
+        lexicon->write(line);
+      }
+    }
+  }
+  if (lexicon) {
+    lexicon->close();
+  }
+  lexicon_count_ += 1;
+}
+
+void HDPArgumentModel::remap_emissions(Chart& chart, const std::vector<std::int64_t>& new_tags,
+                                       const std::vector<std::int64_t>& new_words,
+                                       const std::vector<data::Pos>& clusters) {
+  if (!chart.success()) {
+    return;
+  }
+  inside(chart);
+  outside(chart);
+  remap_recurse(chart, *chart.top, new_tags, new_words, clusters);
+}
+
+void HDPArgumentModel::remap_recurse(Chart& chart, ChartItem& parent, const std::vector<std::int64_t>& new_tags,
+                                     const std::vector<std::int64_t>& new_words,
+                                     const std::vector<data::Pos>& clusters) {
+  if (parent.computed_counts) {
+    return;
+  }
+  parent.computed_counts = true;
+  for (BackPointer& bp : parent.children) {
+    if (bp.rule.type != RuleType::PRODUCTION) {
+      remap_recurse(chart, *bp.left, new_tags, new_words, clusters);
+      if (!bp.is_unary()) {
+        remap_recurse(chart, *bp.right, new_tags, new_words, clusters);
+      }
+      continue;
+    }
+    const double update = lg::div(lg::mul(parent.beta, bp.left->alpha, prob(chart, parent, bp)), chart.likelihood);
+    const auto x = static_cast<std::size_t>(parent.x);
+    const std::int64_t old_tag = chart.tags().at(x);
+    const std::int64_t old_word = chart.words().at(x);
+    if (!punctuation_token(chart, parent.x)) {
+      chart.set_token(parent.x, new_tags.at(x), new_words.at(x));
+      grammar().new_lex_cats()[clusters.at(x)].insert(grammar().category(parent.category));
+    }
+    add_emit(chart, parent, bp, update);
+    chart.set_token(parent.x, old_tag, old_word);
   }
 }
 

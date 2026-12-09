@@ -419,7 +419,10 @@ int run(const std::vector<std::string>& arguments) {
     write_text(out / "nll.jsonl.gz", nll);
   }
   logger.close();
-  std::filesystem::remove(std::filesystem::path(experiment.configuration().folder) / "Output.log");
+  // The reference keeps the compressed files of a run only.
+  for (const char* plain : {"Output.log", "loadedTest"}) {
+    std::filesystem::remove(std::filesystem::path(experiment.configuration().folder) / plain);
+  }
   return 0;
 }
 

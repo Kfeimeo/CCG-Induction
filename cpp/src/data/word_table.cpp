@@ -1,5 +1,7 @@
 #include "ccgi/data/word_table.hpp"
 
+#include <algorithm>
+
 #include <mutex>
 
 #include "ccgi/util/hash.hpp"
@@ -39,6 +41,13 @@ bool WordTable::contains(std::int64_t id) const {
 std::size_t WordTable::size() const {
   const std::shared_lock lock(mutex_);
   return words_.size();
+}
+
+std::vector<std::pair<std::int64_t, std::string>> WordTable::entries() const {
+  const std::shared_lock lock(mutex_);
+  std::vector<std::pair<std::int64_t, std::string>> all(words_.begin(), words_.end());
+  std::sort(all.begin(), all.end());
+  return all;
 }
 
 }  // namespace ccgi::data

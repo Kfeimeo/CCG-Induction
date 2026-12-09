@@ -161,6 +161,26 @@ def compare_text(report, name, ref, cand):
                 report.close(f"{name}: {key}", u, v)
 
 
+def compare_pruned_lexicon(report, name, ref, cand):
+    """LexiconN.txt.gz of PruneLexicon: "p(category | tag)  category  tag" in
+    the order of a hash map."""
+    def read(path):
+        entries = {}
+        with open_text(path) as f:
+            for line in f:
+                fields = line.split()
+                if fields:
+                    entries[(fields[1], fields[2])] = float(fields[0])
+        return entries
+    a, b = read(ref), read(cand)
+    for key in sorted(a.keys() - b.keys()):
+        report.fail(name, f"missing entry: {key[0]} {key[1]}")
+    for key in sorted(b.keys() - a.keys()):
+        report.fail(name, f"extra entry: {key[0]} {key[1]}")
+    for key in sorted(a.keys() & b.keys()):
+        report.close(f"{name}: {key[0]} {key[1]}", a[key], b[key])
+
+
 def _without_ids(derivation):
     return re.sub(r"_\d+", "", derivation or "")
 
@@ -250,6 +270,8 @@ def main():
             compare_jsonl(report, rel, ref, cand)
         elif ".JSON" in base:
             compare_test_parses(report, rel, ref, cand)
+        elif re.fullmatch(r"Lexicon\d+\.txt\.gz", base):
+            compare_pruned_lexicon(report, rel, ref, cand)
         else:
             compare_text(report, rel, ref, cand)
         compared += 1

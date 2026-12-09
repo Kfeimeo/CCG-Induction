@@ -3,6 +3,7 @@
 // Text helpers that reproduce the behaviour of the Java standard library where
 // the reference implementation depends on it.
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -52,6 +53,9 @@ void append_json_string(std::string& out, std::string_view text);
 /// for the values without digits. (Java rounds exact ties up; this rounds
 /// them to even.)
 std::string java_fixed(double value, int precision);
+
+/// String.hashCode of ASCII text.
+[[nodiscard]] std::int32_t java_string_hash(std::string_view text) noexcept;
 
 /// String.format("%-Ns") and ("%Ns"): pads to `width` characters (code
 /// points) on the right or on the left.

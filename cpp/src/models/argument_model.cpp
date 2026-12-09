@@ -77,6 +77,18 @@ void ArgumentModel::init() {
   initialized = true;
 }
 
+void ArgumentModel::save_state(io::ArchiveWriter& out) const {
+  Model::save_state(out);
+  out.boolean(lexicalized);
+  out.boolean(lexical_transition);
+}
+
+void ArgumentModel::load_state(io::ArchiveReader& in) {
+  Model::load_state(in);
+  lexicalized = in.boolean();
+  lexical_transition = in.boolean();
+}
+
 void ArgumentModel::update() {
   p_comb.update();
   p_tag.update();

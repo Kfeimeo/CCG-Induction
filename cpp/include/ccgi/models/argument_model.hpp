@@ -50,6 +50,9 @@ class ArgumentModel : public Model {
              double value, learning::CountsArray& counts) override;
   void init() override;
   void update() override;
+  [[nodiscard]] std::string_view kind() const noexcept override { return "ArgumentModel"; }
+  void save_state(io::ArchiveWriter& out) const override;
+  void load_state(io::ArchiveReader& in) override;
   [[nodiscard]] std::string pretty_cond(const learning::Pair& context,
                                         const learning::Distribution& distribution) const override;
   [[nodiscard]] std::string pretty_outcome(std::int64_t outcome,

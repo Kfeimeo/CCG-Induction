@@ -58,6 +58,12 @@ class Model : public parser::ContextBuilder, public learning::DistributionOwner 
   /// Writes Lexicon.gz: the tags each category is allowed for.
   void print_lexicon() const;
 
+  /// The name of the action that creates the model.
+  [[nodiscard]] virtual std::string_view kind() const noexcept = 0;
+  /// What a saved model holds besides its distributions.
+  virtual void save_state(io::ArchiveWriter& out) const;
+  virtual void load_state(io::ArchiveReader& in);
+
   /// Inside log probabilities of the forest; sets and returns chart.likelihood.
   double inside(parser::Chart& chart) const;
   /// Outside log probabilities; after inside().

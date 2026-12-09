@@ -25,6 +25,19 @@ class HDPArgumentModel final : public ArgumentModel {
   void init() override;
   void update() override;
   void new_sticks();
+  /// PruneLexicon: forbids lexical categories with p(category | tag) under
+  /// configuration.cond_prob_threshold, punctuation and conjunctions
+  /// aside. With printModelsVerbose the probabilities go to LexiconN.txt.gz,
+  /// a file LoadLexicon reads.
+  void disallow_low_cond_prob_cats();
+  /// RemapTags (grammar.TagMapper): the expected count of every lexical
+  /// category of a forest becomes a prior count of its emitting the new tag
+  /// and word of its token, and the category a new lexical category of that
+  /// tag. Per position of the chart: the new tag and word as symbols, and
+  /// the new tag.
+  void remap_emissions(parser::Chart& chart, const std::vector<std::int64_t>& new_tags,
+                       const std::vector<std::int64_t>& new_words, const std::vector<data::Pos>& clusters);
+  [[nodiscard]] std::string_view kind() const noexcept override { return "HDPArgumentModel"; }
   [[nodiscard]] learning::Pair backoff(const learning::Pair& context,
                                        const learning::Distribution& distribution) const override;
   [[nodiscard]] std::string pretty_cond(const learning::Pair& context,
@@ -47,7 +60,11 @@ class HDPArgumentModel final : public ArgumentModel {
     return {side, punc(punctuation)};
   }
 
+  void remap_recurse(parser::Chart& chart, parser::ChartItem& parent, const std::vector<std::int64_t>& new_tags,
+                     const std::vector<std::int64_t>& new_words, const std::vector<data::Pos>& clusters);
+
   std::int64_t beta_ = 0;
+  int lexicon_count_ = 0;
   learning::Pair beta_array_;
 };
 

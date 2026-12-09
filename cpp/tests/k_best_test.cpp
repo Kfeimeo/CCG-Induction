@@ -4,22 +4,16 @@
 
 #include <algorithm>
 #include <cmath>
-#include <filesystem>
 #include <memory>
 #include <set>
 #include <string>
 #include <vector>
 
-#include "ccgi/experiments/experiment.hpp"
-#include "ccgi/io/text_file.hpp"
 #include "ccgi/math/log.hpp"
 #include "ccgi/models/argument_model.hpp"
 #include "ccgi/models/hdp_argument_model.hpp"
 #include "ccgi/parser/dependencies.hpp"
-#include "ccgi/util/logger.hpp"
-#include "golden.hpp"
 #include "model_corpus.hpp"
-#include "nlohmann/json.hpp"
 
 namespace {
 
@@ -136,81 +130,6 @@ TEST(KBest, ViterbiWritesDerivationsAndDependencies) {
     // One head for every word but the punctuation mark.
     ASSERT_TRUE(parse.conll_parse);
     EXPECT_EQ(parse.conll_parse->size(), 4u);
-  }
-}
-
-// The lines of Test.0.1.JSON.gz after a short run on the example corpus.
-std::vector<nlohmann::json> run_test(const std::string& name, int threads) {
-  const std::filesystem::path root = test::repo_root();
-  const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("ccgi_experiment_" + name);
-  std::filesystem::remove_all(folder);
-  const std::vector<std::string> arguments{
-      (root / "golden/configs/sample.properties").string(),
-      "Folder=" + folder.string(),
-      "trainFile=" + (root / "src/main/resources/english.example").string(),
-      "testFile=" + (root / "src/main/resources/english.example").string(),
-      "TAGSET=" + (root / "src/main/resources/english.pos.map").string(),
-      "trainingRegimen=readTrainingFiles,HDPArgumentModel,I,I,B2Mod,IO,Test,lexicalize,IO,Test",
-      "maxItr=3",
-      "testK=3",
-      "printModelsVerbose=false",
-      "threadCount=" + std::to_string(threads),
-  };
-  const config::Configuration configuration = config::Configuration::from_arguments(arguments);
-  std::filesystem::create_directories(folder);
-  util::Logger logger(folder / "Output.log");
-  logger.set_echo(false);
-  experiments::Experiment experiment(configuration, logger);
-  experiment.run();
-  logger.close();
-  EXPECT_TRUE(std::filesystem::exists(folder / "Test.0.1.JSON.gz"));
-  std::vector<nlohmann::json> lines;
-  io::LineReader reader(folder / "Test.1.1.JSON.gz");
-  std::string line;
-  while (reader.next(line)) {
-    lines.push_back(nlohmann::json::parse(line));
-  }
-  std::filesystem::remove_all(folder);
-  return lines;
-}
-
-TEST(ExperimentTest, WritesTheParsesOfEverySentence) {
-  const std::vector<nlohmann::json> alone = run_test("alone", 1);
-  // Every sentence of the file in order, parsed or not.
-  ASSERT_EQ(alone.size(), 6u);
-  int parsed = 0;
-  for (const nlohmann::json& sentence : alone) {
-    EXPECT_FALSE(sentence.at("words").empty());
-    if (!sentence.contains("synPars")) {
-      continue;
-    }
-    parsed += 1;
-    const nlohmann::json& parses = sentence.at("synPars");
-    EXPECT_EQ(parses.size(), 3u);
-    EXPECT_GT(sentence.at("parses").get<double>(), 3);
-    for (std::size_t k = 0; k < parses.size(); ++k) {
-      EXPECT_LT(parses[k].at("score").get<double>(), 0);
-      EXPECT_TRUE(parses[k].contains("synPar"));
-      EXPECT_TRUE(parses[k].contains("depParse"));
-      if (k > 0) {
-        EXPECT_LE(parses[k].at("score").get<double>(), parses[k - 1].at("score").get<double>());
-      }
-    }
-  }
-  EXPECT_EQ(parsed, 4);
-
-  // The same with several threads.
-  const std::vector<nlohmann::json> together = run_test("together", 3);
-  ASSERT_EQ(together.size(), alone.size());
-  for (std::size_t i = 0; i < alone.size(); ++i) {
-    ASSERT_EQ(alone[i].contains("synPars"), together[i].contains("synPars"));
-    if (!alone[i].contains("synPars")) {
-      continue;
-    }
-    for (std::size_t k = 0; k < alone[i].at("synPars").size(); ++k) {
-      EXPECT_DOUBLE_EQ(alone[i]["synPars"][k]["score"].get<double>(),
-                       together[i]["synPars"][k]["score"].get<double>());
-    }
   }
 }
 

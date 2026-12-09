@@ -55,6 +55,14 @@ class Experiment {
   models::Model& need_model(config::Action action);
   data::Sentences& need_corpus(config::Action action);
   void read_training_files();
+  void learn_words();
+  void read_lexicon(const std::string& file);
+  void read_weighted_lexicon(const std::string& file);
+  void read_type_changing(const std::string& file);
+  void remap_tags();
+  void run_tag_induction();
+  void save();
+  void load();
   void induce(const std::set<data::Pos>& tags);
   void parse(config::Action action);
   void inside_outside();
@@ -74,6 +82,8 @@ class Experiment {
   std::set<data::Pos> read_cats_for_tag_;  // tags whose categories came from a lexicon file
   int vocab_count_ = 1;
   int test_iterations_ = 0;
+  int save_iterations_ = 0;
+  int induce_from_trees_ = 0;
 };
 
 }  // namespace ccgi::experiments

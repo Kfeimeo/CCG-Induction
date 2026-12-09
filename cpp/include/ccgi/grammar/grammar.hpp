@@ -27,6 +27,7 @@
 #include "ccgi/data/tagset.hpp"
 #include "ccgi/data/word_table.hpp"
 #include "ccgi/grammar/rule.hpp"
+#include "ccgi/io/archive.hpp"
 #include "ccgi/util/logger.hpp"
 
 namespace ccgi::grammar {
@@ -124,6 +125,11 @@ class Grammar final : public data::GrammarSink {
   void adopt_categories(Grammar& local);
   /// Writes all rules to FOLDER/file_name when verbose model printing is on.
   void print(std::string_view file_name) const;
+  /// Writes categories, rules, lexicon and what is known about them; the
+  /// tag set, words and atoms are not part of it.
+  void save(io::ArchiveWriter& out) const;
+  /// Replaces all of the above with what save() wrote.
+  void load(io::ArchiveReader& in);
   [[nodiscard]] std::string rule_to_string(const Rule& rule) const;
 
   // ---- data::GrammarSink

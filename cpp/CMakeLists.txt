@@ -61,6 +61,7 @@ add_library(ccgi
   src/ccg/dependencies.cpp
   src/grammar/combinator.cpp
   src/grammar/grammar.cpp
+  src/grammar/grammar_io.cpp
   src/grammar/induction.cpp
   src/grammar/normal_form.cpp
   src/grammar/rule.cpp
@@ -76,6 +77,7 @@ add_library(ccgi
   src/data/tagset.cpp
   src/data/word_table.cpp
   src/hmm/bigram_model.cpp
+  src/io/archive.cpp
   src/io/text_file.cpp
   src/learning/distribution.cpp
   src/learning/distribution_print.cpp
@@ -83,6 +85,7 @@ add_library(ccgi
   src/models/hdp_argument_model.cpp
   src/models/k_best.cpp
   src/models/model.cpp
+  src/models/model_file.cpp
   src/models/pcfg_model.cpp
   src/parser/chart.cpp
   src/parser/dependencies.cpp

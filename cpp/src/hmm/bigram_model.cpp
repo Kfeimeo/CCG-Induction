@@ -1,10 +1,12 @@
 #include "ccgi/hmm/bigram_model.hpp"
 
 #include <cmath>
+#include <filesystem>
 #include <map>
 #include <random>
 #include <string>
 
+#include "ccgi/io/archive.hpp"
 #include "ccgi/math/log.hpp"
 
 namespace ccgi::hmm {
@@ -308,6 +310,52 @@ void BigramModel::viterbi() {
       sentence->get(i).set_induced(grammar_->tagset().intern(std::to_string(path[static_cast<std::size_t>(i)])));
     }
   }
+}
+
+std::string BigramModel::pretty_cond(const Pair& context, const learning::Distribution& /*distribution*/) const {
+  return std::to_string(context.variable(0));
+}
+
+std::string BigramModel::pretty_outcome(std::int64_t outcome, const learning::Distribution& distribution) const {
+  return &distribution == &p_word_tag ? grammar_->words().word(outcome) : std::to_string(outcome);
+}
+
+void BigramModel::print(std::string_view prefix) {
+  const config::Configuration& c = grammar_->configuration();
+  if (!c.print_models_verbose) {
+    return;
+  }
+  p_tag_prev.print(c.folder, prefix);
+  p_word_tag.print(c.folder, prefix);
+}
+
+namespace {
+constexpr std::string_view kMagic = "ccgi-hmm";
+constexpr std::int64_t kVersion = 1;
+}  // namespace
+
+void BigramModel::save(const std::string& file) const {
+  io::ArchiveWriter out{std::filesystem::path(file)};
+  out.text(kMagic);
+  out.integer(kVersion);
+  out.integer(clusters_);
+  p_tag_prev.save(out);
+  p_word_tag.save(out);
+  out.boolean(initialized);
+  out.close();
+}
+
+void BigramModel::load(const std::string& file) {
+  io::ArchiveReader in{std::filesystem::path(file)};
+  if (in.text() != kMagic || in.integer() != kVersion) {
+    throw io::ArchiveError(file + " is not a tagging model of this program");
+  }
+  if (in.integer() != clusters_) {
+    throw io::ArchiveError(file + " has another number of clusters than NumClusters");
+  }
+  p_tag_prev.load(in);
+  p_word_tag.load(in);
+  initialized = in.boolean();
 }
 
 }  // namespace ccgi::hmm

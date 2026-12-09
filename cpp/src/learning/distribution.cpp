@@ -3,8 +3,11 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <utility>
+#include <vector>
 
 #include "ccgi/math/log.hpp"
+#include "ccgi/util/java_text.hpp"
 
 namespace ccgi::learning {
 
@@ -530,6 +533,41 @@ void CountsArray::update_distributions() const {
   }
 }
 
+void CountsArray::update_changed_distributions() const {
+  // Java walks a hash map of the distributions, and a distribution reads
+  // the probabilities of its base as they are at that moment: the same
+  // order here. The table doubles when three quarters are in use.
+  std::size_t buckets = 16;
+  while (counts_.size() * 4 >= buckets * 3) {
+    buckets *= 2;
+  }
+  std::vector<std::pair<std::size_t, Distribution*>> order;
+  for (const auto& [distribution, pairs] : counts_) {
+    if (!pairs.empty()) {
+      const auto hash = static_cast<std::uint32_t>(util::java_string_hash(distribution->identifier));
+      order.emplace_back(((hash ^ (hash >> 16)) & 0x7fffffffu) & (buckets - 1), distribution);
+    }
+  }
+  std::sort(order.begin(), order.end(), [](const auto& one, const auto& two) {
+    return one.first != two.first ? one.first < two.first : one.second->identifier < two.second->identifier;
+  });
+  for (const auto& [bucket, distribution] : order) {
+    auto* smoothed = dynamic_cast<PYDistribution*>(distribution);
+    if (smoothed == nullptr) {
+      throw MathError(distribution->identifier + " cannot be estimated anew");
+    }
+    for (const auto& [pair, value] : counts_.at(distribution)) {
+      smoothed->accumulate_count(pair, value);
+    }
+    if (smoothed->identifier.find("base") != std::string::npos) {
+      smoothed->update_mle();
+    } else {
+      smoothed->update_variational();
+    }
+    smoothed->clean();
+  }
+}
+
 void CountsArray::prior_counts() const {
   for (const auto& [distribution, pairs] : counts_) {
     for (const auto& [pair, value] : pairs) {
@@ -547,6 +585,122 @@ void CountsArray::clear() {
 const std::map<Pair, double>* CountsArray::of(const Distribution& distribution) const {
   const auto found = counts_.find(const_cast<Distribution*>(&distribution));
   return found == counts_.end() ? nullptr : &found->second;
+}
+
+}  // namespace ccgi::learning
+
+// ---------------------------------------------------------------- saved models
+
+namespace ccgi::learning {
+
+namespace {
+
+void write_pair(io::ArchiveWriter& out, const Pair& pair) {
+  out.integer(pair.size);
+  for (int i = 0; i < pair.size; ++i) {
+    out.integer(pair.cond[static_cast<std::size_t>(i)]);
+  }
+  out.integer(pair.outcome);
+}
+
+Pair read_pair(io::ArchiveReader& in) {
+  Pair pair;
+  const std::int64_t size = in.integer();
+  if (size < 0 || size > static_cast<std::int64_t>(pair.cond.size())) {
+    throw io::ArchiveError("damaged model: a context");
+  }
+  pair.size = static_cast<int>(size);
+  for (int i = 0; i < pair.size; ++i) {
+    pair.cond[static_cast<std::size_t>(i)] = in.integer();
+  }
+  pair.outcome = in.integer();
+  return pair;
+}
+
+void write_values(io::ArchiveWriter& out, const std::map<Pair, double>& values) {
+  out.size(values.size());
+  for (const auto& [pair, value] : values) {
+    write_pair(out, pair);
+    out.real(value);
+  }
+}
+
+std::map<Pair, double> read_values(io::ArchiveReader& in) {
+  std::map<Pair, double> values;
+  for (std::size_t n = in.size(); n > 0; --n) {
+    const Pair pair = read_pair(in);
+    values[pair] = in.real();
+  }
+  return values;
+}
+
+}  // namespace
+
+void Distribution::save(io::ArchiveWriter& out) const {
+  out.boolean(dirichlet_prior);
+  out.boolean(initialized);
+  out.size(contexts.size());
+  for (const auto& [context, outcomes] : contexts) {
+    write_pair(out, context);
+    out.size(outcomes.size());
+    for (const Pair& outcome : outcomes) {
+      write_pair(out, outcome);
+    }
+  }
+  write_values(out, counts);
+  write_values(out, probabilities);
+  write_values(out, counts_new);
+  out.size(counts_new_edited.size());
+  for (const auto& [context, edited_now] : counts_new_edited) {
+    write_pair(out, context);
+    out.boolean(edited_now);
+  }
+  out.boolean(counts_new_global_edited);
+}
+
+void Distribution::load(io::ArchiveReader& in) {
+  dirichlet_prior = in.boolean();
+  initialized = in.boolean();
+  contexts.clear();
+  for (std::size_t n = in.size(); n > 0; --n) {
+    std::set<Pair>& outcomes = contexts[read_pair(in)];
+    for (std::size_t m = in.size(); m > 0; --m) {
+      outcomes.insert(read_pair(in));
+    }
+  }
+  counts = read_values(in);
+  probabilities = read_values(in);
+  counts_new = read_values(in);
+  counts_new_edited.clear();
+  for (std::size_t n = in.size(); n > 0; --n) {
+    const Pair context = read_pair(in);
+    counts_new_edited[context] = in.boolean();
+  }
+  counts_new_global_edited = in.boolean();
+}
+
+void PYDistribution::save(io::ArchiveWriter& out) const {
+  Distribution::save(out);
+  out.real(alpha_power_);
+  out.real(discount_);
+  out.boolean(truncate_);
+  out.size(support_.size());
+  for (const auto& [context, size] : support_) {
+    write_pair(out, context);
+    out.integer(size);
+  }
+}
+
+void PYDistribution::load(io::ArchiveReader& in) {
+  Distribution::load(in);
+  alpha_power_ = in.real();
+  discount_ = in.real();
+  truncate_ = in.boolean();
+  support_.clear();
+  for (std::size_t n = in.size(); n > 0; --n) {
+    const Pair context = read_pair(in);
+    support_[context] = static_cast<int>(in.integer());
+  }
 }
 
 }  // namespace ccgi::learning

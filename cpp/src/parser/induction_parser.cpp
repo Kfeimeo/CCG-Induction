@@ -6,6 +6,7 @@
 
 #include "ccgi/ccg/category.hpp"
 #include "ccgi/grammar/combinator.hpp"
+#include "ccgi/grammar/induction.hpp"
 #include "ccgi/grammar/normal_form.hpp"
 #include "ccgi/parser/tree.hpp"
 
@@ -391,6 +392,63 @@ void InductionParser::check_for_success(Chart& chart) {
   cell.add(top);
   chart.top = top;
   chart.parses = top->parses;
+}
+
+void induce_from_trees(grammar::Grammar& grammar, data::Sentences& corpus, Action action) {
+  const config::Configuration& c = grammar.configuration();
+  InductionParser parser(grammar, action);
+  corpus.reset_index();
+  while (const data::Sentence* sentence = corpus.next()) {
+    Chart chart(*sentence, grammar);
+    parser.parse(chart);
+    const int n = chart.length();
+    // What every span can be, modifiers and type-raised categories aside.
+    std::vector<grammar::CategorySet> spans(static_cast<std::size_t>(n) * static_cast<std::size_t>(n));
+    const auto at = [&](int i, int j) -> grammar::CategorySet& {
+      return spans[static_cast<std::size_t>(i) * static_cast<std::size_t>(n) + static_cast<std::size_t>(j)];
+    };
+    for (int i = 0; i < n; ++i) {
+      for (int j = i; j < n; ++j) {
+        const Cell* cell = chart.cell(i, j);
+        if (cell == nullptr) {
+          continue;
+        }
+        for (const ChartItem* item : cell->values()) {
+          const ccg::Category* category =
+              item->type == RuleType::TYPE_TOP ? nullptr : grammar.find_category(item->category);
+          if (category != nullptr && !category->modifier && !grammar::is_type_raising(item->type)) {
+            at(i, j).insert(*category);
+          }
+        }
+      }
+    }
+    for (int i = 0; i < n - 2; ++i) {
+      for (int j = i + 1; j < n - 1; ++j) {
+        for (int k = j + 1; k < n; ++k) {
+          for (const ccg::Category& a : at(i, i)) {
+            if (a.direction() == ccg::Direction::FW && at(i + 1, j).contains(a.argument())) {
+              for (const ccg::Category& extra : at(j + 1, k)) {
+                if (grammar::ok_argument(c, a.result(), extra)) {
+                  grammar.new_lex_cats()[sentence->tag(i)].insert(a.result().forward(extra).forward(a.argument()));
+                }
+              }
+            }
+          }
+          for (const ccg::Category& b : at(k, k)) {
+            if (b.direction() == ccg::Direction::BW && at(j, k - 1).contains(b.argument())) {
+              for (const ccg::Category& extra : at(i, j - 1)) {
+                if (grammar::ok_argument(c, b.result(), extra)) {
+                  grammar.new_lex_cats()[sentence->tag(k)].insert(
+                      b.result().backward(extra).backward(b.argument()));
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  corpus.reset_index();
 }
 
 Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& grammar, data::Sentences& corpus,

@@ -177,6 +177,11 @@ class Chart {
   /// The grammar the chart belongs to from now on: the one a thread-local
   /// copy was merged into.
   void rebind(grammar::Grammar& grammar) noexcept { grammar_ = &grammar; }
+  /// Another tag and word for a position (TagMapper swaps them in and out).
+  void set_token(int position, std::int64_t tag, std::int64_t word) {
+    tags_.at(static_cast<std::size_t>(position)) = tag;
+    words_.at(static_cast<std::size_t>(position)) = word;
+  }
 
  private:
   [[nodiscard]] std::size_t index(int i, int j) const {

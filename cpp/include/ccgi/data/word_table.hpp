@@ -6,6 +6,8 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 namespace ccgi::data {
 
@@ -26,6 +28,8 @@ class WordTable {
   [[nodiscard]] std::string word(std::int64_t id) const;
   [[nodiscard]] bool contains(std::int64_t id) const;
   [[nodiscard]] std::size_t size() const;
+  /// Every word with its id, in order of the ids.
+  [[nodiscard]] std::vector<std::pair<std::int64_t, std::string>> entries() const;
 
  private:
   mutable std::shared_mutex mutex_;

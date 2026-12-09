@@ -25,6 +25,9 @@ is validated against them.
 |---|---|---|
 | `sample` | `src/main/resources/english.example` (6 sentences, 4 parse) | `I,I,B2Mod,IO,Test,lexicalize,IO,Test` |
 | `sample_argument` | the same corpus, with the plain `ArgumentModel` and `uniformPrior=true` (the model starts from counts of the forests) | `I,I,B2Mod,IO,lexicalize,IO` |
+| `sample_prune` | the same corpus | `I,ITr,B2Mod,IO,PruneLexicon,B2Mod,IO,Test`: induction from the parses, and a lexicon pruned by conditional probability |
+| `sample_lexicon` | the same corpus, with the lexicon `data/sample.lexicon.txt` and the type-changing rules `data/sample.typechanging.txt` | `readTypeChanging,LoadLexicon,B2Mod,LoadWeightedLexicon,IO,Test` |
+| `sample_remap` | the same corpus, with the clusters `data/sample.clusters.txt` | `I,I,B2Mod,IO,RemapTags,IO,Test`: the tags are replaced by clusters; the distributions after the remapping are in `run/remap.*` |
 | `tinystories60` | `data/tinystories60.naacl`, the first 60 sentences of 4-12 tokens from the TinyStories validation file | `IOneToken,B3Mod_B2TR_B0Else,IO,IO,IO,lexicalize,IO,Test` |
 
 `reference/static/` holds building blocks that do not depend on an experiment
@@ -73,6 +76,10 @@ The equivalence standard:
   runs while the score agrees. A derivation that both sides give for a
   sentence must agree in full: its indexed categories (up to the numbering
   of their variables) and its CCG and CoNLL dependencies.
+
+The pruned lexicon of `PruneLexicon` (`run/LexiconN.txt.gz`) is compared
+entry by entry (category and tag), not line by line: Java writes it in the
+order of a hash map.
 
 Two independent Java runs differ by at most about `1e-10` relative (order of
 floating point summation), and their forests are identical, so the default

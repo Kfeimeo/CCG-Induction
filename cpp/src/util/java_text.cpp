@@ -381,4 +381,12 @@ void pad_left(std::string& out, std::string_view text, std::size_t width) {
   out += text;
 }
 
+std::int32_t java_string_hash(std::string_view text) noexcept {
+  std::uint32_t hash = 0;
+  for (const char ch : text) {
+    hash = 31u * hash + static_cast<unsigned char>(ch);
+  }
+  return static_cast<std::int32_t>(hash);
+}
+
 }  // namespace ccgi::util

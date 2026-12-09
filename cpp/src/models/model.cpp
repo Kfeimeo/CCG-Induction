@@ -107,6 +107,10 @@ void Model::print(std::string_view prefix) {
   }
 }
 
+void Model::save_state(io::ArchiveWriter& out) const { out.boolean(initialized); }
+
+void Model::load_state(io::ArchiveReader& in) { initialized = in.boolean(); }
+
 void Model::print_lexicon() const {
   if (!configuration().print_models_verbose) {
     return;

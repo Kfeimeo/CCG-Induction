@@ -24,6 +24,7 @@ class PCFGModel final : public Model {
 
   learning::Distribution p_expansion;
 
+  [[nodiscard]] std::string_view kind() const noexcept override { return "PCFGModel"; }
   void build_unary_context(parser::Chart& chart, parser::ChartItem& parent, parser::BackPointer& bp) override;
   void build_binary_context(parser::Chart& chart, parser::ChartItem& parent, parser::BackPointer& bp) override;
   [[nodiscard]] double prob(const parser::Chart& chart, const parser::ChartItem& parent,
@@ -49,6 +50,7 @@ class AAAI12Model final : public Model {
   learning::Distribution p_head;       // head | parent, type
   learning::Distribution p_sister;     // sister | parent, type, head
 
+  [[nodiscard]] std::string_view kind() const noexcept override { return "AAAI12Model"; }
   void build_unary_context(parser::Chart& chart, parser::ChartItem& parent, parser::BackPointer& bp) override;
   void build_binary_context(parser::Chart& chart, parser::ChartItem& parent, parser::BackPointer& bp) override;
   [[nodiscard]] double prob(const parser::Chart& chart, const parser::ChartItem& parent,

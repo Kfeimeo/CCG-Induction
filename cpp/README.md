@@ -40,7 +40,14 @@ settings) and carries out its `trainingRegimen`; output goes to `Folder`
 (`Output.log`, the printouts of grammar, lexicon and model, and
 `Test.N.M.JSON.gz` with the K best parses of test file M after the N-th
 `Test`). Paths in a configuration are relative to the working directory.
-Actions that are not ported yet stop the run with a message naming them.
+`Save` writes the model with its grammar, tag set and known words to
+`saveModelFile` plus a running number; `Load` reads `loadModelFile`. The
+format is this program's own: model files of the Java version (Java object
+streams) cannot be read. With `source=tagInduction` the regimen trains the
+bigram HMM instead (`InduceTags`, `Viterbi`, which writes `tagged.json.gz`,
+`LoadLexicon`, `PrintModel`, `Save`, `Load`). `source=supervised` (training
+from CCGbank derivations) is not ported, and actions that are not ported
+stop the run with a message naming them.
 
 ## Validation
 
@@ -88,7 +95,9 @@ with the batched inside-outside (CTest `golden.compare.batched`).
 | `ccgi/models/pcfg_model.hpp` | `models.PCFGModel`, `AAAI12Model` | the two simple models, repaired (see below) |
 | `ccgi/models/k_best.hpp` | `ChartItem.populateTopK`, `PointersToTree`, `Chart.viterbi`, `buildAUTORecurse` | the K best derivations of a forest, found lazily; derivations in AUTO format with their dependencies |
 | `ccgi/learning/distribution.hpp` (`Distribution::print`), `Model::print`, `print_lexicon` | `Distribution.print`, `Model.print`, `Model.printLexicon` | the text printouts of a run |
-| `ccgi/experiments/experiment.hpp`, `tools/ccgi_main.cpp` | `experiments.Experiment`, `UnsupervisedInduction` | the actions of a training regimen and the `ccgi` program |
+| `ccgi/experiments/experiment.hpp`, `tools/ccgi_main.cpp` | `experiments.Experiment`, `UnsupervisedInduction`, `TagInduction`, `Main`, `grammar.TagMapper` | the actions of a training regimen and the `ccgi` program |
+| `ccgi/parser/induction_parser.hpp` (`induce_from_trees`) | `grammar.GrammarInductionFromTrees` | new lexical categories from the neighbours in the parses (`ITr`) |
+| `ccgi/io/archive.hpp`, `ccgi/models/model_file.hpp` | `Model.writeToDisk`, the `Load` of `Experiment` | a model file: gzip, little-endian, versioned |
 | `ccgi/cuda/forest_batch.hpp` | `learning.cuda.CudaForestEncoder`, `CudaForestBatch` | the forests of many sentences as flat arrays; edges with the same probability and counts share a type |
 | `ccgi/cuda/backend.hpp` | `learning.cuda.CudaNativeBridge`, `native/jni_cuda_io.cpp` | where a batch is scored: the GPU (`src/cuda/cuda_io.cu`, the kernels of the Java version unchanged, linked without JNI) or the same passes as loops on the CPU |
 | `ccgi/cuda/inside_outside.hpp` | `learning.cuda.CudaInsideOutside`, `CudaTimingStats` | EM over forest batches |
@@ -163,6 +172,18 @@ Deliberate differences from the Java code:
   - The GPU path itself is not exercised by the tests: they need no GPU.
     The wrapper around the native interface is tested against a CPU
     implementation of that interface.
+- A model file holds what a run needs to go on (atoms, tag set, words,
+  grammar, distributions, the state of the model) in a format of its own,
+  written field by field; Java serialises its objects.
+- `TrimDistributions` stops with a message. In Java it always ends in a
+  `NullPointerException` (it looks up the count of a context where only
+  counts of outcomes are kept), so there is no behaviour to port. Training
+  on the K best parses (`trainK` > 1, `viterbi`) stops likewise: Java's
+  throws "Successful with no parses".
+- Reading files of an experiment is a little more lenient: lines of the
+  type-changing rules that start with `#` are comments (Java means to skip
+  them but compares strings by identity, and then fails on the line), and
+  lines of a weighted lexicon may start with blanks.
 - Inside and outside scores live in the chart items and are reset at the
   start of each inside pass (Java gets fresh charts from disk every pass).
 - A context with its outcome is one small value (`learning::Pair`, at most

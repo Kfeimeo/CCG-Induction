@@ -54,6 +54,13 @@ class InductionParser {
 
 using Charts = std::vector<std::unique_ptr<Chart>>;
 
+/// Induction from trees (GrammarInductionFromTrees): parses every sentence
+/// and, where a lexical functor has taken its argument, proposes for its
+/// tag the category that first takes a constituent on the other side of
+/// that argument as a further argument. The proposals go to
+/// grammar.new_lex_cats(); the forests are not kept.
+void induce_from_trees(grammar::Grammar& grammar, data::Sentences& corpus, config::Action action);
+
 /// Parses the corpus with a parse action of the training regimen (B0 ...
 /// B3Mod_B2TR_B0Else) and keeps the forests of the sentences that parse, in
 /// corpus order. Arguments of categories are no longer complex from here on.
