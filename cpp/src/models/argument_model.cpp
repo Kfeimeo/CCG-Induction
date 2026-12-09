@@ -89,6 +89,56 @@ void ArgumentModel::update() {
   }
 }
 
+std::string ArgumentModel::word(std::int64_t id) const {
+  return grammar().words().contains(id) ? grammar().words().word(id) : "null";
+}
+
+std::string ArgumentModel::pretty_cond(const Pair& context, const learning::Distribution& d) const {
+  const auto cat = [&](int i) { return grammar().pretty(context.variable(i)); };
+  const auto name = [&](int i) { return word(context.variable(i)); };
+  if (&d == &p_comb) {
+    return "P:" + cat(0) + " D:" + name(1) + " Y:" + cat(2);
+  }
+  if (&d == &p_tag || &d == &p_word || &d == &p_type) {
+    return "P:" + cat(0);
+  }
+  if (&d == &p_arg) {
+    return "P:" + cat(0) + " D:" + name(1);
+  }
+  if (&d == &p_punct) {
+    return "D:" + name(0) + " H:" + name(1) + " P:" + cat(2);
+  }
+  if (&d == &p_has_punct) {
+    return "D:" + name(0) + " H:" + name(1);
+  }
+  return "null";
+}
+
+std::string ArgumentModel::pretty_outcome(std::int64_t outcome, const learning::Distribution& d) const {
+  if (&d == &p_comb) {
+    return "T:" + word(outcome);
+  }
+  if (&d == &p_tag) {
+    return "t:" + grammar().pretty(outcome);
+  }
+  if (&d == &p_word) {
+    return "w:" + grammar().pretty(outcome);
+  }
+  if (&d == &p_arg) {
+    return "Y:" + grammar().pretty(outcome);
+  }
+  if (&d == &p_type) {
+    return "D:" + word(outcome);
+  }
+  if (&d == &p_punct) {
+    return "m:" + grammar().pretty(outcome);
+  }
+  if (&d == &p_has_punct) {
+    return "B:" + word(outcome);
+  }
+  return "null";
+}
+
 // ---------------------------------------------------------------- contexts
 
 void ArgumentModel::build_unary_context(Chart& chart, ChartItem& parent, BackPointer& bp) {

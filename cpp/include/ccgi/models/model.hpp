@@ -46,6 +46,17 @@ class Model : public parser::ContextBuilder, public learning::DistributionOwner 
   virtual void init();
   [[nodiscard]] learning::Pair backoff(const learning::Pair& context,
                                        const learning::Distribution& distribution) const override;
+  /// The variables of the context, and the outcome, as the grammar names them.
+  [[nodiscard]] std::string pretty_cond(const learning::Pair& context,
+                                        const learning::Distribution& distribution) const override;
+  [[nodiscard]] std::string pretty_outcome(std::int64_t outcome,
+                                           const learning::Distribution& distribution) const override;
+
+  /// Writes every distribution into the output folder (Distribution::print);
+  /// only with configuration.print_models_verbose.
+  void print(std::string_view prefix);
+  /// Writes Lexicon.gz: the tags each category is allowed for.
+  void print_lexicon() const;
 
   /// Inside log probabilities of the forest; sets and returns chart.likelihood.
   double inside(parser::Chart& chart) const;

@@ -48,4 +48,14 @@ std::string java_array_to_string(const std::vector<std::string>& items);
 /// escaping disabled.
 void append_json_string(std::string& out, std::string_view text);
 
+/// String.format("%.Nf"): fixed notation, "Infinity", "-Infinity" and "NaN"
+/// for the values without digits. (Java rounds exact ties up; this rounds
+/// them to even.)
+std::string java_fixed(double value, int precision);
+
+/// String.format("%-Ns") and ("%Ns"): pads to `width` characters (code
+/// points) on the right or on the left.
+void pad_right(std::string& out, std::string_view text, std::size_t width);
+void pad_left(std::string& out, std::string_view text, std::size_t width);
+
 }  // namespace ccgi::util

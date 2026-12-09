@@ -130,7 +130,7 @@ def read_text_records(path):
                 continue
             key, numbers = tokenize(line)
             if not raw[0].isspace():
-                header = key if raw.startswith("P:") else ""
+                header = key
             elif header:
                 key = header + " || " + key
                 if len(numbers) == 2:

@@ -1,5 +1,6 @@
 #include "ccgi/util/java_text.hpp"
 
+#include <format>
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -342,6 +343,42 @@ void append_json_string(std::string& out, std::string_view text) {
     }
   }
   out.push_back('"');
+}
+
+std::string java_fixed(double value, int precision) {
+  if (std::isnan(value)) {
+    return "NaN";
+  }
+  if (std::isinf(value)) {
+    return value > 0 ? "Infinity" : "-Infinity";
+  }
+  return std::format("{:.{}f}", value, precision);
+}
+
+namespace {
+std::size_t code_points(std::string_view text) {
+  std::size_t length = 0;
+  for (const char ch : text) {
+    length += (static_cast<unsigned char>(ch) & 0xC0) != 0x80 ? 1 : 0;
+  }
+  return length;
+}
+}  // namespace
+
+void pad_right(std::string& out, std::string_view text, std::size_t width) {
+  out += text;
+  const std::size_t length = code_points(text);
+  if (length < width) {
+    out.append(width - length, ' ');
+  }
+}
+
+void pad_left(std::string& out, std::string_view text, std::size_t width) {
+  const std::size_t length = code_points(text);
+  if (length < width) {
+    out.append(width - length, ' ');
+  }
+  out += text;
 }
 
 }  // namespace ccgi::util

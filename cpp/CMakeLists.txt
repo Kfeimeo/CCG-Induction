@@ -69,6 +69,7 @@ add_library(ccgi
   src/cuda/forest_encoder.cpp
   src/cuda/inside_outside.cpp
   src/data/auto_format.cpp
+  src/experiments/experiment.cpp
   src/data/json_format.cpp
   src/data/sentence.cpp
   src/data/sentences.cpp
@@ -77,6 +78,7 @@ add_library(ccgi
   src/hmm/bigram_model.cpp
   src/io/text_file.cpp
   src/learning/distribution.cpp
+  src/learning/distribution_print.cpp
   src/models/argument_model.cpp
   src/models/hdp_argument_model.cpp
   src/models/model.cpp
@@ -111,6 +113,11 @@ if(CCGI_ENABLE_CUDA)
   target_compile_definitions(ccgi PRIVATE CCGI_HAVE_CUDA)
   target_link_libraries(ccgi PRIVATE ccgi_cuda_kernels)
 endif()
+
+# The program: runs the training regimen of a configuration file.
+add_executable(ccgi_main tools/ccgi_main.cpp)
+set_target_properties(ccgi_main PROPERTIES OUTPUT_NAME ccgi)
+target_link_libraries(ccgi_main PRIVATE ccgi::ccgi)
 
 # Writes the port's results in the layout of the Java reference data.
 add_executable(ccgi_golden_export tools/golden_export.cpp)

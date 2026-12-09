@@ -48,7 +48,8 @@ void induce_one_token_at_a_time(Grammar& grammar, data::Sentences& sentences,
 /// are an unknown word of their tag. With lexFreq, nounFreq and verbFreq of
 /// at least 1 these are the words (nouns, verbs) seen that often; below 1
 /// the most frequent ones up to that share of the tokens. Does nothing once
-/// words are known (Experiment.kwords).
-void learn_frequent_words(Grammar& grammar, data::Sentences& sentences);
+/// words are known (Experiment.kwords). `vocabulary`, when given, receives
+/// the text of the vocabulary file: the words that were added.
+void learn_frequent_words(Grammar& grammar, data::Sentences& sentences, std::string* vocabulary = nullptr);
 
 }  // namespace ccgi::grammar

@@ -8,11 +8,13 @@
 #include <compare>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <initializer_list>
 #include <limits>
 #include <map>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "ccgi/config/configuration.hpp"
@@ -61,6 +63,14 @@ class DistributionOwner {
   virtual ~DistributionOwner() = default;
   /// The context of its base distribution that a context of `distribution` backs off to.
   [[nodiscard]] virtual Pair backoff(const Pair& context, const Distribution& distribution) const = 0;
+  /// A context and an outcome of `distribution` for people.
+  [[nodiscard]] virtual std::string pretty_cond(const Pair& /*context*/, const Distribution& /*distribution*/) const {
+    return "null";
+  }
+  [[nodiscard]] virtual std::string pretty_outcome(std::int64_t /*outcome*/,
+                                                   const Distribution& /*distribution*/) const {
+    return "null";
+  }
 };
 
 /// Relative frequency estimates.
@@ -97,6 +107,11 @@ class Distribution {
   void prior_counts(const Pair& pair, double value);
   /// Relative frequencies of the accumulated counts, for the contexts that got any.
   void update();
+  /// Writes the distribution with its counts as FOLDER/PREFIX.IDENTIFIER.N.gz,
+  /// N counting the calls; for the distributions of tags and words also as
+  /// a lexicon, P(category | word), with ".lex.gz". Nothing before init.
+  void print(const std::filesystem::path& folder, std::string_view prefix);
+
   /// Drops outcomes without counts and contexts without outcomes.
   void clean();
   /// Normalises; no outcome is left with less than the smallest rule probability.
@@ -108,6 +123,7 @@ class Distribution {
   [[nodiscard]] bool edited(const Pair& context) const;
 
  private:
+  int print_count_ = 0;
   void normalize_recursive(Outcomes& outcomes, const std::vector<std::size_t>& above, double mass) const;
 
   const DistributionOwner* owner_;

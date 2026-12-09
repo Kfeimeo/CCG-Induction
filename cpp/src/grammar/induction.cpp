@@ -1,5 +1,7 @@
 #include "ccgi/grammar/induction.hpp"
 
+#include "ccgi/util/java_text.hpp"
+
 #include <algorithm>
 #include <map>
 #include <utility>
@@ -322,12 +324,26 @@ void induce_one_token_at_a_time(Grammar& grammar, data::Sentences& sentences,
 
 namespace {
 
-void add_words_to_known(Grammar& grammar, const std::map<std::int64_t, int>& frequency, double threshold) {
+void add_words_to_known(Grammar& grammar, const std::map<std::int64_t, int>& frequency, double threshold,
+                        std::string_view type, std::string* vocabulary) {
+  std::string unused;
+  std::string& text = vocabulary != nullptr ? *vocabulary : unused;
+  text += "\n--------\t";
+  text += type;
+  text += "\t----------\n";
+  // Most frequent first. The reference leaves the order of equally frequent
+  // words to a hash table; here it is the order of their ids.
+  std::vector<std::pair<std::int64_t, int>> by_frequency(frequency.begin(), frequency.end());
+  std::stable_sort(by_frequency.begin(), by_frequency.end(),
+                   [](const auto& a, const auto& b) { return a.second > b.second; });
   if (threshold >= 1) {
     const int k = static_cast<int>(threshold);
-    for (const auto& [word, count] : frequency) {
-      if (count >= k) {
-        grammar.learned_words.insert(word);
+    for (const auto& [word, count] : by_frequency) {
+      if (count >= k && grammar.learned_words.insert(word).second) {
+        util::pad_left(text, std::to_string(count), 4);
+        text += ' ';
+        util::pad_right(text, grammar.words().word(word), 14);
+        text += " \n";
       }
     }
     return;
@@ -335,11 +351,6 @@ void add_words_to_known(Grammar& grammar, const std::map<std::int64_t, int>& fre
   if (grammar.configuration().threshold <= 0) {
     return;
   }
-  // Most frequent first. The reference leaves the order of equally frequent
-  // words to a hash table; here it is the order of their ids.
-  std::vector<std::pair<std::int64_t, int>> by_frequency(frequency.begin(), frequency.end());
-  std::stable_sort(by_frequency.begin(), by_frequency.end(),
-                   [](const auto& a, const auto& b) { return a.second > b.second; });
   long long total = 0;
   for (const auto& [word, count] : by_frequency) {
     total += count;
@@ -357,13 +368,22 @@ void add_words_to_known(Grammar& grammar, const std::map<std::int64_t, int>& fre
       }
       grammar.learned_words.insert(word);
       mass += static_cast<double>(count) / static_cast<double>(total);
+      text += "Adding ";
+      util::pad_left(text, type, 5);
+      text += ": ";
+      util::pad_left(text, grammar.words().word(word), 20);
+      text += ' ';
+      util::pad_left(text, std::to_string(count), 5);
+      text += ' ';
+      text += util::java_fixed(mass, 5);
+      text += '\n';
     }
   }
 }
 
 }  // namespace
 
-void learn_frequent_words(Grammar& grammar, data::Sentences& sentences) {
+void learn_frequent_words(Grammar& grammar, data::Sentences& sentences, std::string* vocabulary) {
   const config::Configuration& c = grammar.configuration();
   if (!grammar.learned_words.empty()) {
     return;
@@ -390,9 +410,9 @@ void learn_frequent_words(Grammar& grammar, data::Sentences& sentences) {
       }
     }
   }
-  add_words_to_known(grammar, all, c.lex_freq);
-  add_words_to_known(grammar, nouns, c.noun_freq);
-  add_words_to_known(grammar, verbs, c.verb_freq);
+  add_words_to_known(grammar, all, c.lex_freq, "word", vocabulary);
+  add_words_to_known(grammar, nouns, c.noun_freq, "noun", vocabulary);
+  add_words_to_known(grammar, verbs, c.verb_freq, "verb", vocabulary);
   sentences.reset_index();
 }
 

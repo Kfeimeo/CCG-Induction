@@ -50,6 +50,10 @@ class ArgumentModel : public Model {
              double value, learning::CountsArray& counts) override;
   void init() override;
   void update() override;
+  [[nodiscard]] std::string pretty_cond(const learning::Pair& context,
+                                        const learning::Distribution& distribution) const override;
+  [[nodiscard]] std::string pretty_outcome(std::int64_t outcome,
+                                           const learning::Distribution& distribution) const override;
 
   /// prob() taken apart: a weight that never changes and the probabilities
   /// it is multiplied with, each read from a distribution.
@@ -88,6 +92,8 @@ class ArgumentModel : public Model {
   [[nodiscard]] bool punctuation_rule(const parser::BackPointer& bp) const noexcept {
     return bp.rule.type == grammar::RuleType::FW_PUNCT || bp.rule.type == grammar::RuleType::BW_PUNCT;
   }
+  /// The word behind an id, "null" when there is none (Grammar.Words.get).
+  [[nodiscard]] std::string word(std::int64_t id) const;
   [[nodiscard]] bool punctuation_token(const parser::Chart& chart, int position) const;
 
   // What a step of a forest adds to the contexts (and prior counts).

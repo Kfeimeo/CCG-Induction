@@ -27,6 +27,10 @@ class HDPArgumentModel final : public ArgumentModel {
   void new_sticks();
   [[nodiscard]] learning::Pair backoff(const learning::Pair& context,
                                        const learning::Distribution& distribution) const override;
+  [[nodiscard]] std::string pretty_cond(const learning::Pair& context,
+                                        const learning::Distribution& distribution) const override;
+  [[nodiscard]] std::string pretty_outcome(std::int64_t outcome,
+                                           const learning::Distribution& distribution) const override;
   void count(const parser::Chart& chart, const parser::ChartItem& parent, const parser::BackPointer& bp,
              double value, learning::CountsArray& counts) override;
 

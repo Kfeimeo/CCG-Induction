@@ -27,6 +27,7 @@
 #include <utility>
 #include <vector>
 
+#include "ccgi/experiments/experiment.hpp"
 #include "ccgi/config/configuration.hpp"
 #include "ccgi/data/sentences.hpp"
 #include "ccgi/data/tagset.hpp"
@@ -335,84 +336,61 @@ int run(const std::vector<std::string>& arguments) {
   std::filesystem::create_directories(out);
 
   // The reference settings carry a placeholder for the scratch output folder.
-  c.folder = "RUN_FOLDER";
-  write_text(out / "Settings.properties", c.settings_text());
-
-  data::Tagset tagset;
-  if (c.tagset) {
-    tagset.read_tag_mapping(std::filesystem::path(*c.tagset));
+  {
+    config::Configuration echoed = c;
+    echoed.folder = "RUN_FOLDER";
+    write_text(out / "Settings.properties", echoed.settings_text());
   }
-  data::WordTable words;
-  grammar::Grammar grammar(c, tagset, words);
-  data::Sentences corpus({c, tagset, words, &grammar}, c.shortest_sentence, c.longest_sentence, c.train_files);
-  grammar::learn_frequent_words(grammar, corpus);
-  write_sentences(out / "sentences.jsonl.gz", corpus, c, tagset, words);
-  write_text(out / "tagset.txt", tagset.serialize());
-  std::cout << corpus.size() << " sentence(s) read, output in " << out.string() << "\n";
-
-  // The training regimen as far as the port goes.
-  using config::Action;
+  c.folder = (out / "run").string();
   const bool forests = std::getenv("CCGI_EXPORT_NO_FORESTS") == nullptr;
   if (const char* backend = std::getenv("CCGI_EXPORT_IO_BACKEND")) {
     c.io_backend = std::string_view(backend) == "cuda" ? config::IOBackend::cuda : config::IOBackend::reference;
   }
-  util::ThreadPool pool(c.thread_count);
-  std::unique_ptr<models::Model> model;
-  parser::Charts charts;
-  bool parsed = false;
-  double threshold = c.threshold;
+
+  std::filesystem::create_directories(c.folder);
+  util::Logger logger(std::filesystem::path(c.folder) / "Output.log");
+  logger.set_echo(false);
+  experiments::Experiment experiment(c, logger);
+
+  // The training regimen, with what the experiment holds dumped along the way.
+  using config::Action;
   std::string nll;
   int stage = 0;
-  const auto finish = [&] {
-    if (model != nullptr) {
-      write_text(out / "nll.jsonl.gz", nll);
+  int iteration = 0;
+  experiment.hooks.model_initialised = [&] {
+    if (forests) {
+      write_scores(out / ("io." + std::to_string(stage) + ".init.jsonl.gz"), experiment.charts(),
+                   *experiment.model());
     }
-    return 0;
   };
-  for (const Action action : c.training_regimen) {
+  experiment.hooks.likelihood = [&](double likelihood) {
+    JsonObject record(nll);
+    record.integer("stage", stage);
+    record.integer("iter", iteration++);
+    record.raw("ll", util::java_double_to_string(likelihood));
+    record.close();
+    nll += '\n';
+  };
+  for (const Action action : experiment.configuration().training_regimen) {
     ++stage;
-    const std::string name = "grammar." + std::to_string(stage) + "." + std::string(config::to_string(action)) + ".jsonl.gz";
+    iteration = 0;
+    const std::string label = std::to_string(stage) + "." + std::string(config::to_string(action)) + ".jsonl.gz";
+    experiment.perform(action);
     switch (action) {
       case Action::readTrainingFiles:
-        continue;
+        write_sentences(out / "sentences.jsonl.gz", *experiment.corpus(), experiment.configuration(),
+                        experiment.tagset(), experiment.words());
+        write_text(out / "tagset.txt", experiment.tagset().serialize());
+        std::cout << experiment.corpus()->size() << " sentence(s) read, output in " << out.string() << "\n";
+        break;
       case Action::PCFGModel:
       case Action::AAAI12Model:
       case Action::ArgumentModel:
       case Action::HDPArgumentModel:
-        if (action == Action::HDPArgumentModel) {
-          model = std::make_unique<models::HDPArgumentModel>(grammar);
-        } else if (action == Action::ArgumentModel) {
-          model = std::make_unique<models::ArgumentModel>(grammar);
-        } else if (action == Action::PCFGModel) {
-          model = std::make_unique<models::PCFGModel>(grammar);
-        } else {
-          model = std::make_unique<models::AAAI12Model>(grammar);
-        }
-        if (c.source == config::Training::induction) {
-          grammar.init();
-        } else {
-          grammar.initialized = true;
-        }
+      case Action::I:
+      case Action::IOneToken:
+        write_grammar(out / ("grammar." + label), experiment.grammar());
         break;
-      case Action::I: {
-        grammar::collect_seeds(grammar);
-        const std::vector<data::Pos> tags = tagset.tags();
-        const std::set<data::Pos> all(tags.begin(), tags.end());
-        while (const data::Sentence* sentence = corpus.next()) {
-          grammar::induce_from_tags(grammar, *sentence, all);
-        }
-        corpus.reset_index();
-        grammar.incorporate_new_rules();
-        break;
-      }
-      case Action::IOneToken: {
-        grammar::induce_one_token_at_a_time(grammar, corpus, {}, c.one_token_rounds);
-        const auto& fresh = grammar.new_lex_cats();
-        if (std::any_of(fresh.begin(), fresh.end(), [](const auto& entry) { return !entry.second.empty(); })) {
-          grammar.incorporate_new_rules();
-        }
-        break;
-      }
       case Action::B0:
       case Action::B1:
       case Action::B1Mod:
@@ -420,76 +398,29 @@ int run(const std::vector<std::string>& arguments) {
       case Action::B2:
       case Action::B2Mod:
       case Action::B2ModTR:
-      case Action::B3Mod_B2TR_B0Else: {
-        if (model == nullptr) {
-          return finish();
-        }
-        for (learning::Distribution* distribution : model->distributions()) {
-          model->prior_counts.add_dist(*distribution);
-        }
-        charts = parser::parse_corpus(c, grammar, corpus, action, *model, &pool);
-        parsed = true;
-        threshold = c.threshold;
-        std::cout << charts.size() << " of " << corpus.size() << " sentence(s) parsed with "
-                  << config::to_string(action) << "\n";
+      case Action::B3Mod_B2TR_B0Else:
+        std::cout << experiment.charts().size() << " of " << experiment.corpus()->size()
+                  << " sentence(s) parsed with " << config::to_string(action) << "\n";
         if (forests) {
-          write_forests(out / ("forest." + std::to_string(stage) + "." + std::string(config::to_string(action)) +
-                               ".jsonl.gz"),
-                        charts, grammar);
+          write_forests(out / ("forest." + label), experiment.charts(), experiment.grammar());
+        }
+        write_grammar(out / ("grammar." + label), experiment.grammar());
+        break;
+      case Action::IO:
+        if (forests) {
+          write_scores(out / ("io." + std::to_string(stage) + ".jsonl.gz"), experiment.charts(), *experiment.model());
         }
         break;
-      }
-      case Action::IO: {
-        if (model == nullptr) {
-          return finish();
-        }
-        const std::string prefix = "io." + std::to_string(stage);
-        if (threshold == c.threshold && !model->initialized) {
-          model->prior_counts.prior_counts();
-          model->init();
-          if (forests) {
-            write_scores(out / (prefix + ".init.jsonl.gz"), charts, *model);
-          }
-        }
-        if (c.train_k > 1 || c.viterbi) {
-          return finish();  // not ported yet
-        }
-        int iteration = 0;
-        models::inside_outside(charts, *model, threshold, [&](double likelihood) {
-          JsonObject record(nll);
-          record.integer("stage", stage);
-          record.integer("iter", iteration++);
-          record.raw("ll", util::java_double_to_string(likelihood));
-          record.close();
-          nll += '\n';
-        }, &pool);
-        model->update();
-        threshold /= 10;
-        if (forests) {
-          write_scores(out / (prefix + ".jsonl.gz"), charts, *model);
-        }
-        continue;
-      }
-      case Action::lexicalize: {
-        auto* lexical = dynamic_cast<models::ArgumentModel*>(model.get());
-        if (lexical == nullptr) {
-          return finish();
-        }
-        lexical->lexicalize();
-        threshold = c.threshold;
-        if (!parsed) {
-          lexical->lexical_transition = false;
-        }
-        continue;
-      }
-      case Action::Test:
-        continue;  // not ported yet
       default:
-        return finish();
+        break;
     }
-    write_grammar(out / name, grammar);
   }
-  return finish();
+  if (experiment.model() != nullptr) {
+    write_text(out / "nll.jsonl.gz", nll);
+  }
+  logger.close();
+  std::filesystem::remove(std::filesystem::path(experiment.configuration().folder) / "Output.log");
+  return 0;
 }
 
 }  // namespace

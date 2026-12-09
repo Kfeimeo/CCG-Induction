@@ -1,10 +1,14 @@
 #include "ccgi/models/model.hpp"
 
 #include <cmath>
+#include <map>
+#include <set>
 #include <string>
 
 #include "ccgi/cuda/inside_outside.hpp"
+#include "ccgi/io/text_file.hpp"
 #include "ccgi/math/log.hpp"
+#include "ccgi/util/java_text.hpp"
 
 namespace ccgi::models {
 
@@ -79,6 +83,56 @@ void Model::init() {
 
 learning::Pair Model::backoff(const learning::Pair& /*context*/, const learning::Distribution& distribution) const {
   throw ModelError("Invalid distribution: " + distribution.identifier);
+}
+
+std::string Model::pretty_cond(const learning::Pair& context, const learning::Distribution& /*distribution*/) const {
+  std::string text = "P:";
+  for (int i = 0; i < context.size; ++i) {
+    text += i > 0 ? " " : "";
+    text += grammar().pretty(context.variable(i));
+  }
+  return text;
+}
+
+std::string Model::pretty_outcome(std::int64_t outcome, const learning::Distribution& /*distribution*/) const {
+  return grammar().pretty(outcome);
+}
+
+void Model::print(std::string_view prefix) {
+  if (!configuration().print_models_verbose) {
+    return;
+  }
+  for (learning::Distribution* distribution : distributions_) {
+    distribution->print(configuration().folder, prefix);
+  }
+}
+
+void Model::print_lexicon() const {
+  if (!configuration().print_models_verbose) {
+    return;
+  }
+  std::map<std::string, std::set<std::string>> tags_of;
+  for (const auto& [children, rules] : grammar().all_rules()) {
+    for (const grammar::Rule& rule : rules) {
+      if (!rule.is_binary() && rule.type == grammar::RuleType::PRODUCTION &&
+          grammar().unary_check(rule.a, rule.b) != grammar::Valid::Invalid) {
+        tags_of[grammar().pretty(rule.a)].insert(grammar().pretty(rule.b));
+      }
+    }
+  }
+  io::TextWriter output(std::filesystem::path(configuration().folder) / "Lexicon.gz");
+  std::string line;
+  for (const auto& [category, tags] : tags_of) {
+    line.clear();
+    util::pad_right(line, category, 20);
+    line += "    ";
+    for (const std::string& tag : tags) {
+      line += tag + " ";
+    }
+    line += '\n';
+    output.write(line);
+  }
+  output.close();
 }
 
 double Model::inside(Chart& chart) const {

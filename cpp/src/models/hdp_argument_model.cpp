@@ -133,6 +133,36 @@ void HDPArgumentModel::update() {
   }
 }
 
+std::string HDPArgumentModel::pretty_cond(const Pair& context, const learning::Distribution& d) const {
+  if (&d == &base_args || &d == &base_tags || &d == &base_words || &d == &p_has_punct_no_hist ||
+      &d == &base_punct || &d == &base_has_punct) {
+    return "Beta:" + word(context.variable(0));
+  }
+  if (&d == &p_punct_prev) {
+    return "D:" + word(context.variable(0)) + " T:" + word(context.variable(1));
+  }
+  return ArgumentModel::pretty_cond(context, d);
+}
+
+std::string HDPArgumentModel::pretty_outcome(std::int64_t outcome, const learning::Distribution& d) const {
+  if (&d == &base_args) {
+    return "Y:" + grammar().pretty(outcome);
+  }
+  if (&d == &base_tags) {
+    return "t:" + grammar().pretty(outcome);
+  }
+  if (&d == &base_words) {
+    return "w:" + grammar().pretty(outcome);
+  }
+  if (&d == &base_punct || &d == &p_punct_prev) {
+    return "m:" + grammar().pretty(outcome);
+  }
+  if (&d == &base_has_punct || &d == &p_has_punct_no_hist) {
+    return "D:" + word(outcome);
+  }
+  return ArgumentModel::pretty_outcome(outcome, d);
+}
+
 // ---------------------------------------------------------------- counts
 
 void HDPArgumentModel::count(const Chart& chart, const ChartItem& parent, const BackPointer& bp, double value,
