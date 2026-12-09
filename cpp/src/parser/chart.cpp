@@ -208,10 +208,8 @@ ChartItem* Chart::add_binary(Cell& cell, const grammar::Rule& rule, ChartItem& l
     type = left.type;
     arity = left.arity;
   }
-  ChartItem* parent = cell.find(rule.a, type, arity, punc);
-  if (parent == nullptr) {
-    parent = cell.add(new_item(cell, rule.a, type, arity, punc));
-  }
+  ChartItem* parent =
+      cell.find_or_add(rule.a, type, arity, punc, [&] { return new_item(cell, rule.a, type, arity, punc); });
   parent->children.push_back(BackPointer{rule, &left, &right});
   parent->parses += left.parses * right.parses;
   return parent;

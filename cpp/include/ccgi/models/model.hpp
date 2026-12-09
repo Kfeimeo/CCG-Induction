@@ -13,6 +13,10 @@
 #include "ccgi/parser/chart.hpp"
 #include "ccgi/parser/induction_parser.hpp"
 
+namespace ccgi::cuda {
+class Session;
+}
+
 namespace ccgi::models {
 
 /// A state the model should never be in (Model.FailedModelAssertion).
@@ -94,10 +98,13 @@ using LikelihoodListener = std::function<void(double)>;
 /// within fixed blocks of sentences and the blocks added in corpus order,
 /// so the result is the same for any number of threads.
 ///
-/// With configuration.io_backend other than cpu the forests are scored in
-/// batches on a device instead: see ccgi/cuda/inside_outside.hpp.
+/// Unless configuration.io_backend is recursive the forests are scored in
+/// batches instead: see ccgi/cuda/inside_outside.hpp. `notes` then gets
+/// lines on the size of the batches and where the time went, and a
+/// `session` keeps the batches for the next call (it needs the pool).
 void inside_outside(const parser::Charts& charts, Model& model, double threshold,
-                    const LikelihoodListener& listener = {}, util::ThreadPool* pool = nullptr);
+                    const LikelihoodListener& listener = {}, util::ThreadPool* pool = nullptr,
+                    std::vector<std::string>* notes = nullptr, cuda::Session* session = nullptr);
 
 /// One pass of the above: scores every chart, fills model.ll and returns
 /// the expected counts.

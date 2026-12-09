@@ -1,7 +1,6 @@
 #include <algorithm>
 #include <bit>
 #include <cstdint>
-#include <map>
 #include <stdexcept>
 #include <unordered_map>
 #include <utility>
@@ -34,6 +33,32 @@ struct TypeKey {
   friend auto operator<=>(const TypeKey&, const TypeKey&) = default;
 };
 
+constexpr std::uint64_t mix(std::uint64_t hash, std::uint64_t value) noexcept {
+  hash ^= value + 0x9e3779b97f4a7c15ULL + (hash << 6) + (hash >> 2);
+  return hash;
+}
+
+struct KeyHash {
+  std::size_t operator()(const Slot& slot) const noexcept {
+    std::uint64_t hash = static_cast<std::uint64_t>(slot.distribution) * 0x9e3779b97f4a7c15ULL;
+    for (int i = 0; i < slot.pair.size; ++i) {
+      hash = mix(hash, static_cast<std::uint64_t>(slot.pair.cond[z(i)]));
+    }
+    return static_cast<std::size_t>(mix(hash, static_cast<std::uint64_t>(slot.pair.outcome)));
+  }
+  std::size_t operator()(const TypeKey& key) const noexcept {
+    std::uint64_t hash = key.fixed;
+    for (const int parameter : key.parameters) {
+      hash = mix(hash, static_cast<std::uint64_t>(parameter));
+    }
+    for (const int slot : key.slots) {
+      hash = mix(hash, static_cast<std::uint64_t>(slot));
+    }
+    return static_cast<std::size_t>(hash);
+  }
+};
+
+// Numbers keys in the order they are first seen.
 template <typename Key>
 class Interner {
  public:
@@ -47,7 +72,7 @@ class Interner {
   [[nodiscard]] const std::vector<Key>& keys() const noexcept { return keys_; }
 
  private:
-  std::map<Key, int> ids_;
+  std::unordered_map<Key, int, KeyHash> ids_;
   std::vector<Key> keys_;
 };
 
@@ -60,7 +85,8 @@ class Recorder final : public learning::CountsArray {
   }
 };
 
-using DistributionIndex = std::unordered_map<const learning::Distribution*, int>;
+// The distributions of a model: a handful, searched in order.
+using DistributionIndex = std::vector<const learning::Distribution*>;
 
 // What one thread has seen so far.
 struct Worker {
@@ -88,11 +114,12 @@ struct EncodedChart {
 };
 
 int index_of(const DistributionIndex& index, const learning::Distribution* distribution) {
-  const auto known = index.find(distribution);
-  if (known == index.end()) {
-    throw std::logic_error("Distribution not registered with the model: " + distribution->identifier);
+  for (std::size_t i = 0; i < index.size(); ++i) {
+    if (index[i] == distribution) {
+      return static_cast<int>(i);
+    }
   }
-  return known->second;
+  throw std::logic_error("Distribution not registered with the model: " + distribution->identifier);
 }
 
 EncodedChart encode_chart(const Chart& chart, models::ArgumentModel& model, const DistributionIndex& index,
@@ -108,9 +135,18 @@ EncodedChart encode_chart(const Chart& chart, models::ArgumentModel& model, cons
   std::vector<char> finished;
   std::vector<int> post_order;
   std::vector<std::pair<int, std::size_t>> stack;  // item, next step: two per way of building it
+  // The children of every step, as items: by item where its steps start,
+  // then left and right of each (-1: none).
+  std::vector<std::size_t> steps_of;
+  std::vector<int> child;
+  const auto add = [&](const ChartItem* item) {
+    items.push_back(item);
+    finished.push_back(0);
+    steps_of.push_back(child.size());
+    child.resize(child.size() + 2 * item->children.size(), -1);
+  };
   ids.emplace(chart.top, 0);
-  items.push_back(chart.top);
-  finished.push_back(0);
+  add(chart.top);
   stack.emplace_back(0, 0);
   while (!stack.empty()) {
     const int u = stack.back().first;
@@ -124,19 +160,21 @@ EncodedChart encode_chart(const Chart& chart, models::ArgumentModel& model, cons
     }
     stack.back().second = step + 1;
     const BackPointer& bp = item.children[step / 2];
-    const ChartItem* child = step % 2 == 0 ? bp.left : bp.right;
-    if (child == nullptr) {
+    const ChartItem* below = step % 2 == 0 ? bp.left : bp.right;
+    if (below == nullptr) {
       continue;
     }
-    const auto [known, fresh] = ids.try_emplace(child, n(items.size()));
+    const auto [known, fresh] = ids.try_emplace(below, n(items.size()));
+    child[steps_of[z(u)] + step] = known->second;
     if (fresh) {
-      items.push_back(child);
-      finished.push_back(0);
+      add(below);
       stack.emplace_back(known->second, 0);
     } else if (finished[z(known->second)] == 0) {
       throw std::logic_error("Cycle in a parse forest");
     }
   }
+  const auto left_of = [&](int u, std::size_t step) { return child[steps_of[z(u)] + 2 * step]; };
+  const auto right_of = [&](int u, std::size_t step) { return child[steps_of[z(u)] + 2 * step + 1]; };
   const int nodes = n(items.size());
 
   // Height above the words, and the longest way down from the root.
@@ -151,10 +189,10 @@ EncodedChart encode_chart(const Chart& chart, models::ArgumentModel& model, cons
     internal += 1;
     edges += n(item.children.size());
     int below = 0;
-    for (const BackPointer& bp : item.children) {
-      below = std::max(below, bottom[z(ids.at(bp.left))]);
-      if (bp.right != nullptr) {
-        below = std::max(below, bottom[z(ids.at(bp.right))]);
+    for (std::size_t step = 0; step < item.children.size(); ++step) {
+      below = std::max(below, bottom[z(left_of(u, step))]);
+      if (right_of(u, step) >= 0) {
+        below = std::max(below, bottom[z(right_of(u, step))]);
       }
     }
     bottom[z(u)] = below + 1;
@@ -163,24 +201,24 @@ EncodedChart encode_chart(const Chart& chart, models::ArgumentModel& model, cons
   top[0] = 0;
   for (auto u = post_order.rbegin(); u != post_order.rend(); ++u) {
     const int depth = top[z(*u)];
-    for (const BackPointer& bp : items[z(*u)]->children) {
-      int& left = top[z(ids.at(bp.left))];
+    for (std::size_t step = 0; step < items[z(*u)]->children.size(); ++step) {
+      int& left = top[z(left_of(*u, step))];
       left = std::max(left, depth + 1);
-      if (bp.right != nullptr) {
-        int& right = top[z(ids.at(bp.right))];
+      if (right_of(*u, step) >= 0) {
+        int& right = top[z(right_of(*u, step))];
         right = std::max(right, depth + 1);
       }
     }
   }
 
   std::vector<int> local(z(nodes));
-  std::vector<const ChartItem*> local_items(z(nodes));
+  std::vector<int> local_items(z(nodes));
   int next_internal = 0;
   int next_leaf = internal;
   for (int u = 0; u < nodes; ++u) {
     const int id = items[z(u)]->children.empty() ? next_leaf++ : next_internal++;
     local[z(u)] = id;
-    local_items[z(id)] = items[z(u)];
+    local_items[z(id)] = u;
   }
 
   ec.has_parse = true;
@@ -203,10 +241,12 @@ EncodedChart encode_chart(const Chart& chart, models::ArgumentModel& model, cons
   TypeKey key;
   for (int u = 0; u < internal; ++u) {
     ec.out_offset.push_back(n(ec.edge_left.size()));
-    const ChartItem& parent = *local_items[z(u)];
-    for (const BackPointer& bp : parent.children) {
-      ec.edge_left.push_back(local[z(ids.at(bp.left))]);
-      ec.edge_right.push_back(bp.right != nullptr ? local[z(ids.at(bp.right))] : -1);
+    const int item = local_items[z(u)];
+    const ChartItem& parent = *items[z(item)];
+    for (std::size_t step = 0; step < parent.children.size(); ++step) {
+      const BackPointer& bp = parent.children[step];
+      ec.edge_left.push_back(local[z(left_of(item, step))]);
+      ec.edge_right.push_back(right_of(item, step) >= 0 ? local[z(right_of(item, step))] : -1);
 
       const models::ArgumentModel::Factors factors = model.factors(chart, parent, bp);
       key.fixed = std::bit_cast<std::uint64_t>(factors.fixed + 0.0);
@@ -516,10 +556,7 @@ void ForestBatch::add_counts(const models::Model& model, const std::vector<doubl
 
 ForestBatch encode(const parser::Charts& charts, std::size_t begin, std::size_t end, models::ArgumentModel& model,
                    util::ThreadPool& pool) {
-  DistributionIndex index;
-  for (std::size_t i = 0; i < model.distributions().size(); ++i) {
-    index.emplace(model.distributions()[i], n(i));
-  }
+  const DistributionIndex index(model.distributions().begin(), model.distributions().end());
   std::vector<Worker> workers(z(pool.size()));
   std::vector<EncodedChart> encoded(end - begin);
   pool.run(encoded.size(), [&](std::size_t i, int worker) {

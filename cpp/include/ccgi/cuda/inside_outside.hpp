@@ -1,4 +1,6 @@
 #pragma once
+
+#include <memory>
 // Expectation maximisation with the inside-outside pass on a device
 // (CCGInduction.learning.cuda.CudaInsideOutside, CudaTimingStats).
 #include <string>
@@ -39,12 +41,28 @@ struct Stats {
   [[nodiscard]] std::string timing_summary() const;
 };
 
+/// The forests of a corpus as a backend holds them, kept from one call of
+/// inside_outside to the next. Only good while the charts, the grammar and
+/// what the model generates stay as they are: reset() when anything but
+/// the probabilities may have changed.
+class Session {
+ public:
+  Session();
+  ~Session();
+  Session(const Session&) = delete;
+  Session& operator=(const Session&) = delete;
+  void reset();
+
+  struct State;
+  std::unique_ptr<State> state;
+};
+
 /// models::inside_outside with the forests scored by `backend`, in chunks of
 /// configuration.cuda_batch_sentences sentences. Only for the argument
 /// models, with train_k = 1 and without viterbi training. The pool encodes
 /// the forests.
 void inside_outside(const parser::Charts& charts, models::Model& model, double threshold,
                     const models::LikelihoodListener& listener, util::ThreadPool& pool, Backend& backend,
-                    Stats* stats = nullptr);
+                    Stats* stats = nullptr, Session* session = nullptr);
 
 }  // namespace ccgi::cuda

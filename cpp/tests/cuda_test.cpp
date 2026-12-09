@@ -266,7 +266,7 @@ void expect_same_run(const std::vector<double>& expected, const std::vector<doub
 TEST(BatchedInsideOutside, TrainsLikeTheCpu) {
   Ready<models::HDPArgumentModel> cpu("em_cpu");
   Ready<models::HDPArgumentModel> batched("em_batched", 3);
-  const std::vector<double> expected = train(cpu, config::IOBackend::cpu);
+  const std::vector<double> expected = train(cpu, config::IOBackend::recursive);
   expect_same_run(expected, train(batched, config::IOBackend::reference));
   EXPECT_FALSE(batched.model->lexical_transition);
   for (std::size_t i = 0; i < cpu.model->distributions().size(); ++i) {
@@ -286,7 +286,62 @@ TEST(BatchedInsideOutside, TrainsLikeTheCpu) {
 
   Ready<models::ArgumentModel> plain_cpu("em_plain_cpu", 1, true);
   Ready<models::ArgumentModel> plain_batched("em_plain_batched", 1, true);
-  expect_same_run(train(plain_cpu, config::IOBackend::cpu), train(plain_batched, config::IOBackend::reference));
+  expect_same_run(train(plain_cpu, config::IOBackend::recursive), train(plain_batched, config::IOBackend::reference));
+}
+
+// The default: the batches of the GPU, computed by the worker threads.
+TEST(ThreadedBackend, OnePassGivesTheCountsOfTheCpu) {
+  Ready<models::HDPArgumentModel> hdp("threads_pass", 3);
+  expect_one_pass_like_the_cpu(hdp, *cuda::threaded_backend(hdp.pool));
+  hdp.model->lexicalize();
+  expect_one_pass_like_the_cpu(hdp, *cuda::threaded_backend(hdp.pool));
+
+  Ready<models::ArgumentModel> plain("threads_plain", 1, true);
+  expect_one_pass_like_the_cpu(plain, *cuda::threaded_backend(plain.pool));
+}
+
+TEST(ThreadedBackend, TrainsLikeTheChartWalkWhateverTheThreads) {
+  Ready<models::HDPArgumentModel> walk("threads_walk");
+  Ready<models::HDPArgumentModel> one("threads_one", 1);
+  Ready<models::HDPArgumentModel> three("threads_three", 3);
+  const std::vector<double> expected = train(walk, config::IOBackend::recursive);
+  const std::vector<double> single = train(one, config::IOBackend::cpu);
+  expect_same_run(expected, single);
+  EXPECT_EQ(single, train(three, config::IOBackend::cpu));  // to the last bit
+  for (std::size_t i = 0; i < one.model->distributions().size(); ++i) {
+    EXPECT_EQ(one.model->distributions()[i]->probabilities, three.model->distributions()[i]->probabilities);
+  }
+}
+
+TEST(BatchedInsideOutside, KeepsTheForestsBetweenCalls) {
+  Ready<models::HDPArgumentModel> kept("session_kept", 2);
+  Ready<models::HDPArgumentModel> fresh("session_fresh", 2);
+  const auto run = [](Ready<models::HDPArgumentModel>& with, cuda::Session* session, cuda::Stats& stats) {
+    std::vector<double> likelihoods;
+    cuda::inside_outside(with.corpus.charts, *with.model, 1e-5, [&](double ll) { likelihoods.push_back(ll); },
+                         with.pool, cuda::reference_backend(), &stats, session);
+    with.model->update();
+    return likelihoods;
+  };
+  cuda::Session session;
+  cuda::Stats stats;
+  cuda::Stats plain;
+  EXPECT_EQ(run(kept, &session, stats), run(fresh, nullptr, plain));
+  EXPECT_EQ(stats.encodings, 1);
+  EXPECT_EQ(run(kept, &session, stats), run(fresh, nullptr, plain));
+  EXPECT_EQ(stats.encodings, 0);  // the same charts and the same parameters
+  EXPECT_EQ(plain.encodings, 1);
+  EXPECT_EQ(stats.sentences, plain.sentences);
+  EXPECT_EQ(stats.chunks, plain.chunks);
+
+  kept.model->lexicalize();
+  fresh.model->lexicalize();
+  EXPECT_EQ(run(kept, &session, stats), run(fresh, nullptr, plain));
+  EXPECT_GE(stats.encodings, 1);  // words: the forests no longer fit
+
+  session.reset();
+  EXPECT_EQ(run(kept, &session, stats), run(fresh, nullptr, plain));
+  EXPECT_GE(stats.encodings, 1);
 }
 
 TEST(BatchedInsideOutside, EncodesAgainWhenTheModelTurnsToWords) {
@@ -344,7 +399,7 @@ TEST(CudaBackend, DrivesTheNativeInterface) {
   EXPECT_EQ(test::fake_cuda_live_batches, 0);
 
   Ready<models::HDPArgumentModel> cpu("native_cpu");
-  const std::vector<double> expected = train(cpu, config::IOBackend::cpu);
+  const std::vector<double> expected = train(cpu, config::IOBackend::recursive);
 
   const auto run = [&](Ready<models::HDPArgumentModel>& with, cuda::Stats& stats) {
     with.corpus.configuration.cuda_batch_sentences = 2;

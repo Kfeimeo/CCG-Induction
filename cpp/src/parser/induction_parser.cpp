@@ -280,6 +280,12 @@ bool max_projection_punctuation(const Rule& rule, const ChartItem& left, const C
 void InductionParser::combine(Chart& chart, Cell& cell, const Cell::Items& left, const Cell::Items& right,
                               const grammar::RuleSet& rules) {
   const config::Configuration& c = grammar_->configuration();
+  if (rules.empty() || left.empty() || right.empty()) {
+    return;
+  }
+  // The items of one side share their category.
+  const bool b_modifier = grammar_->category(left.front()->category).modifier;
+  const bool d_modifier = grammar_->category(right.front()->category).modifier;
   for (const Rule& rule : rules) {
     if (c.hard_entity_n_constraints && chart.full_entity(cell.x, cell.y) &&
         !ccg::is_n(grammar_->find_category(rule.a))) {
@@ -289,10 +295,8 @@ void InductionParser::combine(Chart& chart, Cell& cell, const Cell::Items& left,
       continue;
     }
     for (ChartItem* b : left) {
-      const bool b_modifier = grammar_->category(b->category).modifier;
       for (ChartItem* d : right) {
-        if (grammar::within_parsing_power(action_, b->type, b_modifier, d->type,
-                                          grammar_->category(d->category).modifier, rule.type) &&
+        if (grammar::within_parsing_power(action_, b->type, b_modifier, d->type, d_modifier, rule.type) &&
             grammar::binary_normal_form(c.normal_form, rule.type, rule.arity, b->type, b->arity, d->type,
                                         d->arity) &&
             (action_ == Action::SupervisedTest || max_projection_punctuation(rule, *b, *d))) {

@@ -422,6 +422,7 @@ void Experiment::inside_outside() {
   }
   logger_->timestamp("Inside-Outside");
   double previous = math::log::kZero;
+  std::vector<std::string> notes;
   models::inside_outside(
       charts_, model, threshold_,
       [&](double likelihood) {
@@ -432,7 +433,10 @@ void Experiment::inside_outside() {
           hooks.likelihood(likelihood);
         }
       },
-      &pool_);
+      &pool_, &notes, &io_session_);
+  for (const std::string& note : notes) {
+    logger_->logln(note);
+  }
   model.update();
   threshold_ /= 10;
   model.print("IO");
@@ -492,6 +496,9 @@ void Experiment::test(std::string_view base_filename, Action action) {
 }
 
 void Experiment::perform(Action action) {
+  if (action != Action::IO) {
+    io_session_.reset();  // the forests kept are those of the last parse, as the model saw them
+  }
   switch (action) {
     case Action::readTrainingFiles:
       read_training_files();

@@ -155,7 +155,7 @@ void Grammar::save(io::ArchiveWriter& out) const {
     write_rules(out, rules);
   }
   write_checks(out, unary_check_);
-  write_checks(out, combination_check_);
+  write_checks(out, std::map<Children, Valid>(combination_check_.begin(), combination_check_.end()));
   write_lexicon(out, lex_cats_, *tagset_, *atoms_);
   write_lexicon(out, new_lex_cats_, *tagset_, *atoms_);
   write_rules(out, required_rules);
@@ -183,7 +183,9 @@ void Grammar::load(io::ArchiveReader& in) {
     rules_[{first, second}] = read_rules(in);
   }
   unary_check_ = read_checks(in);
-  combination_check_ = read_checks(in);
+  const std::map<Children, Valid> combinations = read_checks(in);
+  combination_check_.clear();
+  combination_check_.insert(combinations.begin(), combinations.end());
   lex_cats_ = read_lexicon(in, *tagset_, *atoms_);
   new_lex_cats_ = read_lexicon(in, *tagset_, *atoms_);
   required_rules = read_rules(in);

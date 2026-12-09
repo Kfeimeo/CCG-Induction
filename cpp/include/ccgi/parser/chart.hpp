@@ -91,6 +91,20 @@ class Cell {
                                 Punctuation punc) const;
   /// Adds the item unless the cell has an equal one; returns the one it has.
   ChartItem* add(ChartItem* item);
+  /// The item of that class, made by make() when the cell has none: one lookup
+  /// where find() and add() take three.
+  template <typename Make>
+  ChartItem* find_or_add(std::int64_t category, grammar::RuleType type, int arity, Punctuation punc, Make&& make) {
+    Items& items = cats_[category];
+    for (ChartItem* item : items) {
+      if (item->same_class(category, type, arity, punc)) {
+        return item;
+      }
+    }
+    ChartItem* item = make();
+    items.push_back(item);
+    return item;
+  }
   void remove_unused();
 
  private:

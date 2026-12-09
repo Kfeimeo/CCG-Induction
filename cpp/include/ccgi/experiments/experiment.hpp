@@ -8,6 +8,7 @@
 #include <string>
 
 #include "ccgi/config/configuration.hpp"
+#include "ccgi/cuda/inside_outside.hpp"
 #include "ccgi/data/sentences.hpp"
 #include "ccgi/grammar/grammar.hpp"
 #include "ccgi/models/model.hpp"
@@ -77,6 +78,7 @@ class Experiment {
   std::unique_ptr<data::Sentences> corpus_;
   std::unique_ptr<models::Model> model_;
   parser::Charts charts_;
+  cuda::Session io_session_;  // encoded forests of charts_; destroyed before them
   double threshold_;
   std::optional<config::Action> last_parse_action_;
   std::set<data::Pos> read_cats_for_tag_;  // tags whose categories came from a lexicon file

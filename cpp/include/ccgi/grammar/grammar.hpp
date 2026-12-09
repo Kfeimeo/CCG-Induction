@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 
 #include "ccgi/ccg/atoms.hpp"
@@ -48,6 +49,15 @@ using CategorySet = std::set<ccg::Category>;
 using RuleSet = std::set<Rule>;
 /// The children of a rule: (B, -1) for unary rules, (B, C) for binary ones.
 using Children = std::pair<std::int64_t, std::int64_t>;
+
+struct ChildrenHash {
+  [[nodiscard]] std::size_t operator()(const Children& c) const noexcept {
+    std::uint64_t h = static_cast<std::uint64_t>(c.first) * 0x9E3779B97F4A7C15ULL;
+    h ^= static_cast<std::uint64_t>(c.second) + 0xC2B2AE3D27D4EB4FULL + (h << 6) + (h >> 2);
+    h ^= h >> 29;
+    return static_cast<std::size_t>(h * 0xBF58476D1CE4E5B9ULL);
+  }
+};
 
 class Grammar final : public data::GrammarSink {
  public:
@@ -156,7 +166,8 @@ class Grammar final : public data::GrammarSink {
   std::vector<std::int64_t> new_categories_;
   std::map<Children, RuleSet> rules_;
   std::map<Children, Valid> unary_check_;
-  std::map<Children, Valid> combination_check_;
+  // Asked for every pair of neighbouring categories while parsing; written in key order.
+  std::unordered_map<Children, Valid, ChildrenHash> combination_check_;
   std::map<data::Pos, CategorySet> lex_cats_;
   std::map<data::Pos, CategorySet> new_lex_cats_;
   std::int64_t n_nt_ = 0;

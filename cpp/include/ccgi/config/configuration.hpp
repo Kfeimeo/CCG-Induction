@@ -26,9 +26,12 @@ enum class TagType { Coarse, Fine, Universal, Induced, Custom };
 enum class AutoType { CCGBANK, CANDC };
 enum class CoNLLDependency { None, CC_X1___CC_X2, X1_CC___X1_X2, X1_CC___CC_X2, X1_X2___X2_CC, X2_X1___X2_CC };
 enum class AutoConversion { PARG, CONLL, TEX };
-/// cuda scores the forests on a GPU; reference runs the same batched
-/// algorithm on the CPU (not in the Java version).
-enum class IOBackend { cpu, cuda, reference };
+/// Where inside-outside runs. cpu and cuda score the forests of many
+/// sentences as flat arrays, on the threads of the program or on a GPU.
+/// Not in the Java version: reference, the kernels of the GPU as loops on
+/// one thread, and recursive, the walk over the charts that is Java's cpu
+/// (cpu falls back on it where the batches cannot be used).
+enum class IOBackend { cpu, cuda, reference, recursive };
 
 std::string_view to_string(Action value);
 std::string_view to_string(Training value);

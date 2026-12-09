@@ -275,16 +275,33 @@ learning::CountsArray expected_counts(const parser::Charts& charts, Model& model
 }
 
 void inside_outside(const parser::Charts& charts, Model& model, double threshold, const LikelihoodListener& listener,
-                    util::ThreadPool* pool) {
+                    util::ThreadPool* pool, std::vector<std::string>* notes, cuda::Session* session) {
+  cuda::Stats stats;
+  const auto batched = [&](cuda::Backend& backend) {
+    cuda::inside_outside(charts, model, threshold, listener, *pool, backend, &stats, session);
+    if (notes != nullptr) {
+      notes->push_back(backend.description());
+      notes->push_back(stats.forest_summary());
+      notes->push_back(stats.timing_summary());
+    }
+  };
   util::ThreadPool alone(1);
   if (pool == nullptr) {
     pool = &alone;
+    session = nullptr;  // batches kept would refer to this pool
   }
-  if (model.configuration().io_backend != config::IOBackend::cpu) {
-    cuda::Backend& backend = model.configuration().io_backend == config::IOBackend::cuda
-                                 ? cuda::cuda_backend()
-                                 : cuda::reference_backend();
-    cuda::inside_outside(charts, model, threshold, listener, *pool, backend);
+  const config::Configuration& c = model.configuration();
+  config::IOBackend where = c.io_backend;
+  if (where == config::IOBackend::cpu &&
+      (dynamic_cast<ArgumentModel*>(&model) == nullptr || c.train_k != 1 || c.viterbi)) {
+    where = config::IOBackend::recursive;  // the batches only know the argument models
+  }
+  if (where == config::IOBackend::cpu) {
+    batched(*cuda::threaded_backend(*pool));
+    return;
+  }
+  if (where != config::IOBackend::recursive) {
+    batched(where == config::IOBackend::cuda ? cuda::cuda_backend() : cuda::reference_backend());
     return;
   }
   double previous = lg::kZero;

@@ -91,6 +91,22 @@ Plan encode_all(const parser::Charts& charts, models::ArgumentModel& model, util
   return plan;
 }
 
+}  // namespace
+
+struct Session::State {
+  std::string backend;  // its description
+  const parser::Charts* charts = nullptr;
+  std::size_t sentences = 0;
+  Stats sizes;  // of the forests
+  Plan plan;
+};
+
+Session::Session() = default;
+Session::~Session() = default;
+void Session::reset() { state.reset(); }
+
+namespace {
+
 std::string format(const char* pattern, auto... values) {
   const int length = std::snprintf(nullptr, 0, pattern, values...);
   std::string text(static_cast<std::size_t>(length), '\0');
@@ -118,7 +134,7 @@ std::string Stats::timing_summary() const {
 
 void inside_outside(const parser::Charts& charts, models::Model& model, double threshold,
                     const models::LikelihoodListener& listener, util::ThreadPool& pool, Backend& backend,
-                    Stats* stats_out) {
+                    Stats* stats_out, Session* session) {
   const config::Configuration& configuration = model.configuration();
   if (configuration.train_k != 1 || configuration.viterbi) {
     throw std::invalid_argument("The batched inside-outside only supports trainK=1 and viterbi=false");
@@ -129,7 +145,27 @@ void inside_outside(const parser::Charts& charts, models::Model& model, double t
   }
 
   Stats stats;
-  Plan plan = encode_all(charts, *argument_model, pool, backend, stats);
+  // The forests of the last call, if they are still these.
+  Session alone;
+  if (session == nullptr) {
+    session = &alone;
+  }
+  if (session->state == nullptr || session->state->backend != backend.description() ||
+      session->state->charts != &charts || session->state->sentences != charts.size() ||
+      !session->state->plan.fits(*argument_model)) {
+    session->state.reset();  // frees the device first
+    session->state = std::make_unique<Session::State>();
+    session->state->backend = backend.description();
+    session->state->charts = &charts;
+    session->state->sentences = charts.size();
+    session->state->plan = encode_all(charts, *argument_model, pool, backend, stats);
+    session->state->sizes = stats;
+  } else {
+    stats = session->state->sizes;
+    stats.encodings = 0;
+    stats.encode_ms = stats.upload_ms = 0;
+  }
+  Plan& plan = session->state->plan;
   std::vector<double> weights;
   std::vector<double> sentence_ll;
   std::vector<double> type_log_counts;
@@ -140,6 +176,7 @@ void inside_outside(const parser::Charts& charts, models::Model& model, double t
     if (!plan.fits(*argument_model)) {  // the model went from tags to words
       plan = Plan{};                    // frees the device first
       plan = encode_all(charts, *argument_model, pool, backend, stats);
+      session->state->sizes = stats;
     }
     learning::CountsArray counts;
     for (learning::Distribution* distribution : model.distributions()) {

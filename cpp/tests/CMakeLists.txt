@@ -57,8 +57,8 @@ find_program(CCGI_BASH bash)
 if(Python3_FOUND AND CCGI_BASH)
   add_test(NAME golden.compare
            COMMAND ${CCGI_BASH} ${CCGI_REPO_ROOT}/golden/check_cpp.sh $<TARGET_FILE:ccgi_golden_export>)
-  # The same with inside-outside over forest batches (the algorithm of the GPU, on the CPU).
-  add_test(NAME golden.compare.batched
+  # The same with inside-outside as Java does it, a walk over each chart (ioBackend=recursive).
+  add_test(NAME golden.compare.recursive
            COMMAND ${CCGI_BASH} ${CCGI_REPO_ROOT}/golden/check_cpp.sh $<TARGET_FILE:ccgi_golden_export>)
-  set_tests_properties(golden.compare.batched PROPERTIES ENVIRONMENT "CCGI_EXPORT_IO_BACKEND=reference")
+  set_tests_properties(golden.compare.recursive PROPERTIES ENVIRONMENT "CCGI_EXPORT_IO_BACKEND=recursive")
 endif()

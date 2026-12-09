@@ -52,8 +52,8 @@ constexpr Names<CoNLLDependency, 6> kCoNLLDependencies{{
     CCGI_NAME(CoNLLDependency, X1_X2___X2_CC), CCGI_NAME(CoNLLDependency, X2_X1___X2_CC)}};
 constexpr Names<AutoConversion, 3> kAutoConversions{{
     CCGI_NAME(AutoConversion, PARG), CCGI_NAME(AutoConversion, CONLL), CCGI_NAME(AutoConversion, TEX)}};
-constexpr Names<IOBackend, 3> kIOBackends{
-    {CCGI_NAME(IOBackend, cpu), CCGI_NAME(IOBackend, cuda), CCGI_NAME(IOBackend, reference)}};
+constexpr Names<IOBackend, 4> kIOBackends{{CCGI_NAME(IOBackend, cpu), CCGI_NAME(IOBackend, cuda),
+                                           CCGI_NAME(IOBackend, reference), CCGI_NAME(IOBackend, recursive)}};
 
 #undef CCGI_NAME
 

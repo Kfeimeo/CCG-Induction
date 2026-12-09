@@ -67,6 +67,7 @@ add_library(ccgi
   src/grammar/rule.cpp
   src/config/configuration.cpp
   src/cuda/backend_reference.cpp
+  src/cuda/backend_threads.cpp
   src/cuda/forest_encoder.cpp
   src/cuda/inside_outside.cpp
   src/data/auto_format.cpp

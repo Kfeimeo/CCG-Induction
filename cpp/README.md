@@ -23,8 +23,14 @@ Presets: `release`, `debug`, `asan` (AddressSanitizer + UBSan) and `tsan`
 `-DCCGI_ENABLE_CUDA=ON` (with the CUDA toolkit installed) builds the GPU
 backend of inside-outside; `ioBackend=cuda` selects it at run time. Without
 that option the port has no dependency on CUDA, and `ioBackend=cuda` stops
-with an error. `ioBackend=reference` runs the same batched algorithm on the
-CPU with any build.
+with an error.
+
+`ioBackend` otherwise chooses among three ways of doing the same sums on the
+CPU: `cpu` (the default) runs the batched algorithm of the GPU on the worker
+threads, `reference` runs it on one thread as a plain mirror of the kernels,
+and `recursive` walks each chart as Java does. `cpu` falls back to
+`recursive` for what the batches cannot do (models other than the argument
+models).
 
 Floating point follows the `strictfp` Java code: no fast-math and no FMA
 contraction (`-ffp-contract=off`).
@@ -69,8 +75,27 @@ Results are compared with the Java reference data in `../golden`; see
 `ccgi_golden_export CONFIG OUT_DIR` (run from the repository root) writes the
 port's results in the layout of the reference data, and
 `../golden/check_cpp.sh` compares them. With
-`CCGI_EXPORT_IO_BACKEND=reference` in the environment the exporter trains
-with the batched inside-outside (CTest `golden.compare.batched`).
+`CCGI_EXPORT_IO_BACKEND=recursive` (or `reference`) in the environment the
+exporter trains with that backend instead of the default (CTest
+`golden.compare.recursive`).
+
+## Speed
+
+A run of `readTrainingFiles, HDPArgumentModel, IOneToken, B3Mod_B2TR_B0Else,
+IO, IO, lexicalize, IO, Test` on 2000 training and 300 test sentences of
+TinyStories (at most 20 words, 25 EM iterations in all, 4 threads on 4
+cores), wall-clock:
+
+| | seconds |
+|---|---|
+| Java | 120 |
+| `ioBackend=recursive` | 69 |
+| `ioBackend=cpu` | 26 |
+
+All three end at the same likelihood (nLL 106320.78). Of the 26 s about
+10 s are parsing, 8 s encoding the forests (three times: tags, then twice
+for words) and 0.2 s each EM iteration; with `recursive` an iteration takes
+about 2.3 s.
 
 ## What is ported
 
@@ -161,11 +186,20 @@ Deliberate differences from the Java code:
 - Threads (`threadCount`) never change a result. Sentences are parsed side
   by side, but the model sees the forests one after the other in corpus
   order (Java gives each thread a copy of the model and merges the copies).
-  In EM the counts are summed within fixed blocks of 16 sentences and the
-  blocks added in corpus order. A run is therefore reproducible bit for bit
-  with any number of threads; the results equal Java's up to the rounding of
-  sums taken in another order.
-- The batched inside-outside (`ioBackend=cuda` or `reference`):
+  In EM the counts are summed within fixed blocks (of 16 sentences with
+  `recursive`, of 65536 edges of a chunk with `cpu`) and the blocks added in
+  order. A run is therefore reproducible bit for bit with any number of
+  threads; the results equal Java's up to the rounding of sums taken in
+  another order. (`cudaBatchSentences` sets the chunks, and so can change
+  the last bits.)
+- Inside-outside runs on forest batches by default (`ioBackend=cpu`); Java's
+  `cpu` is the walk over the charts, here `recursive`. Parsing keeps what is
+  known about pairs of categories in a hash table and looks a cell up once
+  per new item.
+- The forests of consecutive `IO` actions are encoded once: they are kept
+  until another action runs or the model no longer fits them (after
+  `lexicalize`).
+- The batched inside-outside (`ioBackend=cpu`, `cuda` or `reference`):
   - The model says what the probability of a step is made of
     (`ArgumentModel::factors`) and the encoder records what `count` adds, so
     the encoder knows nothing about the models (Java's repeats their
@@ -179,10 +213,11 @@ Deliberate differences from the Java code:
   - Chunks of `cudaBatchSentences` sentences stay on the device while it
     has room and are sent for every pass otherwise. There is no third tier
     that decodes charts from disk, as there are no charts on disk.
-  - `ioBackend=reference` is new. It matches the CPU path up to rounding
-    (the golden data pass with it) and, being loops over flat arrays, takes
-    about half the time of the recursive CPU path on one thread; only the
-    encoding uses the thread pool.
+  - `ioBackend=reference` is new. It matches the recursive path up to
+    rounding and, being loops over flat arrays, takes about half its time on
+    one thread; only the encoding uses the thread pool. `cpu` splits the
+    nodes of a level, which do not depend on each other, among the threads
+    and sums counts as plain numbers rather than logarithms.
   - The GPU path itself is not exercised by the tests: they need no GPU.
     The wrapper around the native interface is tested against a CPU
     implementation of that interface.

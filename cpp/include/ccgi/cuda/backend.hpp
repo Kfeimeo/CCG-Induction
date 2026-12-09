@@ -7,6 +7,7 @@
 #include <string>
 
 #include "ccgi/cuda/forest_batch.hpp"
+#include "ccgi/util/thread_pool.hpp"
 
 namespace ccgi::cuda {
 
@@ -33,6 +34,11 @@ class Backend {
 
 /// The kernels of the CUDA backend as plain loops on the calling thread.
 Backend& reference_backend();
+
+/// The same passes on the threads of `pool`, which must outlive the backend
+/// and its batches. Results do not depend on the number of threads and agree
+/// with the kernels to rounding.
+std::unique_ptr<Backend> threaded_backend(util::ThreadPool& pool);
 
 /// True when the library was built with CCGI_ENABLE_CUDA.
 [[nodiscard]] bool cuda_compiled() noexcept;

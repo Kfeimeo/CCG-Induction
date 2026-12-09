@@ -12,7 +12,7 @@
 //
 // With CCGI_EXPORT_NO_FORESTS set in the environment the forests and their
 // scores are not written: what is left times parsing and estimation.
-// CCGI_EXPORT_IO_BACKEND=reference (or cuda) overrides ioBackend.
+// CCGI_EXPORT_IO_BACKEND=recursive (or reference, cuda) overrides ioBackend.
 
 #include <algorithm>
 #include <cstdlib>
@@ -344,7 +344,9 @@ int run(const std::vector<std::string>& arguments) {
   c.folder = (out / "run").string();
   const bool forests = std::getenv("CCGI_EXPORT_NO_FORESTS") == nullptr;
   if (const char* backend = std::getenv("CCGI_EXPORT_IO_BACKEND")) {
-    c.io_backend = std::string_view(backend) == "cuda" ? config::IOBackend::cuda : config::IOBackend::reference;
+    c.io_backend = std::string_view(backend) == "cuda"        ? config::IOBackend::cuda
+                   : std::string_view(backend) == "recursive" ? config::IOBackend::recursive
+                                                              : config::IOBackend::reference;
   }
 
   std::filesystem::create_directories(c.folder);
