@@ -1,0 +1,4 @@
+Gold edges 420	 sents 60
+Syst edges 346	 sents 60
+Undirected               :	 78.32	 64.52	 70.76
+Directed                 :	 76.88	 63.33	 69.45

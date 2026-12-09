@@ -1,0 +1,3 @@
+UPOS  M-1: 58.81  	VM: 51.51  
+POS   M-1: 43.57  	VM: 48.57  
+CPOS  M-1: N/A	VM: N/A

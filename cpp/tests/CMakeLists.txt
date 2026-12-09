@@ -18,6 +18,7 @@ add_executable(ccgi_tests
   configuration_test.cpp
   cuda_test.cpp
   data_test.cpp
+  evaluation_test.cpp
   experiment_test.cpp
   golden_data_test.cpp
   grammar_test.cpp

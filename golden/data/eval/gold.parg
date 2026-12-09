@@ -1,0 +1,429 @@
+<s id="tiny.1"> 9
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 tim went
+5 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 friend went
+5 	 2 	 N/N 	 1 	 friend to
+5 	 3 	 N/N 	 1 	 friend find
+5 	 4 	 N/N 	 1 	 friend his
+7 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 sam went
+<\s>
+<s id="tiny.2"> 12
+8 	 0 	 N/N 	 1 	 friend _
+8 	 1 	 N/N 	 1 	 friend sunny
+8 	 2 	 N/N 	 1 	 friend day
+8 	 4 	 N/N 	 1 	 friend spot
+8 	 5 	 N/N 	 1 	 friend met
+8 	 6 	 N/N 	 1 	 friend a
+8 	 7 	 N/N 	 1 	 friend new
+8 	 9 	 (S[dcl]\NP)/N 	 1 	 friend named
+10 	 9 	 (S[dcl]\NP)/N 	 2 	 sam named
+<\s>
+<s id="tiny.3"> 5
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 tommy shook
+2 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 his shook
+3 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 head shook
+<\s>
+<s id="tiny.4"> 12
+1 	 0 	 N/N 	 1 	 car the
+1 	 5 	 (S[dcl]\NP)/N 	 1 	 car looked
+1 	 10 	 S[dcl]\NP 	 1 	 car smiled
+4 	 0 	 N/N 	 1 	 cat the
+4 	 3 	 N/N 	 1 	 cat the
+4 	 5 	 (S[dcl]\NP)/N 	 1 	 cat looked
+4 	 10 	 S[dcl]\NP 	 1 	 cat smiled
+7 	 5 	 (S[dcl]\NP)/N 	 2 	 each looked
+7 	 6 	 N/N 	 1 	 each at
+7 	 8 	 N\N 	 1 	 each other
+<\s>
+<s id="tiny.5"> 8
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 she picked
+0 	 5 	 (S[dcl]\NP)/N 	 1 	 she saw
+1 	 3 	 S\S 	 1 	 picked up
+2 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 it picked
+6 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 buzz picked
+6 	 5 	 (S[dcl]\NP)/N 	 2 	 buzz saw
+<\s>
+<s id="tiny.6"> 6
+<\s>
+<s id="tiny.7"> 10
+3 	 0 	 N/N 	 1 	 this “
+3 	 1 	 N/N 	 1 	 this look
+3 	 2 	 N/N 	 1 	 this at
+3 	 4 	 (N\N)/N 	 1 	 this weird
+3 	 8 	 S[dcl]\NP 	 1 	 this said
+7 	 4 	 (N\N)/N 	 2 	 sam weird
+7 	 5 	 N/N 	 1 	 sam machine
+<\s>
+<s id="tiny.8"> 12
+0 	 1 	 (S[dcl]\NP)/N 	 1 	 tom was
+10 	 1 	 (S[dcl]\NP)/N 	 2 	 home was
+10 	 2 	 N/N 	 1 	 home happy
+10 	 5 	 N/N 	 1 	 home he
+10 	 6 	 N/N 	 1 	 home took
+10 	 7 	 N/N 	 1 	 home the
+10 	 8 	 N/N 	 1 	 home taxi
+10 	 9 	 N/N 	 1 	 home back
+<\s>
+<s id="tiny.9"> 9
+0 	 4 	 (S[dcl]\NP)/N 	 1 	 tim cleaned
+3 	 2 	 N/N 	 1 	 mom his
+3 	 4 	 (S[dcl]\NP)/N 	 1 	 mom cleaned
+6 	 4 	 (S[dcl]\NP)/N 	 2 	 ink cleaned
+6 	 5 	 N/N 	 1 	 ink the
+6 	 7 	 N\N 	 1 	 ink together
+<\s>
+<s id="tiny.10"> 4
+1 	 0 	 S/S 	 1 	 was max
+1 	 2 	 S\S 	 1 	 was free
+<\s>
+<s id="tiny.11"> 10
+2 	 0 	 N/N 	 1 	 he _
+2 	 1 	 N/N 	 1 	 he day
+2 	 3 	 ((S[dcl]\NP)/N)/N 	 1 	 he found
+6 	 3 	 ((S[dcl]\NP)/N)/N 	 3 	 pile found
+6 	 4 	 N/N 	 1 	 pile a
+6 	 5 	 N/N 	 1 	 pile big
+8 	 3 	 ((S[dcl]\NP)/N)/N 	 2 	 leaves found
+8 	 7 	 N/N 	 1 	 leaves of
+<\s>
+<s id="tiny.12"> 11
+7 	 0 	 N/N 	 1 	 everyone he
+7 	 1 	 N/N 	 1 	 everyone lived
+7 	 2 	 N/N 	 1 	 everyone in
+7 	 3 	 N/N 	 1 	 everyone a
+7 	 4 	 N/N 	 1 	 everyone small
+7 	 5 	 N/N 	 1 	 everyone town
+7 	 6 	 N/N 	 1 	 everyone where
+7 	 8 	 (S[dcl]\NP)/N 	 1 	 everyone liked
+9 	 8 	 (S[dcl]\NP)/N 	 2 	 him liked
+<\s>
+<s id="tiny.13"> 11
+<\s>
+<s id="tiny.14"> 9
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 kitty used
+3 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 feather used
+3 	 2 	 N/N 	 1 	 feather the
+7 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 dog used
+7 	 4 	 N/N 	 1 	 dog to
+7 	 5 	 N/N 	 1 	 dog tickle
+7 	 6 	 N/N 	 1 	 dog the
+<\s>
+<s id="tiny.15"> 7
+0 	 1 	 S[dcl]\NP 	 1 	 max said
+0 	 3 	 (S[dcl]\NP)/N 	 1 	 max running
+5 	 3 	 (S[dcl]\NP)/N 	 2 	 lily running
+5 	 4 	 N/N 	 1 	 lily after
+<\s>
+<s id="tiny.16"> 11
+3 	 0 	 N/N 	 1 	 time once
+3 	 1 	 N/N 	 1 	 time upon
+3 	 2 	 N/N 	 1 	 time a
+3 	 6 	 (S[dcl]\NP)/N 	 1 	 time was
+5 	 0 	 N/N 	 1 	 there once
+5 	 6 	 (S[dcl]\NP)/N 	 1 	 there was
+9 	 6 	 (S[dcl]\NP)/N 	 2 	 queen was
+9 	 7 	 N/N 	 1 	 queen a
+9 	 8 	 N/N 	 1 	 queen kind
+<\s>
+<s id="tiny.17"> 9
+1 	 0 	 (S/N)/N 	 2 	 you do
+6 	 0 	 (S/N)/N 	 1 	 me do
+6 	 2 	 N/N 	 1 	 me want
+6 	 3 	 N/N 	 1 	 me to
+6 	 4 	 N/N 	 1 	 me come
+6 	 5 	 N/N 	 1 	 me with
+<\s>
+<s id="tiny.18"> 10
+1 	 0 	 N/N 	 1 	 car the
+1 	 2 	 (N\N)/N 	 1 	 car stopped
+1 	 4 	 (N\N)/N 	 1 	 car a
+1 	 7 	 S[dcl]\NP 	 1 	 car came
+6 	 2 	 (N\N)/N 	 2 	 girl stopped
+6 	 4 	 (N\N)/N 	 2 	 girl a
+6 	 5 	 N/N 	 1 	 girl small
+7 	 8 	 S\S 	 1 	 came out
+<\s>
+<s id="tiny.19"> 10
+5 	 0 	 N/N 	 1 	 nation a
+5 	 1 	 N/N 	 1 	 nation little
+5 	 2 	 N/N 	 1 	 nation girl
+5 	 3 	 N/N 	 1 	 nation in
+5 	 4 	 N/N 	 1 	 nation the
+5 	 6 	 ((S[dcl]\NP)/N)/N 	 1 	 nation had
+7 	 6 	 ((S[dcl]\NP)/N)/N 	 3 	 an had
+8 	 6 	 ((S[dcl]\NP)/N)/N 	 2 	 idea had
+<\s>
+<s id="tiny.20"> 5
+<\s>
+<s id="tiny.21"> 7
+1 	 2 	 S[dcl]\NP 	 1 	 pears were
+2 	 0 	 S/S 	 1 	 were the
+2 	 3 	 S\S 	 1 	 were big
+2 	 5 	 S\S 	 1 	 were yummy
+<\s>
+<s id="tiny.22"> 8
+4 	 1 	 N/N 	 1 	 hills _
+4 	 2 	 N/N 	 1 	 hills big
+4 	 3 	 N/N 	 1 	 hills ant
+4 	 5 	 (S[dcl]\NP)/N 	 1 	 hills became
+5 	 0 	 S/S 	 1 	 became the
+6 	 5 	 (S[dcl]\NP)/N 	 2 	 friends became
+<\s>
+<s id="tiny.23"> 9
+1 	 0 	 N/N 	 1 	 bird the
+1 	 2 	 (S[dcl]\NP)/N 	 1 	 bird felt
+1 	 5 	 (S[dcl]\NP)/S 	 1 	 bird tried
+3 	 2 	 (S[dcl]\NP)/N 	 2 	 brave felt
+7 	 5 	 (S[dcl]\NP)/S 	 2 	 fly tried
+7 	 6 	 S/S 	 1 	 fly to
+<\s>
+<s id="tiny.24"> 7
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 i love
+2 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 you love
+4 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 mommy love
+<\s>
+<s id="tiny.25"> 10
+3 	 1 	 S/S 	 1 	 come mom
+7 	 3 	 S/N 	 1 	 plant come
+7 	 4 	 N/N 	 1 	 plant see
+7 	 5 	 N/N 	 1 	 plant this
+7 	 6 	 N/N 	 1 	 plant amazing
+<\s>
+<s id="tiny.26"> 9
+1 	 0 	 S/S 	 1 	 said he
+7 	 1 	 S/N 	 1 	 drum said
+7 	 4 	 N/N 	 1 	 drum i
+7 	 5 	 N/N 	 1 	 drum hate
+7 	 6 	 N/N 	 1 	 drum that
+<\s>
+<s id="tiny.27"> 9
+<\s>
+<s id="tiny.28"> 8
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 tim thanked
+0 	 5 	 (S[dcl]\NP)/N 	 1 	 tim waved
+3 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 mother thanked
+3 	 2 	 N/N 	 1 	 mother his
+6 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 goodbye thanked
+6 	 5 	 (S[dcl]\NP)/N 	 2 	 goodbye waved
+<\s>
+<s id="tiny.29"> 10
+4 	 0 	 N/N 	 1 	 he as
+4 	 1 	 N/N 	 1 	 he max
+4 	 2 	 N/N 	 1 	 he drank
+4 	 5 	 N\N 	 1 	 he started
+4 	 6 	 N\N 	 1 	 he to
+4 	 7 	 S[dcl]\NP 	 1 	 he get
+7 	 8 	 S\S 	 1 	 get wet
+<\s>
+<s id="tiny.30"> 5
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 tim had
+2 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 an had
+3 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 idea had
+<\s>
+<s id="tiny.31"> 7
+1 	 2 	 S[dcl]\NP 	 1 	 yard became
+2 	 0 	 S/S 	 1 	 became the
+2 	 3 	 S\S 	 1 	 became clear
+2 	 5 	 S\S 	 1 	 became clean
+<\s>
+<s id="tiny.32"> 9
+1 	 0 	 N/N 	 1 	 there once
+1 	 2 	 ((S[dcl]\NP)/N)/N 	 1 	 there was
+5 	 2 	 ((S[dcl]\NP)/N)/N 	 3 	 girl was
+5 	 3 	 N/N 	 1 	 girl a
+5 	 4 	 N/N 	 1 	 girl little
+7 	 2 	 ((S[dcl]\NP)/N)/N 	 2 	 lucy was
+7 	 6 	 N/N 	 1 	 lucy called
+<\s>
+<s id="tiny.33"> 11
+1 	 0 	 S/S 	 1 	 got lily
+3 	 1 	 S/N 	 1 	 the got
+3 	 2 	 N/N 	 1 	 the in
+3 	 4 	 N\N 	 1 	 the back
+3 	 5 	 N\N 	 1 	 the seat
+3 	 7 	 N\N 	 1 	 the buckled
+3 	 8 	 N\N 	 1 	 the up
+3 	 9 	 N\N 	 1 	 the too
+<\s>
+<s id="tiny.34"> 9
+<\s>
+<s id="tiny.35"> 9
+1 	 2 	 (S[dcl]\NP)/N 	 1 	 this is
+7 	 2 	 (S[dcl]\NP)/N 	 2 	 yours is
+7 	 3 	 N/N 	 1 	 yours my
+7 	 4 	 N/N 	 1 	 yours motorcycle
+7 	 6 	 N/N 	 1 	 yours not
+<\s>
+<s id="tiny.36"> 12
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 tom did
+6 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 button did
+6 	 2 	 N/N 	 1 	 button not
+6 	 3 	 N/N 	 1 	 button know
+6 	 4 	 N/N 	 1 	 button that
+6 	 5 	 N/N 	 1 	 button the
+6 	 7 	 N\N 	 1 	 button would
+10 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 door did
+10 	 8 	 N/N 	 1 	 door close
+10 	 9 	 N/N 	 1 	 door the
+<\s>
+<s id="tiny.37"> 7
+1 	 0 	 S/S 	 1 	 had he
+3 	 1 	 (S/N)/N 	 2 	 friends had
+3 	 2 	 N/N 	 1 	 friends no
+5 	 1 	 (S/N)/N 	 1 	 school had
+5 	 4 	 N/N 	 1 	 school at
+<\s>
+<s id="tiny.38"> 6
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 she ran
+3 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 the ran
+3 	 2 	 N/N 	 1 	 the to
+4 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 park ran
+<\s>
+<s id="tiny.39"> 12
+2 	 0 	 N/N 	 1 	 man the
+2 	 1 	 N/N 	 1 	 man bald
+2 	 3 	 N\N 	 1 	 man was
+2 	 4 	 S[dcl]\NP 	 1 	 man tired
+7 	 8 	 (S[dcl]\NP)/N 	 1 	 he wanted
+10 	 8 	 (S[dcl]\NP)/N 	 2 	 rocks wanted
+10 	 9 	 N/N 	 1 	 rocks more
+<\s>
+<s id="tiny.40"> 11
+3 	 0 	 N/N 	 1 	 time once
+3 	 1 	 N/N 	 1 	 time upon
+3 	 2 	 N/N 	 1 	 time a
+3 	 6 	 (S[dcl]\NP)/N 	 1 	 time was
+5 	 0 	 N/N 	 1 	 there once
+5 	 1 	 N/N 	 1 	 there upon
+5 	 2 	 N/N 	 1 	 there a
+5 	 6 	 (S[dcl]\NP)/N 	 1 	 there was
+9 	 6 	 (S[dcl]\NP)/N 	 2 	 mouse was
+9 	 7 	 N/N 	 1 	 mouse a
+9 	 8 	 N/N 	 1 	 mouse little
+<\s>
+<s id="tiny.41"> 10
+<\s>
+<s id="tiny.42"> 7
+2 	 0 	 N/N 	 1 	 she then
+2 	 3 	 ((S[dcl]\NP)/N)/N 	 1 	 she had
+4 	 3 	 ((S[dcl]\NP)/N)/N 	 3 	 an had
+5 	 3 	 ((S[dcl]\NP)/N)/N 	 2 	 idea had
+<\s>
+<s id="tiny.43"> 6
+1 	 0 	 S/S 	 1 	 nodded lily
+3 	 0 	 S/S 	 1 	 hugged lily
+4 	 3 	 S/N 	 1 	 him hugged
+<\s>
+<s id="tiny.44"> 10
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 he did
+7 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 a did
+7 	 2 	 N/N 	 1 	 a not
+7 	 3 	 N/N 	 1 	 a know
+7 	 4 	 N/N 	 1 	 a how
+7 	 5 	 N/N 	 1 	 a to
+7 	 6 	 N/N 	 1 	 a drive
+8 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 taxi did
+<\s>
+<s id="tiny.45"> 7
+2 	 0 	 N/N 	 1 	 they so
+2 	 3 	 ((S[dcl]\NP)/N)/N 	 1 	 they had
+4 	 3 	 ((S[dcl]\NP)/N)/N 	 3 	 a had
+5 	 3 	 ((S[dcl]\NP)/N)/N 	 2 	 fight had
+<\s>
+<s id="tiny.46"> 8
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 they played
+2 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 catch played
+6 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 ball played
+6 	 3 	 N/N 	 1 	 ball with
+6 	 4 	 N/N 	 1 	 ball a
+6 	 5 	 N/N 	 1 	 ball red
+<\s>
+<s id="tiny.47"> 10
+0 	 3 	 (S[dcl]\NP)/N 	 1 	 tim saw
+2 	 3 	 (S[dcl]\NP)/N 	 1 	 spot saw
+6 	 3 	 (S[dcl]\NP)/N 	 2 	 rock saw
+6 	 4 	 N/N 	 1 	 rock a
+6 	 5 	 N/N 	 1 	 rock big
+6 	 7 	 N\N 	 1 	 rock coming
+6 	 8 	 N\N 	 1 	 rock closer
+<\s>
+<s id="tiny.48"> 8
+<\s>
+<s id="tiny.49"> 7
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 he drove
+3 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 car drove
+3 	 2 	 N/N 	 1 	 car his
+5 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 day drove
+5 	 4 	 N/N 	 1 	 day every
+<\s>
+<s id="tiny.50"> 6
+0 	 1 	 S[dcl]\NP 	 1 	 fin liked
+1 	 2 	 S\S 	 1 	 liked to
+1 	 3 	 S\S 	 1 	 liked swim
+1 	 4 	 S\S 	 1 	 liked fast
+<\s>
+<s id="tiny.51"> 11
+0 	 1 	 S[dcl]\NP 	 1 	 she smiled
+0 	 3 	 (S[dcl]\NP)/N 	 1 	 she said
+9 	 3 	 (S[dcl]\NP)/N 	 2 	 ben said
+9 	 6 	 N/N 	 1 	 ben thank
+9 	 7 	 N/N 	 1 	 ben you
+<\s>
+<s id="tiny.52"> 10
+0 	 1 	 (S[dcl]\NP)/N 	 1 	 she tried
+0 	 3 	 (S[dcl]\NP)/N 	 1 	 she tried
+6 	 1 	 (S[dcl]\NP)/N 	 2 	 box tried
+6 	 3 	 (S[dcl]\NP)/N 	 2 	 box tried
+6 	 4 	 N/N 	 1 	 box until
+6 	 5 	 N/N 	 1 	 box the
+6 	 7 	 N\N 	 1 	 box finally
+6 	 8 	 N\N 	 1 	 box opened
+<\s>
+<s id="tiny.53"> 9
+0 	 1 	 S[dcl]\NP 	 1 	 they sat
+0 	 3 	 (S[dcl]\NP)/N 	 1 	 they talked
+7 	 3 	 (S[dcl]\NP)/N 	 2 	 time talked
+7 	 4 	 N/N 	 1 	 time for
+7 	 5 	 N/N 	 1 	 time a
+7 	 6 	 N/N 	 1 	 time long
+<\s>
+<s id="tiny.54"> 9
+0 	 1 	 (S[dcl]\NP)/N 	 1 	 she is
+7 	 1 	 (S[dcl]\NP)/N 	 2 	 lunch is
+7 	 2 	 N/N 	 1 	 lunch in
+7 	 3 	 N/N 	 1 	 lunch the
+7 	 4 	 N/N 	 1 	 lunch kitchen
+7 	 6 	 N/N 	 1 	 lunch making
+<\s>
+<s id="tiny.55"> 5
+<\s>
+<s id="tiny.56"> 7
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 this was
+2 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 all was
+4 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 trick was
+4 	 3 	 N/N 	 1 	 trick a
+<\s>
+<s id="tiny.57"> 11
+0 	 1 	 ((S[dcl]\NP)/N)/N 	 1 	 tim had
+0 	 6 	 (S[dcl]\NP)/N 	 1 	 tim loved
+4 	 1 	 ((S[dcl]\NP)/N)/N 	 3 	 heart had
+4 	 2 	 N/N 	 1 	 heart a
+4 	 3 	 N/N 	 1 	 heart big
+9 	 1 	 ((S[dcl]\NP)/N)/N 	 2 	 others had
+9 	 6 	 (S[dcl]\NP)/N 	 2 	 others loved
+9 	 7 	 N/N 	 1 	 others to
+9 	 8 	 N/N 	 1 	 others help
+<\s>
+<s id="tiny.58"> 4
+1 	 0 	 S/S 	 1 	 am i
+1 	 2 	 S\S 	 1 	 am sorry
+<\s>
+<s id="tiny.59"> 4
+1 	 0 	 S/S 	 1 	 was he
+1 	 2 	 S\S 	 1 	 was sad
+<\s>
+<s id="tiny.60"> 7
+3 	 0 	 S/S 	 1 	 started tim
+3 	 2 	 S/S 	 1 	 started sam
+5 	 3 	 S/N 	 1 	 race started
+5 	 4 	 N/N 	 1 	 race to
+<\s>

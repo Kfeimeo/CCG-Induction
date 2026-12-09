@@ -1,0 +1,11 @@
+Coverage: 85.0
+Gold: golden/data/eval/gold.JSON.gz 
+Syst: golden/data/eval/system.JSON.gz
+-------------------------------------------------------
+Undirected               :	 70.33	 55.99	 62.34
+Directed                 :	 67.89	 54.05	 60.18
+Argument                 :	 48.37	 38.51	 42.88
+NoFeatures               :	 48.78	 38.83	 43.24
+SimplifiedDCL            :	 36.59	 34.22	 35.36
+Simplified               :	 36.59	 29.13	 32.43
+Labeled                  :	 48.78	 38.83	 43.24

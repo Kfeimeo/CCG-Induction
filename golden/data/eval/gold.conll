@@ -1,0 +1,571 @@
+1	tim	_	NN	NNP	NOUN	_	2	dep	_
+2	went	_	VB	VBD	VERB	_	0	root	_
+3	to	_	TO	TO	PRT	_	0	root	_
+4	find	_	VB	VB	VERB	_	0	root	_
+5	his	_	PR	PRP$	PRON	_	0	root	_
+6	friend	_	NN	NN	NOUN	_	2	dep	_
+7	,	_	,	,	.	_	0	root	_
+8	sam	_	NN	NNP	NOUN	_	2	dep	_
+9	.	_	.	.	.	_	0	root	_
+
+1	_	_	CD	CD	NUM	_	0	root	_
+2	sunny	_	JJ	JJ	ADJ	_	0	root	_
+3	day	_	NN	NN	NOUN	_	0	root	_
+4	,	_	,	,	.	_	0	root	_
+5	spot	_	NN	NNP	NOUN	_	0	root	_
+6	met	_	VB	VBD	VERB	_	0	root	_
+7	a	_	DT	DT	DET	_	0	root	_
+8	new	_	JJ	JJ	ADJ	_	0	root	_
+9	friend	_	NN	NN	NOUN	_	1	dep	_
+10	named	_	VB	VBN	VERB	_	0	root	_
+11	sam	_	NN	NNP	NOUN	_	10	dep	_
+12	.	_	.	.	.	_	0	root	_
+
+1	tommy	_	NN	NNP	NOUN	_	2	dep	_
+2	shook	_	VB	VBD	VERB	_	0	root	_
+3	his	_	PR	PRP$	PRON	_	2	dep	_
+4	head	_	NN	NN	NOUN	_	2	dep	_
+5	.	_	.	.	.	_	0	root	_
+
+1	the	_	DT	DT	DET	_	0	root	_
+2	car	_	NN	NN	NOUN	_	1	dep	_
+3	and	_	CC	CC	CONJ	_	0	root	_
+4	the	_	DT	DT	DET	_	0	root	_
+5	cat	_	NN	NN	NOUN	_	1	dep	_
+6	looked	_	VB	VBD	VERB	_	0	root	_
+7	at	_	IN	IN	ADP	_	0	root	_
+8	each	_	DT	DT	DET	_	6	dep	_
+9	other	_	JJ	JJ	ADJ	_	0	root	_
+10	and	_	CC	CC	CONJ	_	0	root	_
+11	smiled	_	VB	VBN	VERB	_	0	root	_
+12	.	_	.	.	.	_	0	root	_
+
+1	she	_	PR	PRP	PRON	_	2	dep	_
+2	picked	_	VB	VBD	VERB	_	4	dep	_
+3	it	_	PR	PRP	PRON	_	2	dep	_
+4	up	_	RP	RP	PRT	_	0	root	_
+5	and	_	CC	CC	CONJ	_	0	root	_
+6	saw	_	VB	VBD	VERB	_	0	root	_
+7	buzz	_	NN	NNP	NOUN	_	2	dep	_
+8	.	_	.	.	.	_	0	root	_
+
+1	she	_	PR	PRP	PRON	_	0	root	_
+2	gave	_	VB	VBD	VERB	_	0	root	_
+3	him	_	PR	PRP	PRON	_	0	root	_
+4	a	_	DT	DT	DET	_	0	root	_
+5	kiss	_	NN	NN	NOUN	_	0	root	_
+6	.	_	.	.	.	_	0	root	_
+
+1	“	_	JJ	JJ	ADJ	_	0	root	_
+2	look	_	NN	NNP	NOUN	_	0	root	_
+3	at	_	IN	IN	ADP	_	0	root	_
+4	this	_	DT	DT	DET	_	1	dep	_
+5	weird	_	JJ	JJ	ADJ	_	0	root	_
+6	machine	_	NN	NN	NOUN	_	0	root	_
+7	''	_	''	''	.	_	0	root	_
+8	sam	_	NN	NNP	NOUN	_	5	dep	_
+9	said	_	VB	VBD	VERB	_	0	root	_
+10	.	_	.	.	.	_	0	root	_
+
+1	tom	_	NN	NNP	NOUN	_	2	dep	_
+2	was	_	VB	VBD	VERB	_	0	root	_
+3	happy	_	JJ	JJ	ADJ	_	0	root	_
+4	,	_	,	,	.	_	0	root	_
+5	and	_	CC	CC	CONJ	_	0	root	_
+6	he	_	PR	PRP	PRON	_	0	root	_
+7	took	_	VB	VBD	VERB	_	0	root	_
+8	the	_	DT	DT	DET	_	0	root	_
+9	taxi	_	NN	NN	NOUN	_	0	root	_
+10	back	_	RB	RB	ADV	_	0	root	_
+11	home	_	NN	NN	NOUN	_	2	dep	_
+12	.	_	.	.	.	_	0	root	_
+
+1	tim	_	NN	NN	NOUN	_	5	dep	_
+2	and	_	CC	CC	CONJ	_	0	root	_
+3	his	_	PR	PRP$	PRON	_	0	root	_
+4	mom	_	NN	NN	NOUN	_	3	dep	_
+5	cleaned	_	VB	VBD	VERB	_	0	root	_
+6	the	_	DT	DT	DET	_	0	root	_
+7	ink	_	NN	NN	NOUN	_	5	dep	_
+8	together	_	RB	RB	ADV	_	0	root	_
+9	.	_	.	.	.	_	0	root	_
+
+1	max	_	NN	NNP	NOUN	_	0	root	_
+2	was	_	VB	VBD	VERB	_	1	dep	_
+3	free	_	JJ	JJ	ADJ	_	0	root	_
+4	!	_	.	!	.	_	0	root	_
+
+1	_	_	CD	CD	NUM	_	0	root	_
+2	day	_	NN	NN	NOUN	_	0	root	_
+3	he	_	PR	PRP	PRON	_	1	dep	_
+4	found	_	VB	VBD	VERB	_	0	root	_
+5	a	_	DT	DT	DET	_	0	root	_
+6	big	_	JJ	JJ	ADJ	_	0	root	_
+7	pile	_	NN	NN	NOUN	_	4	dep	_
+8	of	_	IN	IN	ADP	_	0	root	_
+9	leaves	_	NN	NNS	NOUN	_	4	dep	_
+10	.	_	.	.	.	_	0	root	_
+
+1	he	_	PR	PRP	PRON	_	0	root	_
+2	lived	_	VB	VBD	VERB	_	0	root	_
+3	in	_	IN	IN	ADP	_	0	root	_
+4	a	_	DT	DT	DET	_	0	root	_
+5	small	_	JJ	JJ	ADJ	_	0	root	_
+6	town	_	NN	NN	NOUN	_	0	root	_
+7	where	_	WR	WRB	ADV	_	0	root	_
+8	everyone	_	NN	NN	NOUN	_	1	dep	_
+9	liked	_	VB	VBD	VERB	_	0	root	_
+10	him	_	PR	PRP	PRON	_	9	dep	_
+11	.	_	.	.	.	_	0	root	_
+
+1	mimi	_	NN	NNP	NOUN	_	0	root	_
+2	looked	_	VB	VBD	VERB	_	0	root	_
+3	at	_	IN	IN	ADP	_	0	root	_
+4	lily	_	NN	NNP	NOUN	_	0	root	_
+5	and	_	CC	CC	CONJ	_	0	root	_
+6	saw	_	VB	VBD	VERB	_	0	root	_
+7	that	_	IN	IN	ADP	_	0	root	_
+8	she	_	PR	PRP	PRON	_	0	root	_
+9	was	_	VB	VBD	VERB	_	0	root	_
+10	sincere	_	RB	RB	ADV	_	0	root	_
+11	.	_	.	.	.	_	0	root	_
+
+1	kitty	_	NN	NNP	NOUN	_	2	dep	_
+2	used	_	VB	VBD	VERB	_	0	root	_
+3	the	_	DT	DT	DET	_	0	root	_
+4	feather	_	NN	NN	NOUN	_	2	dep	_
+5	to	_	TO	TO	PRT	_	0	root	_
+6	tickle	_	VB	VB	VERB	_	0	root	_
+7	the	_	DT	DT	DET	_	0	root	_
+8	dog	_	NN	NN	NOUN	_	2	dep	_
+9	.	_	.	.	.	_	0	root	_
+
+1	max	_	NN	NNP	NOUN	_	2	dep	_
+2	said	_	VB	VBD	VERB	_	0	root	_
+3	,	_	,	,	.	_	0	root	_
+4	running	_	VB	VBG	VERB	_	0	root	_
+5	after	_	IN	IN	ADP	_	0	root	_
+6	lily	_	NN	NNP	NOUN	_	4	dep	_
+7	.	_	.	.	.	_	0	root	_
+
+1	once	_	RB	RB	ADV	_	0	root	_
+2	upon	_	IN	IN	ADP	_	0	root	_
+3	a	_	DT	DT	DET	_	0	root	_
+4	time	_	NN	NN	NOUN	_	1	dep	_
+5	,	_	,	,	.	_	0	root	_
+6	there	_	EX	EX	DET	_	1	dep	_
+7	was	_	VB	VBD	VERB	_	0	root	_
+8	a	_	DT	DT	DET	_	0	root	_
+9	kind	_	NN	NN	NOUN	_	0	root	_
+10	queen	_	NN	NN	NOUN	_	7	dep	_
+11	.	_	.	.	.	_	0	root	_
+
+1	do	_	VB	VBP	VERB	_	0	root	_
+2	you	_	PR	PRP	PRON	_	1	dep	_
+3	want	_	VB	VB	VERB	_	0	root	_
+4	to	_	TO	TO	PRT	_	0	root	_
+5	come	_	VB	VB	VERB	_	0	root	_
+6	with	_	IN	IN	ADP	_	0	root	_
+7	me	_	PR	PRP	PRON	_	1	dep	_
+8	?	_	.	?	.	_	0	root	_
+9	''	_	''	''	.	_	0	root	_
+
+1	the	_	DT	DT	DET	_	0	root	_
+2	car	_	NN	NN	NOUN	_	1	dep	_
+3	stopped	_	VB	VBD	VERB	_	0	root	_
+4	and	_	CC	CC	CONJ	_	0	root	_
+5	a	_	DT	DT	DET	_	0	root	_
+6	small	_	JJ	JJ	ADJ	_	0	root	_
+7	girl	_	NN	NN	NOUN	_	3	dep	_
+8	came	_	VB	VBD	VERB	_	9	dep	_
+9	out	_	RP	RP	PRT	_	0	root	_
+10	.	_	.	.	.	_	0	root	_
+
+1	a	_	DT	DT	DET	_	0	root	_
+2	little	_	JJ	JJ	ADJ	_	0	root	_
+3	girl	_	NN	NN	NOUN	_	0	root	_
+4	in	_	IN	IN	ADP	_	0	root	_
+5	the	_	DT	DT	DET	_	0	root	_
+6	nation	_	NN	NN	NOUN	_	1	dep	_
+7	had	_	VB	VBD	VERB	_	0	root	_
+8	an	_	DT	DT	DET	_	7	dep	_
+9	idea	_	NN	NN	NOUN	_	7	dep	_
+10	.	_	.	.	.	_	0	root	_
+
+1	``	_	``	``	.	_	0	root	_
+2	yes	_	UH	UH	X	_	0	root	_
+3	,	_	,	,	.	_	0	root	_
+4	please	_	NN	NN	NOUN	_	0	root	_
+5	.	_	.	.	.	_	0	root	_
+
+1	the	_	DT	DT	DET	_	0	root	_
+2	pears	_	NN	NNS	NOUN	_	3	dep	_
+3	were	_	VB	VBD	VERB	_	1	dep	_
+4	big	_	JJ	JJ	ADJ	_	0	root	_
+5	and	_	CC	CC	CONJ	_	0	root	_
+6	yummy	_	NN	NN	NOUN	_	0	root	_
+7	.	_	.	.	.	_	0	root	_
+
+1	the	_	DT	DT	DET	_	0	root	_
+2	_	_	CD	CD	NUM	_	0	root	_
+3	big	_	JJ	JJ	ADJ	_	0	root	_
+4	ant	_	NN	NN	NOUN	_	0	root	_
+5	hills	_	NN	NNS	NOUN	_	2	dep	_
+6	became	_	VB	VBD	VERB	_	1	dep	_
+7	friends	_	NN	NNS	NOUN	_	6	dep	_
+8	.	_	.	.	.	_	0	root	_
+
+1	the	_	DT	DT	DET	_	0	root	_
+2	bird	_	NN	NN	NOUN	_	1	dep	_
+3	felt	_	VB	VBD	VERB	_	0	root	_
+4	brave	_	NN	NN	NOUN	_	3	dep	_
+5	and	_	CC	CC	CONJ	_	0	root	_
+6	tried	_	VB	VBD	VERB	_	0	root	_
+7	to	_	TO	TO	PRT	_	0	root	_
+8	fly	_	VB	VB	VERB	_	6	dep	_
+9	.	_	.	.	.	_	0	root	_
+
+1	i	_	PR	PRP	PRON	_	2	dep	_
+2	love	_	VB	VBP	VERB	_	0	root	_
+3	you	_	PR	PRP	PRON	_	2	dep	_
+4	,	_	,	,	.	_	0	root	_
+5	mommy	_	NN	NNP	NOUN	_	2	dep	_
+6	.	_	.	.	.	_	0	root	_
+7	''	_	''	''	.	_	0	root	_
+
+1	``	_	``	``	.	_	0	root	_
+2	mom	_	NN	NN	NOUN	_	0	root	_
+3	,	_	,	,	.	_	0	root	_
+4	come	_	VB	VB	VERB	_	2	dep	_
+5	see	_	VB	VBP	VERB	_	0	root	_
+6	this	_	DT	DT	DET	_	0	root	_
+7	amazing	_	JJ	JJ	ADJ	_	0	root	_
+8	plant	_	NN	NN	NOUN	_	4	dep	_
+9	!	_	.	!	.	_	0	root	_
+10	''	_	''	''	.	_	0	root	_
+
+1	he	_	PR	PRP	PRON	_	0	root	_
+2	said	_	VB	VBD	VERB	_	1	dep	_
+3	,	_	,	,	.	_	0	root	_
+4	``	_	``	``	.	_	0	root	_
+5	i	_	PR	PRP	PRON	_	0	root	_
+6	hate	_	VB	VBP	VERB	_	0	root	_
+7	that	_	DT	DT	DET	_	0	root	_
+8	drum	_	NN	NN	NOUN	_	2	dep	_
+9	.	_	.	.	.	_	0	root	_
+
+1	i	_	PR	PRP	PRON	_	0	root	_
+2	will	_	MD	MD	VERB	_	0	root	_
+3	clean	_	VB	VB	VERB	_	0	root	_
+4	my	_	PR	PRP$	PRON	_	0	root	_
+5	room	_	NN	NN	NOUN	_	0	root	_
+6	and	_	CC	CC	CONJ	_	0	root	_
+7	say	_	VB	VB	VERB	_	0	root	_
+8	sorry	_	NN	NN	NOUN	_	0	root	_
+9	.	_	.	.	.	_	0	root	_
+
+1	tim	_	NN	NN	NOUN	_	2	dep	_
+2	thanked	_	VB	VBD	VERB	_	0	root	_
+3	his	_	PR	PRP$	PRON	_	0	root	_
+4	mother	_	NN	NN	NOUN	_	2	dep	_
+5	and	_	CC	CC	CONJ	_	0	root	_
+6	waved	_	VB	VBD	VERB	_	0	root	_
+7	goodbye	_	NN	NNS	NOUN	_	2	dep	_
+8	.	_	.	.	.	_	0	root	_
+
+1	as	_	IN	IN	ADP	_	0	root	_
+2	max	_	NN	NNP	NOUN	_	0	root	_
+3	drank	_	NN	NN	NOUN	_	0	root	_
+4	,	_	,	,	.	_	0	root	_
+5	he	_	PR	PRP	PRON	_	1	dep	_
+6	started	_	VB	VBD	VERB	_	0	root	_
+7	to	_	TO	TO	PRT	_	0	root	_
+8	get	_	VB	VB	VERB	_	9	dep	_
+9	wet	_	JJ	JJ	ADJ	_	0	root	_
+10	.	_	.	.	.	_	0	root	_
+
+1	tim	_	NN	NNP	NOUN	_	2	dep	_
+2	had	_	VB	VBD	VERB	_	0	root	_
+3	an	_	DT	DT	DET	_	2	dep	_
+4	idea	_	NN	NN	NOUN	_	2	dep	_
+5	.	_	.	.	.	_	0	root	_
+
+1	the	_	DT	DT	DET	_	0	root	_
+2	yard	_	NN	NN	NOUN	_	3	dep	_
+3	became	_	VB	VBD	VERB	_	1	dep	_
+4	clear	_	JJ	JJ	ADJ	_	0	root	_
+5	and	_	CC	CC	CONJ	_	0	root	_
+6	clean	_	JJ	JJ	ADJ	_	0	root	_
+7	.	_	.	.	.	_	0	root	_
+
+1	once	_	RB	RB	ADV	_	0	root	_
+2	there	_	EX	EX	DET	_	1	dep	_
+3	was	_	VB	VBD	VERB	_	0	root	_
+4	a	_	DT	DT	DET	_	0	root	_
+5	little	_	JJ	JJ	ADJ	_	0	root	_
+6	girl	_	NN	NN	NOUN	_	3	dep	_
+7	called	_	VB	VBN	VERB	_	0	root	_
+8	lucy	_	NN	NNP	NOUN	_	3	dep	_
+9	.	_	.	.	.	_	0	root	_
+
+1	lily	_	RB	RB	ADV	_	0	root	_
+2	got	_	VB	VBD	VERB	_	1	dep	_
+3	in	_	IN	IN	ADP	_	0	root	_
+4	the	_	DT	DT	DET	_	2	dep	_
+5	back	_	JJ	JJ	ADJ	_	0	root	_
+6	seat	_	NN	NN	NOUN	_	0	root	_
+7	and	_	CC	CC	CONJ	_	0	root	_
+8	buckled	_	VB	VBD	VERB	_	0	root	_
+9	up	_	RP	RP	PRT	_	0	root	_
+10	too	_	RB	RB	ADV	_	0	root	_
+11	.	_	.	.	.	_	0	root	_
+
+1	the	_	DT	DT	DET	_	0	root	_
+2	water	_	NN	NN	NOUN	_	0	root	_
+3	went	_	VB	VBD	VERB	_	0	root	_
+4	everywhere	_	RB	RB	ADV	_	0	root	_
+5	,	_	,	,	.	_	0	root	_
+6	and	_	CC	CC	CONJ	_	0	root	_
+7	tim	_	NN	NNP	NOUN	_	0	root	_
+8	laughed	_	VB	VBD	VERB	_	0	root	_
+9	.	_	.	.	.	_	0	root	_
+
+1	``	_	``	``	.	_	0	root	_
+2	this	_	DT	DT	DET	_	3	dep	_
+3	is	_	VB	VBZ	VERB	_	0	root	_
+4	my	_	PR	PRP$	PRON	_	0	root	_
+5	motorcycle	_	NN	NN	NOUN	_	0	root	_
+6	,	_	,	,	.	_	0	root	_
+7	not	_	RB	RB	ADV	_	0	root	_
+8	yours	_	NN	NNS	NOUN	_	3	dep	_
+9	.	_	.	.	.	_	0	root	_
+
+1	tom	_	NN	NNP	NOUN	_	2	dep	_
+2	did	_	VB	VBD	VERB	_	0	root	_
+3	not	_	RB	RB	ADV	_	0	root	_
+4	know	_	VB	VB	VERB	_	0	root	_
+5	that	_	IN	IN	ADP	_	0	root	_
+6	the	_	DT	DT	DET	_	0	root	_
+7	button	_	NN	NN	NOUN	_	2	dep	_
+8	would	_	MD	MD	VERB	_	0	root	_
+9	close	_	VB	VB	VERB	_	0	root	_
+10	the	_	DT	DT	DET	_	0	root	_
+11	door	_	NN	NN	NOUN	_	2	dep	_
+12	.	_	.	.	.	_	0	root	_
+
+1	he	_	PR	PRP	PRON	_	0	root	_
+2	had	_	VB	VBD	VERB	_	1	dep	_
+3	no	_	DT	DT	DET	_	0	root	_
+4	friends	_	NN	NNS	NOUN	_	2	dep	_
+5	at	_	IN	IN	ADP	_	0	root	_
+6	school	_	NN	NN	NOUN	_	2	dep	_
+7	.	_	.	.	.	_	0	root	_
+
+1	she	_	PR	PRP	PRON	_	2	dep	_
+2	ran	_	VB	VBD	VERB	_	0	root	_
+3	to	_	TO	TO	PRT	_	0	root	_
+4	the	_	DT	DT	DET	_	2	dep	_
+5	park	_	NN	NN	NOUN	_	2	dep	_
+6	.	_	.	.	.	_	0	root	_
+
+1	the	_	DT	DT	DET	_	0	root	_
+2	bald	_	NN	NN	NOUN	_	0	root	_
+3	man	_	NN	NN	NOUN	_	1	dep	_
+4	was	_	VB	VBD	VERB	_	0	root	_
+5	tired	_	VB	VBN	VERB	_	0	root	_
+6	,	_	,	,	.	_	0	root	_
+7	but	_	CC	CC	CONJ	_	0	root	_
+8	he	_	PR	PRP	PRON	_	9	dep	_
+9	wanted	_	VB	VBD	VERB	_	0	root	_
+10	more	_	RB	RBR	ADV	_	0	root	_
+11	rocks	_	NN	NNS	NOUN	_	9	dep	_
+12	.	_	.	.	.	_	0	root	_
+
+1	once	_	RB	RB	ADV	_	0	root	_
+2	upon	_	IN	IN	ADP	_	0	root	_
+3	a	_	DT	DT	DET	_	0	root	_
+4	time	_	NN	NN	NOUN	_	1	dep	_
+5	,	_	,	,	.	_	0	root	_
+6	there	_	EX	EX	DET	_	1	dep	_
+7	was	_	VB	VBD	VERB	_	0	root	_
+8	a	_	DT	DT	DET	_	0	root	_
+9	little	_	JJ	JJ	ADJ	_	0	root	_
+10	mouse	_	NN	NN	NOUN	_	7	dep	_
+11	.	_	.	.	.	_	0	root	_
+
+1	jerry	_	NN	NNP	NOUN	_	0	root	_
+2	was	_	VB	VBD	VERB	_	0	root	_
+3	making	_	VB	VBG	VERB	_	0	root	_
+4	the	_	DT	DT	DET	_	0	root	_
+5	ball	_	NN	NN	NOUN	_	0	root	_
+6	zoom	_	NN	NN	NOUN	_	0	root	_
+7	away	_	RB	RB	ADV	_	0	root	_
+8	for	_	IN	IN	ADP	_	0	root	_
+9	fun	_	NN	NN	NOUN	_	0	root	_
+10	.	_	.	.	.	_	0	root	_
+
+1	then	_	RB	RB	ADV	_	0	root	_
+2	,	_	,	,	.	_	0	root	_
+3	she	_	PR	PRP	PRON	_	1	dep	_
+4	had	_	VB	VBD	VERB	_	0	root	_
+5	an	_	DT	DT	DET	_	4	dep	_
+6	idea	_	NN	NN	NOUN	_	4	dep	_
+7	.	_	.	.	.	_	0	root	_
+
+1	lily	_	RB	RB	ADV	_	0	root	_
+2	nodded	_	VB	VBN	VERB	_	1	dep	_
+3	and	_	CC	CC	CONJ	_	0	root	_
+4	hugged	_	VB	VBD	VERB	_	1	dep	_
+5	him	_	PR	PRP	PRON	_	4	dep	_
+6	.	_	.	.	.	_	0	root	_
+
+1	he	_	PR	PRP	PRON	_	2	dep	_
+2	did	_	VB	VBD	VERB	_	0	root	_
+3	not	_	RB	RB	ADV	_	0	root	_
+4	know	_	VB	VB	VERB	_	0	root	_
+5	how	_	WR	WRB	ADV	_	0	root	_
+6	to	_	TO	TO	PRT	_	0	root	_
+7	drive	_	VB	VB	VERB	_	0	root	_
+8	a	_	DT	DT	DET	_	2	dep	_
+9	taxi	_	NN	NN	NOUN	_	2	dep	_
+10	.	_	.	.	.	_	0	root	_
+
+1	so	_	RB	RB	ADV	_	0	root	_
+2	,	_	,	,	.	_	0	root	_
+3	they	_	PR	PRP	PRON	_	1	dep	_
+4	had	_	VB	VBD	VERB	_	0	root	_
+5	a	_	DT	DT	DET	_	4	dep	_
+6	fight	_	NN	NN	NOUN	_	4	dep	_
+7	.	_	.	.	.	_	0	root	_
+
+1	they	_	PR	PRP	PRON	_	2	dep	_
+2	played	_	VB	VBD	VERB	_	0	root	_
+3	catch	_	NN	NN	NOUN	_	2	dep	_
+4	with	_	IN	IN	ADP	_	0	root	_
+5	a	_	DT	DT	DET	_	0	root	_
+6	red	_	JJ	JJ	ADJ	_	0	root	_
+7	ball	_	NN	NN	NOUN	_	2	dep	_
+8	.	_	.	.	.	_	0	root	_
+
+1	tim	_	NN	NNP	NOUN	_	4	dep	_
+2	and	_	CC	CC	CONJ	_	0	root	_
+3	spot	_	NN	NNP	NOUN	_	4	dep	_
+4	saw	_	VB	VBD	VERB	_	0	root	_
+5	a	_	DT	DT	DET	_	0	root	_
+6	big	_	JJ	JJ	ADJ	_	0	root	_
+7	rock	_	NN	NN	NOUN	_	4	dep	_
+8	coming	_	VB	VBG	VERB	_	0	root	_
+9	closer	_	RB	RB	ADV	_	0	root	_
+10	.	_	.	.	.	_	0	root	_
+
+1	the	_	DT	DT	DET	_	0	root	_
+2	teacher	_	NN	NN	NOUN	_	0	root	_
+3	said	_	VB	VBD	VERB	_	0	root	_
+4	,	_	,	,	.	_	0	root	_
+5	``	_	``	``	.	_	0	root	_
+6	i	_	PR	PRP	PRON	_	0	root	_
+7	understand	_	VB	VBP	VERB	_	0	root	_
+8	.	_	.	.	.	_	0	root	_
+
+1	he	_	PR	PRP	PRON	_	2	dep	_
+2	drove	_	VB	VBD	VERB	_	0	root	_
+3	his	_	PR	PRP$	PRON	_	0	root	_
+4	car	_	NN	NN	NOUN	_	2	dep	_
+5	every	_	DT	DT	DET	_	0	root	_
+6	day	_	NN	NN	NOUN	_	2	dep	_
+7	.	_	.	.	.	_	0	root	_
+
+1	fin	_	NN	NNP	NOUN	_	2	dep	_
+2	liked	_	VB	VBD	VERB	_	3	dep	_
+3	to	_	TO	TO	PRT	_	0	root	_
+4	swim	_	VB	VB	VERB	_	0	root	_
+5	fast	_	RB	RB	ADV	_	0	root	_
+6	.	_	.	.	.	_	0	root	_
+
+1	she	_	PR	PRP	PRON	_	2	dep	_
+2	smiled	_	VB	VBD	VERB	_	0	root	_
+3	and	_	CC	CC	CONJ	_	0	root	_
+4	said	_	VB	VBD	VERB	_	0	root	_
+5	,	_	,	,	.	_	0	root	_
+6	``	_	``	``	.	_	0	root	_
+7	thank	_	NN	NNP	NOUN	_	0	root	_
+8	you	_	PR	PRP	PRON	_	0	root	_
+9	,	_	,	,	.	_	0	root	_
+10	ben	_	NN	NNP	NOUN	_	4	dep	_
+11	.	_	.	.	.	_	0	root	_
+
+1	she	_	PR	PRP	PRON	_	2	dep	_
+2	tried	_	VB	VBD	VERB	_	0	root	_
+3	and	_	CC	CC	CONJ	_	0	root	_
+4	tried	_	VB	VBD	VERB	_	0	root	_
+5	until	_	IN	IN	ADP	_	0	root	_
+6	the	_	DT	DT	DET	_	0	root	_
+7	box	_	NN	NN	NOUN	_	2	dep	_
+8	finally	_	RB	RB	ADV	_	0	root	_
+9	opened	_	VB	VBN	VERB	_	0	root	_
+10	.	_	.	.	.	_	0	root	_
+
+1	they	_	PR	PRP	PRON	_	2	dep	_
+2	sat	_	VB	VBD	VERB	_	0	root	_
+3	and	_	CC	CC	CONJ	_	0	root	_
+4	talked	_	VB	VBD	VERB	_	0	root	_
+5	for	_	IN	IN	ADP	_	0	root	_
+6	a	_	DT	DT	DET	_	0	root	_
+7	long	_	JJ	JJ	ADJ	_	0	root	_
+8	time	_	NN	NN	NOUN	_	4	dep	_
+9	.	_	.	.	.	_	0	root	_
+
+1	she	_	PR	PRP	PRON	_	2	dep	_
+2	is	_	VB	VBZ	VERB	_	0	root	_
+3	in	_	IN	IN	ADP	_	0	root	_
+4	the	_	DT	DT	DET	_	0	root	_
+5	kitchen	_	NN	NN	NOUN	_	0	root	_
+6	,	_	,	,	.	_	0	root	_
+7	making	_	VB	VBG	VERB	_	0	root	_
+8	lunch	_	NN	NN	NOUN	_	2	dep	_
+9	.	_	.	.	.	_	0	root	_
+
+1	kitty	_	NN	NNP	NOUN	_	0	root	_
+2	had	_	VB	VBD	VERB	_	0	root	_
+3	an	_	DT	DT	DET	_	0	root	_
+4	idea	_	NN	NN	NOUN	_	0	root	_
+5	.	_	.	.	.	_	0	root	_
+
+1	this	_	DT	DT	DET	_	2	dep	_
+2	was	_	VB	VBD	VERB	_	0	root	_
+3	all	_	DT	DT	DET	_	2	dep	_
+4	a	_	DT	DT	DET	_	0	root	_
+5	trick	_	NN	NN	NOUN	_	2	dep	_
+6	!	_	.	!	.	_	0	root	_
+7	''	_	''	''	.	_	0	root	_
+
+1	tim	_	NN	NNP	NOUN	_	2	dep	_
+2	had	_	VB	VBD	VERB	_	0	root	_
+3	a	_	DT	DT	DET	_	0	root	_
+4	big	_	JJ	JJ	ADJ	_	0	root	_
+5	heart	_	NN	NN	NOUN	_	2	dep	_
+6	and	_	CC	CC	CONJ	_	0	root	_
+7	loved	_	VB	VBD	VERB	_	0	root	_
+8	to	_	TO	TO	PRT	_	0	root	_
+9	help	_	VB	VB	VERB	_	0	root	_
+10	others	_	NN	NNS	NOUN	_	2	dep	_
+11	.	_	.	.	.	_	0	root	_
+
+1	i	_	PR	PRP	PRON	_	0	root	_
+2	am	_	VB	VBP	VERB	_	1	dep	_
+3	sorry	_	RB	RB	ADV	_	0	root	_
+4	.	_	.	.	.	_	0	root	_
+
+1	he	_	PR	PRP	PRON	_	0	root	_
+2	was	_	VB	VBD	VERB	_	1	dep	_
+3	sad	_	JJ	JJ	ADJ	_	0	root	_
+4	.	_	.	.	.	_	0	root	_
+
+1	tim	_	NN	NNP	NOUN	_	0	root	_
+2	and	_	CC	CC	CONJ	_	0	root	_
+3	sam	_	NN	NNP	NOUN	_	0	root	_
+4	started	_	VB	VBD	VERB	_	1	dep	_
+5	to	_	TO	TO	PRT	_	0	root	_
+6	race	_	NN	NN	NOUN	_	4	dep	_
+7	.	_	.	.	.	_	0	root	_
+

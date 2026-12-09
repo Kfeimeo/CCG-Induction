@@ -70,6 +70,10 @@ add_library(ccgi
   src/cuda/forest_encoder.cpp
   src/cuda/inside_outside.cpp
   src/data/auto_format.cpp
+  src/evaluation/dependency_evaluation.cpp
+  src/evaluation/format.cpp
+  src/evaluation/graph.cpp
+  src/evaluation/programs.cpp
   src/experiments/experiment.cpp
   src/data/json_format.cpp
   src/data/sentence.cpp
@@ -124,6 +128,9 @@ set_target_properties(ccgi_main PROPERTIES OUTPUT_NAME ccgi)
 target_link_libraries(ccgi_main PRIVATE ccgi::ccgi)
 
 # Writes the port's results in the layout of the Java reference data.
+add_executable(ccgi_eval tools/ccgi_eval.cpp)
+target_link_libraries(ccgi_eval PRIVATE ccgi::ccgi)
+
 add_executable(ccgi_golden_export tools/golden_export.cpp)
 target_link_libraries(ccgi_golden_export PRIVATE ccgi::ccgi)
 

@@ -49,6 +49,19 @@ bigram HMM instead (`InduceTags`, `Viterbi`, which writes `tagged.json.gz`,
 from CCGbank derivations) is not ported, and actions that are not ported
 stop the run with a message naming them.
 
+## Evaluating
+
+```sh
+cpp/build/release/ccgi_eval PARGDependencies  gold=FILE system=FILE [-v -vl -vdl -o -m=MODE -l=N -systFeats]
+cpp/build/release/ccgi_eval CoNLLDependencies gold=FILE system=FILE [-o -m=Undirected|Directed|All -l=N]
+cpp/build/release/ccgi_eval SupertagAccuracy  gold=FILE system=FILE [-v -o -confusion -removePunct -l=N]
+cpp/build/release/ccgi_eval TagEvaluator      system=FILE [-removePunct]
+```
+
+are the evaluation programs of the Java version with their arguments; the
+system file is a `Test.N.M.JSON.gz` (or `tagged.json.gz` for the tags). They
+print what the Java programs print, character for character.
+
 ## Validation
 
 Results are compared with the Java reference data in `../golden`; see
@@ -98,6 +111,7 @@ with the batched inside-outside (CTest `golden.compare.batched`).
 | `ccgi/experiments/experiment.hpp`, `tools/ccgi_main.cpp` | `experiments.Experiment`, `UnsupervisedInduction`, `TagInduction`, `Main`, `grammar.TagMapper` | the actions of a training regimen and the `ccgi` program |
 | `ccgi/parser/induction_parser.hpp` (`induce_from_trees`) | `grammar.GrammarInductionFromTrees` | new lexical categories from the neighbours in the parses (`ITr`) |
 | `ccgi/io/archive.hpp`, `ccgi/models/model_file.hpp` | `Model.writeToDisk`, the `Load` of `Experiment` | a model file: gzip, little-endian, versioned |
+| `ccgi/evaluation/evaluation.hpp`, `tools/ccgi_eval.cpp` | `evaluation.*`, `utils.Math.SimpleMath`, `ObjectDoublePair` | dependency, supertag and tag evaluation |
 | `ccgi/cuda/forest_batch.hpp` | `learning.cuda.CudaForestEncoder`, `CudaForestBatch` | the forests of many sentences as flat arrays; edges with the same probability and counts share a type |
 | `ccgi/cuda/backend.hpp` | `learning.cuda.CudaNativeBridge`, `native/jni_cuda_io.cpp` | where a batch is scored: the GPU (`src/cuda/cuda_io.cu`, the kernels of the Java version unchanged, linked without JNI) or the same passes as loops on the CPU |
 | `ccgi/cuda/inside_outside.hpp` | `learning.cuda.CudaInsideOutside`, `CudaTimingStats` | EM over forest batches |
@@ -184,6 +198,14 @@ Deliberate differences from the Java code:
   type-changing rules that start with `#` are comments (Java means to skip
   them but compares strings by identity, and then fails on the line), and
   lines of a weighted lexicon may start with blanks.
+- The evaluation programs are one program with the name of the Java class
+  as first argument, and their counts are objects (Java: static maps). They
+  keep the quirks that show in the numbers: per-label and per-length
+  figures of the oracle above 100, labels with equal counts in the order of
+  a Java hash map, percentages rounded half up. Where a Java program ends
+  with an exception (sentence counts or lengths that do not fit, a category
+  it cannot read, a missing value), this one stops with a message; blank
+  lines in a PARG file are skipped.
 - Inside and outside scores live in the chart items and are reset at the
   start of each inside pass (Java gets fresh charts from disk every pass).
 - A context with its outcome is one small value (`learning::Pair`, at most

@@ -45,4 +45,13 @@ mkdir -p "$OUT/static"
 for f in "$WORK/static"/*.jsonl; do
   gzip -9 -n -c "$f" > "$OUT/static/$(basename "$f").gz"
 done
+
+# The evaluation programs on the files of golden/data/eval.
+echo "== eval"
+mkdir -p "$OUT/eval"
+grep -v '^#' golden/eval_cases.txt | while read -r name program arguments; do
+  [[ -n "$name" ]] || continue
+  # shellcheck disable=SC2086
+  java -cp "$JAR" "CCGInduction.evaluation.$program" $arguments > "$OUT/eval/$name.txt" 2> "$WORK/eval.$name.log" || true
+done
 echo "Golden data written to $OUT (scratch files in $WORK)"

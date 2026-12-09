@@ -44,6 +44,15 @@ is validated against them.
 | `ccgcat.jsonl.gz` | derivation steps on `CCGcat` feature structures (the scripts of `CCGcatTest`, coordination under every CoNLL dependency style, random steps): operation, arguments, and a full dump of the result and of the arguments afterwards, shared objects included |
 | `trees.jsonl.gz` | derivations in AUTO format (`golden/data/trees.auto`: those of `ChartTest` and `TreeTest` plus parses the golden experiments produced), read one after the other into one grammar: the tree with spans, heads and rules, its CCG dependencies, its CoNLL dependencies under each convention for coordination, and the chart a supervised parse makes of it |
 
+`reference/eval/NAME.txt` is what the Java evaluation programs print for the
+cases of `eval_cases.txt` (name, program, arguments). Their input files in
+`data/eval` are made by `make_eval_data.py` from the test parses of
+`tinystories60`: the first parse of a sentence as the system's, the last of
+its four as the gold standard, in the JSON, PARG, AUTO and CoNLL formats,
+with and without CCGbank features, and a file with clusters for the tag
+evaluation. The port must print the same text (`EvaluationTest` in
+`cpp/tests`).
+
 Forest records are canonical: sentences are ordered by id, items by
 (span length, start, category, type, arity, punctuation) and back-pointers by
 rule and child index (`l`, `r` index into `items`). All scores are natural
