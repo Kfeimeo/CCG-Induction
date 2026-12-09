@@ -54,4 +54,36 @@ grep -v '^#' golden/eval_cases.txt | while read -r name program arguments; do
   # shellcheck disable=SC2086
   java -cp "$JAR" "CCGInduction.evaluation.$program" $arguments > "$OUT/eval/$name.txt" 2> "$WORK/eval.$name.log" || true
 done
+# The small programs: derivations to dependencies and TeX, files to JSON, the lexicon of parses.
+echo "== tools"
+mkdir -p "$OUT/tools"
+convert() {  # NAME AUTO-FILE EXTENSION SETTING...
+  local name=$1 source=$2 extension=$3 dir="$WORK/tools.$1"
+  shift 3
+  mkdir -p "$dir"
+  cp "$source" "$dir/in.auto"
+  printf 'TAGSET=src/main/resources/english.pos.map\nAUTOFileToConvert=%s\nFolder=%s\n' "$dir/in.auto" "$dir/run" > "$dir/c.properties"
+  printf '%s\n' "$@" >> "$dir/c.properties"
+  java -cp "$JAR" CCGInduction.ccg.ConvertFromAUTO "$dir/c.properties" > "$dir/log" 2>&1
+  cp "$dir/in.auto.$extension" "$OUT/tools/$name.$extension"
+}
+convert system golden/data/tools/system.auto parg ConvertAUTO=PARG
+convert system golden/data/tools/system.auto conll ConvertAUTO=CONLL
+convert system golden/data/tools/system.auto tex ConvertAUTO=TEX
+convert system_chinese golden/data/tools/system.auto tex ConvertAUTO=TEX TEX_LANGUAGE=chinese
+convert trees golden/data/trees.auto tex ConvertAUTO=TEX
+to_json() {  # NAME FORMAT FILE
+  local dir="$WORK/tools.json.$1"
+  mkdir -p "$dir"
+  cp "$3" "$dir/in"
+  java -cp "$JAR" CCGInduction.data.JSON.JSONFormat "$2" "$dir/in" > "$dir/log" 2>&1
+  gzip -dc "$dir/in.json.gz" > "$OUT/tools/$1.json"
+}
+to_json gold_auto AUTO golden/data/eval/gold.auto
+to_json gold_conll NAACL golden/data/eval/gold.conll
+to_json tinystories60 NAACL golden/data/tinystories60.naacl
+# Tags with as many tokens, and categories of a tag likewise, come in an order that changes from run to run.
+java -Dstdout.encoding=UTF-8 -cp "$JAR" CCGInduction.utils.ComputeLexicon golden/data/eval/system.JSON.gz \
+  > "$OUT/tools/lexicon.txt" 2> "$WORK/tools.lexicon.log"
+
 echo "Golden data written to $OUT (scratch files in $WORK)"

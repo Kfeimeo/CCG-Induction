@@ -75,6 +75,7 @@ add_library(ccgi
   src/evaluation/format.cpp
   src/evaluation/graph.cpp
   src/evaluation/programs.cpp
+  src/tools/tools.cpp
   src/experiments/experiment.cpp
   src/data/json_format.cpp
   src/data/sentence.cpp
@@ -131,6 +132,9 @@ target_link_libraries(ccgi_main PRIVATE ccgi::ccgi)
 # Writes the port's results in the layout of the Java reference data.
 add_executable(ccgi_eval tools/ccgi_eval.cpp)
 target_link_libraries(ccgi_eval PRIVATE ccgi::ccgi)
+
+add_executable(ccgi_tools tools/ccgi_tools.cpp)
+target_link_libraries(ccgi_tools PRIVATE ccgi::ccgi)
 
 add_executable(ccgi_golden_export tools/golden_export.cpp)
 target_link_libraries(ccgi_golden_export PRIVATE ccgi::ccgi)

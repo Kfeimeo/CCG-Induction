@@ -73,6 +73,8 @@ struct JsonSentence {
   /// Like the reference, this first moves the lemma of number words into
   /// their word form, so it changes the object.
   std::string to_string();
+  /// The object as it is (what Gson writes).
+  [[nodiscard]] std::string to_json() const;
 
   /// The Freebase id annotated on word `index`, or "".
   [[nodiscard]] std::string fbid_for_entity(int index) const;
@@ -85,6 +87,9 @@ struct JsonSentence {
   /// Reads a file with one JSON sentence per line.
   static std::vector<JsonSentence> read_json(const std::filesystem::path& file);
 
+  /// The derivations of an AUTO file with the words and tags of their leaves
+  /// (JSONFormat.readAUTO); lines that do not start a derivation are skipped.
+  static std::vector<JsonSentence> read_auto(const std::filesystem::path& file);
   /// Converts a CoNLL file (blank line between sentences). `with_upos` says
   /// whether a universal tag column follows the fine tag column.
   static std::vector<JsonSentence> read_conll(const std::filesystem::path& file, bool with_upos);

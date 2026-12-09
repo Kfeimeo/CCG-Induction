@@ -53,6 +53,16 @@ with and without CCGbank features, and a file with clusters for the tag
 evaluation. The port must print the same text (`EvaluationTest` in
 `cpp/tests`).
 
+`reference/tools` is what the small programs write: `ConvertFromAUTO` for
+`data/tools/system.auto` (the system parses above, as dependencies and as
+TeX, also with `TEX_LANGUAGE=chinese`) and for `data/trees.auto` (TeX),
+`JSONFormat` for `data/eval/gold.auto`, `data/eval/gold.conll` and
+`data/tinystories60.naacl`, and `ComputeLexicon` for
+`data/eval/system.JSON.gz`. The port must write the same bytes (`tools_test`
+in `cpp/tests`), except for the lexicon: Java prints tags and categories of
+equal frequency in an order that changes from run to run, so its blocks are
+compared as sets.
+
 Forest records are canonical: sentences are ordered by id, items by
 (span length, start, category, type, arity, punctuation) and back-pointers by
 rule and child index (`l`, `r` index into `items`). All scores are natural

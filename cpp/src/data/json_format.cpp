@@ -278,6 +278,10 @@ std::string JsonSentence::to_string() {
       }
     }
   }
+  return to_json();
+}
+
+std::string JsonSentence::to_json() const {
   std::string out;
   {
     ObjectWriter w(out);
@@ -356,6 +360,39 @@ std::vector<JsonSentence> JsonSentence::read_json(const std::filesystem::path& f
   std::vector<JsonSentence> sentences;
   for (const std::string& line : io::read_lines(file)) {
     sentences.push_back(parse(line));
+  }
+  return sentences;
+}
+
+std::vector<JsonSentence> JsonSentence::read_auto(const std::filesystem::path& file) {
+  std::vector<JsonSentence> sentences;
+  for (const std::string& line : io::read_lines(file)) {
+    if (line.empty()) {
+      throw JsonError("an empty line in " + file.string());  // Java: StringIndexOutOfBounds
+    }
+    if (line.front() != '(') {
+      continue;
+    }
+    const std::vector<std::string> leaves = util::java_split(line, "(<L");
+    JsonSentence sentence;
+    JsonParse parse;
+    parse.syn_par = line;
+    sentence.syn_pars = std::vector<JsonParse>{std::move(parse)};
+    sentence.words.emplace();
+    for (std::size_t i = 1; i < leaves.size(); ++i) {
+      const std::vector<std::string> leaf =
+          util::java_split_whitespace(util::java_split(leaves[i], ">)").at(0));
+      JsonWord word;
+      if (leaf.size() == 6) {  // "" category tag tag word annotation
+        word.pos = leaf[2];
+        word.word = leaf[4];
+      } else {  // C&C: "" category word lemma tag ...
+        word.word = leaf.at(2);
+        word.pos = leaf.at(4);
+      }
+      sentence.words->push_back(std::move(word));
+    }
+    sentences.push_back(std::move(sentence));
   }
   return sentences;
 }

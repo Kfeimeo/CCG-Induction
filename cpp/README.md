@@ -68,6 +68,27 @@ are the evaluation programs of the Java version with their arguments; the
 system file is a `Test.N.M.JSON.gz` (or `tagged.json.gz` for the tags). They
 print what the Java programs print, character for character.
 
+## Other programs
+
+```sh
+cpp/build/release/ccgi_tools ConvertFromAUTO CONFIG [name=value ...]
+cpp/build/release/ccgi_tools JSONFormat      AUTO|CONLL|NAACL FILE...
+cpp/build/release/ccgi_tools ComputeLexicon  FILE
+```
+
+- `ConvertFromAUTO` reads the derivations of `AUTOFileToConvert` (AUTO
+  format, lines starting with `ID` are skipped) and writes `FILE.parg`,
+  `FILE.conll` or `FILE.tex` as `ConvertAUTO` says (`PARG`, `CONLL`, `TEX`;
+  before `.gz` when the name has it). The TeX file holds one Beamer frame per
+  derivation, drawn with the macros of `ccg.sty`; `TEX_LANGUAGE=chinese`
+  sets the words in CJK. The configuration also needs `TAGSET`.
+- `JSONFormat` writes `FILE.json.gz` with the sentences of an AUTO, CoNLL
+  or NAACL (CoNLL with a universal tag column) file.
+- `ComputeLexicon` prints, for every tag and word of the parses in a JSON
+  file (at most 25 parses of a sentence), how often it has which category.
+
+The files are those Java writes, byte for byte.
+
 ## Validation
 
 Results are compared with the Java reference data in `../golden`; see
@@ -154,8 +175,13 @@ Deliberate differences from the Java code:
   with an exception).
 - `to_lower` follows `Character.toLowerCase` per code point; the
   context-dependent rule for a word-final Greek sigma is not applied.
-- Writing derivations as TeX (`Chart.buildTeX`, `ConvertFromAUTO`) is not
-  ported.
+- `ComputeLexicon` lists tags with equally many tokens, and equally
+  frequent categories of a tag, in the order they first occur. Java's order
+  there changes from run to run (eight threads fill a concurrent hash map).
+  A line Java cannot read ends one of its threads; here it is skipped.
+- `JSONFormat` names its output after the file without a final `.gz`. Java
+  cuts the name at the first `gz` after any character, also inside the
+  name of a folder.
 - `CCGcat` raises `CCGcatError` where Java throws a runtime exception
   (`conjunction` there ends the process). Its id counters are process-wide
   atomics; only the equality of ids matters. Unused parts of the Java class
@@ -174,8 +200,10 @@ Deliberate differences from the Java code:
   is asked. Every back pointer holds its rule by value.
 - A model is a `parser::ContextBuilder`: it sees every step of the forests
   that are kept and writes what it generates for a step into the back
-  pointer. Without a model the parser uses the base class. Coarse-to-fine
-  charts are not ported.
+  pointer. Without a model the parser uses the base class. There are no
+  coarse-to-fine charts: in Java no parser fills the fine chart and every
+  model that parses turns `createFine` off, so `CoarseToFineChart` only
+  adds the counting of derivations to a chart, which `Chart` does here.
 - The K best derivations keep their state beside the chart (Java keeps it
   in the chart items). Parses of equal probability may come in another
   order than in Java, whose order depends on its priority queue.

@@ -1,0 +1,388 @@
+<s> 6
+ 0	 1	(S\N)/N             	1 	tim       	went      	    
+ 7	 1	(S\N)/N             	2 	sam       	went      	    
+ 7	 2	N/N                 	1 	sam       	to        	    
+ 7	 3	N/N                 	1 	sam       	find      	    
+ 7	 4	N/N                 	1 	sam       	his       	    
+ 7	 5	N/N                 	1 	sam       	friend    	    
+<\s>
+<s> 9
+ 4	 0	N/N                 	1 	spot      	One       	    
+ 4	 1	N/N                 	1 	spot      	sunny     	    
+ 4	 2	N/N                 	1 	spot      	day       	    
+ 4	 5	(S\N)/N             	1 	spot      	met       	    
+10	 5	(S\N)/N             	2 	sam       	met       	    
+10	 6	N/N                 	1 	sam       	a         	    
+10	 7	N/N                 	1 	sam       	new       	    
+10	 8	N/N                 	1 	sam       	friend    	    
+10	 9	N/N                 	1 	sam       	named     	    
+<\s>
+<s> 3
+ 0	 1	(S\N)/N             	1 	tommy     	shook     	    
+ 3	 1	(S\N)/N             	2 	head      	shook     	    
+ 3	 2	N/N                 	1 	head      	his       	    
+<\s>
+<s> 5
+ 0	 1	(S\N)/N             	1 	she       	picked    	    
+ 0	 5	(S\N)/N             	1 	she       	saw       	    
+ 2	 1	(S\N)/N             	2 	it        	picked    	    
+ 2	 3	N\N                 	1 	it        	up        	    
+ 6	 5	(S\N)/N             	2 	buzz      	saw       	    
+<\s>
+<s> 4
+ 0	 1	(S\N)/N             	1 	she       	gave      	    
+ 4	 1	(S\N)/N             	2 	kiss      	gave      	    
+ 4	 2	N/N                 	1 	kiss      	him       	    
+ 4	 3	N/N                 	1 	kiss      	a         	    
+<\s>
+<s> 7
+ 7	 0	N/N                 	1 	sam       	“         	    
+ 7	 1	N/N                 	1 	sam       	look      	    
+ 7	 2	N/N                 	1 	sam       	at        	    
+ 7	 3	N/N                 	1 	sam       	this      	    
+ 7	 4	N/N                 	1 	sam       	weird     	    
+ 7	 5	N/N                 	1 	sam       	machine   	    
+ 7	 8	S\N                 	1 	sam       	said      	    
+<\s>
+<s> 8
+ 0	 1	(S\N)/N             	1 	tom       	was       	    
+ 1	 2	S\S                 	1 	was       	happy     	    
+ 1	 5	S\S                 	1 	was       	he        	    
+10	 1	(S\N)/N             	2 	home      	was       	    
+10	 6	N/N                 	1 	home      	took      	    
+10	 7	N/N                 	1 	home      	the       	    
+10	 8	N/N                 	1 	home      	taxi      	    
+10	 9	N/N                 	1 	home      	back      	    
+<\s>
+<s> 6
+ 0	 4	(S\N)/N             	1 	tim       	cleaned   	    
+ 3	 2	N/N                 	1 	mom       	his       	    
+ 3	 4	(S\N)/N             	1 	mom       	cleaned   	    
+ 6	 4	(S\N)/N             	2 	ink       	cleaned   	    
+ 6	 5	N/N                 	1 	ink       	the       	    
+ 6	 7	N\N                 	1 	ink       	together  	    
+<\s>
+<s> 2
+ 0	 1	S\N                 	1 	max       	was       	    
+ 1	 2	S\S                 	1 	was       	free      	    
+<\s>
+<s> 9
+ 0	 1	(S\N)/N             	1 	he        	lived     	    
+ 9	 1	(S\N)/N             	2 	him       	lived     	    
+ 9	 2	N/N                 	1 	him       	in        	    
+ 9	 3	N/N                 	1 	him       	a         	    
+ 9	 4	N/N                 	1 	him       	small     	    
+ 9	 5	N/N                 	1 	him       	town      	    
+ 9	 6	N/N                 	1 	him       	where     	    
+ 9	 7	N/N                 	1 	him       	everyone  	    
+ 9	 8	N/N                 	1 	him       	liked     	    
+<\s>
+<s> 8
+ 0	 1	(S\N)/N             	1 	mimi      	looked    	    
+ 0	 5	(S\N)/N             	1 	mimi      	saw       	    
+ 3	 1	(S\N)/N             	2 	lily      	looked    	    
+ 3	 2	N/N                 	1 	lily      	at        	    
+ 7	 5	(S\N)/N             	2 	she       	saw       	    
+ 7	 6	N/N                 	1 	she       	that      	    
+ 7	 8	N\N                 	1 	she       	was       	    
+ 7	 9	N\N                 	1 	she       	sincere   	    
+<\s>
+<s> 7
+ 0	 1	(S\N)/N             	1 	kitty     	used      	    
+ 7	 1	(S\N)/N             	2 	dog       	used      	    
+ 7	 2	N/N                 	1 	dog       	the       	    
+ 7	 3	N/N                 	1 	dog       	feather   	    
+ 7	 4	N/N                 	1 	dog       	to        	    
+ 7	 5	N/N                 	1 	dog       	tickle    	    
+ 7	 6	N/N                 	1 	dog       	the       	    
+<\s>
+<s> 5
+ 0	 1	(S\N)/N             	1 	max       	said      	    
+ 0	 3	(S\N)/N             	1 	max       	running   	    
+ 5	 1	(S\N)/N             	2 	lily      	said      	<XU>
+ 5	 3	(S\N)/N             	2 	lily      	running   	    
+ 5	 4	N/N                 	1 	lily      	after     	    
+<\s>
+<s> 8
+ 5	 0	N/N                 	1 	there     	once      	    
+ 5	 1	N/N                 	1 	there     	upon      	    
+ 5	 2	N/N                 	1 	there     	a         	    
+ 5	 3	N/N                 	1 	there     	time      	    
+ 5	 6	(S\N)/N             	1 	there     	was       	    
+ 9	 6	(S\N)/N             	2 	queen     	was       	    
+ 9	 7	N/N                 	1 	queen     	a         	    
+ 9	 8	N/N                 	1 	queen     	kind      	    
+<\s>
+<s> 6
+ 6	 0	S/N                 	1 	me        	do        	    
+ 6	 1	N/N                 	1 	me        	you       	    
+ 6	 2	N/N                 	1 	me        	want      	    
+ 6	 3	N/N                 	1 	me        	to        	    
+ 6	 4	N/N                 	1 	me        	come      	    
+ 6	 5	N/N                 	1 	me        	with      	    
+<\s>
+<s> 8
+ 5	 0	N/N                 	1 	nation    	a         	    
+ 5	 1	N/N                 	1 	nation    	little    	    
+ 5	 2	N/N                 	1 	nation    	girl      	    
+ 5	 3	N/N                 	1 	nation    	in        	    
+ 5	 4	N/N                 	1 	nation    	the       	    
+ 5	 6	(S\N)/N             	1 	nation    	had       	    
+ 8	 6	(S\N)/N             	2 	idea      	had       	    
+ 8	 7	N/N                 	1 	idea      	an        	    
+<\s>
+<s> 1
+ 3	 1	N/N                 	1 	please    	yes       	    
+<\s>
+<s> 4
+ 1	 0	N/N                 	1 	pears     	the       	    
+ 1	 2	S\N                 	1 	pears     	were      	    
+ 2	 3	S\S                 	1 	were      	big       	    
+ 2	 5	S\S                 	1 	were      	yummy     	    
+<\s>
+<s> 6
+ 4	 0	N/N                 	1 	hills     	the       	    
+ 4	 1	N/N                 	1 	hills     	two       	    
+ 4	 2	N/N                 	1 	hills     	big       	    
+ 4	 3	N/N                 	1 	hills     	ant       	    
+ 4	 5	(S\N)/N             	1 	hills     	became    	    
+ 6	 5	(S\N)/N             	2 	friends   	became    	    
+<\s>
+<s> 8
+ 1	 0	N/N                 	1 	bird      	the       	    
+ 1	 2	(S\N)/N             	1 	bird      	felt      	    
+ 1	 5	S\N                 	1 	bird      	tried     	    
+ 2	 6	S\S                 	1 	felt      	to        	    
+ 2	 7	S\S                 	1 	felt      	fly       	    
+ 3	 2	(S\N)/N             	2 	brave     	felt      	    
+ 5	 6	S\S                 	1 	tried     	to        	    
+ 5	 7	S\S                 	1 	tried     	fly       	    
+<\s>
+<s> 3
+ 0	 1	(S\N)/N             	1 	i         	love      	    
+ 4	 1	(S\N)/N             	2 	mommy     	love      	    
+ 4	 2	N/N                 	1 	mommy     	you       	    
+<\s>
+<s> 5
+ 0	 1	(S\N)/N             	1 	he        	said      	    
+ 7	 1	(S\N)/N             	2 	drum      	said      	    
+ 7	 4	N/N                 	1 	drum      	i         	    
+ 7	 5	N/N                 	1 	drum      	hate      	    
+ 7	 6	N/N                 	1 	drum      	that      	    
+<\s>
+<s> 7
+ 0	 1	(S\N)/S             	1 	i         	will      	    
+ 2	 1	(S\N)/S             	2 	clean     	will      	    
+ 4	 2	(S/N)/N             	2 	room      	clean     	    
+ 4	 3	N/N                 	1 	room      	my        	    
+ 6	 1	(S\N)/S             	2 	say       	will      	    
+ 7	 2	(S/N)/N             	1 	sorry     	clean     	<XU>
+ 7	 6	S/N                 	1 	sorry     	say       	    
+<\s>
+<s> 5
+ 0	 1	(S\N)/N             	1 	tim       	thanked   	    
+ 0	 5	(S\N)/N             	1 	tim       	waved     	    
+ 3	 1	(S\N)/N             	2 	mother    	thanked   	    
+ 3	 2	N/N                 	1 	mother    	his       	    
+ 6	 5	(S\N)/N             	2 	goodbye   	waved     	    
+<\s>
+<s> 7
+ 4	 0	N/N                 	1 	he        	as        	    
+ 4	 1	N/N                 	1 	he        	max       	    
+ 4	 2	N/N                 	1 	he        	drank     	    
+ 4	 5	N\N                 	1 	he        	started   	    
+ 4	 6	N\N                 	1 	he        	to        	    
+ 4	 7	S\N                 	1 	he        	get       	    
+ 7	 8	S\S                 	1 	get       	wet       	    
+<\s>
+<s> 3
+ 0	 1	(S\N)/N             	1 	tim       	had       	    
+ 3	 1	(S\N)/N             	2 	idea      	had       	    
+ 3	 2	N/N                 	1 	idea      	an        	    
+<\s>
+<s> 4
+ 1	 0	N/N                 	1 	yard      	the       	    
+ 1	 2	S\N                 	1 	yard      	became    	    
+ 2	 3	S\S                 	1 	became    	clear     	    
+ 2	 5	S\S                 	1 	became    	clean     	    
+<\s>
+<s> 8
+ 1	 0	S/S                 	1 	got       	lily      	    
+ 3	 1	S/N                 	1 	the       	got       	    
+ 3	 2	N/N                 	1 	the       	in        	    
+ 3	 4	N\N                 	1 	the       	back      	    
+ 3	 5	N\N                 	1 	the       	seat      	    
+ 3	 7	N\N                 	1 	the       	buckled   	    
+ 3	 8	N\N                 	1 	the       	up        	    
+ 3	 9	N\N                 	1 	the       	too       	    
+<\s>
+<s> 5
+ 1	 0	N/N                 	1 	water     	the       	    
+ 1	 2	N\N                 	1 	water     	went      	    
+ 1	 3	N\N                 	1 	water     	everywhere	    
+ 1	 7	S\N                 	1 	water     	laughed   	    
+ 6	 7	S\N                 	1 	tim       	laughed   	    
+<\s>
+<s> 5
+ 1	 2	(S\N)/N             	1 	this      	is        	    
+ 7	 2	(S\N)/N             	2 	yours     	is        	    
+ 7	 3	N/N                 	1 	yours     	my        	    
+ 7	 4	N/N                 	1 	yours     	motorcycle	    
+ 7	 6	N/N                 	1 	yours     	not       	    
+<\s>
+<s> 10
+ 6	 0	N/N                 	1 	button    	tom       	    
+ 6	 1	N/N                 	1 	button    	did       	    
+ 6	 2	N/N                 	1 	button    	not       	    
+ 6	 3	N/N                 	1 	button    	know      	    
+ 6	 4	N/N                 	1 	button    	that      	    
+ 6	 5	N/N                 	1 	button    	the       	    
+ 6	 7	(S\N)/S             	1 	button    	would     	    
+ 8	 7	(S\N)/S             	2 	close     	would     	    
+10	 8	S/N                 	1 	door      	close     	    
+10	 9	N/N                 	1 	door      	the       	    
+<\s>
+<s> 5
+ 0	 1	((S\N)/N)/N         	1 	he        	had       	    
+ 3	 1	((S\N)/N)/N         	3 	friends   	had       	    
+ 3	 2	N/N                 	1 	friends   	no        	    
+ 5	 1	((S\N)/N)/N         	2 	school    	had       	    
+ 5	 4	N/N                 	1 	school    	at        	    
+<\s>
+<s> 4
+ 0	 1	(S\N)/N             	1 	she       	ran       	    
+ 4	 1	(S\N)/N             	2 	park      	ran       	    
+ 4	 2	N/N                 	1 	park      	to        	    
+ 4	 3	N/N                 	1 	park      	the       	    
+<\s>
+<s> 8
+ 5	 0	N/N                 	1 	there     	once      	    
+ 5	 1	N/N                 	1 	there     	upon      	    
+ 5	 2	N/N                 	1 	there     	a         	    
+ 5	 3	N/N                 	1 	there     	time      	    
+ 5	 6	(S\N)/N             	1 	there     	was       	    
+ 9	 6	(S\N)/N             	2 	mouse     	was       	    
+ 9	 7	N/N                 	1 	mouse     	a         	    
+ 9	 8	N/N                 	1 	mouse     	little    	    
+<\s>
+<s> 8
+ 0	 1	(S\N)/N             	1 	jerry     	was       	    
+ 8	 1	(S\N)/N             	2 	fun       	was       	    
+ 8	 2	N/N                 	1 	fun       	making    	    
+ 8	 3	N/N                 	1 	fun       	the       	    
+ 8	 4	N/N                 	1 	fun       	ball      	    
+ 8	 5	N/N                 	1 	fun       	zoom      	    
+ 8	 6	N/N                 	1 	fun       	away      	    
+ 8	 7	N/N                 	1 	fun       	for       	    
+<\s>
+<s> 4
+ 2	 0	N/N                 	1 	she       	then      	    
+ 2	 3	(S\N)/N             	1 	she       	had       	    
+ 5	 3	(S\N)/N             	2 	idea      	had       	    
+ 5	 4	N/N                 	1 	idea      	an        	    
+<\s>
+<s> 4
+ 1	 0	S/S                 	1 	nodded    	lily      	    
+ 3	 0	S/S                 	1 	hugged    	lily      	    
+ 4	 1	S/N                 	1 	him       	nodded    	<XU>
+ 4	 3	S/N                 	1 	him       	hugged    	    
+<\s>
+<s> 8
+ 0	 1	(S\N)/N             	1 	he        	did       	    
+ 8	 1	(S\N)/N             	2 	taxi      	did       	    
+ 8	 2	N/N                 	1 	taxi      	not       	    
+ 8	 3	N/N                 	1 	taxi      	know      	    
+ 8	 4	N/N                 	1 	taxi      	how       	    
+ 8	 5	N/N                 	1 	taxi      	to        	    
+ 8	 6	N/N                 	1 	taxi      	drive     	    
+ 8	 7	N/N                 	1 	taxi      	a         	    
+<\s>
+<s> 4
+ 2	 0	N/N                 	1 	they      	so        	    
+ 2	 3	(S\N)/N             	1 	they      	had       	    
+ 5	 3	(S\N)/N             	2 	fight     	had       	    
+ 5	 4	N/N                 	1 	fight     	a         	    
+<\s>
+<s> 7
+ 0	 7	S\N                 	1 	tim       	coming    	    
+ 6	 2	N/N                 	1 	rock      	spot      	    
+ 6	 3	N/N                 	1 	rock      	saw       	    
+ 6	 4	N/N                 	1 	rock      	a         	    
+ 6	 5	N/N                 	1 	rock      	big       	    
+ 6	 7	S\N                 	1 	rock      	coming    	    
+ 7	 8	S\S                 	1 	coming    	closer    	    
+<\s>
+<s> 4
+ 5	 0	N/N                 	1 	i         	the       	    
+ 5	 1	N/N                 	1 	i         	teacher   	    
+ 5	 2	N/N                 	1 	i         	said      	    
+ 5	 6	S\N                 	1 	i         	understand	    
+<\s>
+<s> 5
+ 0	 1	(S\N)/N             	1 	he        	drove     	    
+ 5	 1	(S\N)/N             	2 	day       	drove     	    
+ 5	 2	N/N                 	1 	day       	his       	    
+ 5	 3	N/N                 	1 	day       	car       	    
+ 5	 4	N/N                 	1 	day       	every     	    
+<\s>
+<s> 4
+ 0	 1	N\N                 	1 	fin       	liked     	    
+ 0	 2	N\N                 	1 	fin       	to        	    
+ 0	 3	S\N                 	1 	fin       	swim      	    
+ 3	 4	S\S                 	1 	swim      	fast      	    
+<\s>
+<s> 6
+ 0	 1	(S\N)/N             	1 	she       	smiled    	    
+ 0	 3	(S\N)/N             	1 	she       	said      	    
+ 9	 1	(S\N)/N             	2 	ben       	smiled    	<XU>
+ 9	 3	(S\N)/N             	2 	ben       	said      	    
+ 9	 6	N/N                 	1 	ben       	thank     	    
+ 9	 7	N/N                 	1 	ben       	you       	    
+<\s>
+<s> 8
+ 0	 1	(S\N)/N             	1 	she       	tried     	    
+ 0	 3	(S\N)/N             	1 	she       	tried     	    
+ 6	 1	(S\N)/N             	2 	box       	tried     	<XU>
+ 6	 3	(S\N)/N             	2 	box       	tried     	    
+ 6	 4	N/N                 	1 	box       	until     	    
+ 6	 5	N/N                 	1 	box       	the       	    
+ 6	 7	N\N                 	1 	box       	finally   	    
+ 6	 8	N\N                 	1 	box       	opened    	    
+<\s>
+<s> 6
+ 0	 1	(S\N)/N             	1 	she       	is        	    
+ 0	 6	(S\N)/N             	1 	she       	making    	    
+ 4	 1	(S\N)/N             	2 	kitchen   	is        	    
+ 4	 2	N/N                 	1 	kitchen   	in        	    
+ 4	 3	N/N                 	1 	kitchen   	the       	    
+ 7	 6	(S\N)/N             	2 	lunch     	making    	    
+<\s>
+<s> 3
+ 0	 1	(S\N)/N             	1 	kitty     	had       	    
+ 3	 1	(S\N)/N             	2 	idea      	had       	    
+ 3	 2	N/N                 	1 	idea      	an        	    
+<\s>
+<s> 4
+ 0	 1	(S\N)/N             	1 	this      	was       	    
+ 4	 1	(S\N)/N             	2 	trick     	was       	    
+ 4	 2	N/N                 	1 	trick     	all       	    
+ 4	 3	N/N                 	1 	trick     	a         	    
+<\s>
+<s> 8
+ 0	 1	(S\N)/N             	1 	tim       	had       	    
+ 0	 6	(S\N)/N             	1 	tim       	loved     	    
+ 4	 1	(S\N)/N             	2 	heart     	had       	    
+ 4	 2	N/N                 	1 	heart     	a         	    
+ 4	 3	N/N                 	1 	heart     	big       	    
+ 9	 6	(S\N)/N             	2 	others    	loved     	    
+ 9	 7	N/N                 	1 	others    	to        	    
+ 9	 8	N/N                 	1 	others    	help      	    
+<\s>
+<s> 2
+ 0	 1	S\N                 	1 	i         	am        	    
+ 1	 2	S\S                 	1 	am        	sorry     	    
+<\s>
+<s> 2
+ 0	 1	S\N                 	1 	he        	was       	    
+ 1	 2	S\S                 	1 	was       	sad       	    
+<\s>
