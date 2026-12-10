@@ -8,6 +8,8 @@
 //     NAACL files to the JSON sentence format,
 //   ComputeLexicon (CCGInduction.utils.ComputeLexicon): the categories of
 //     every tag and word in parsed JSON sentences, by frequency.
+//   FromModelAndCorpusToLexicon (CCGInduction.utils): a weighted lexicon
+//     for the clusters of a corpus from p(category | word).
 //
 // Each takes the arguments of the program and returns its exit code.
 
@@ -42,5 +44,11 @@ int json_format(const std::vector<std::string>& arguments, std::ostream& out, st
 /// arguments: FILE, JSON sentences with parses (or lines of a log with
 /// "Valid Gold Parses:" before the JSON). Prints the lexicon.
 int compute_lexicon(const std::vector<std::string>& arguments, std::ostream& out, std::ostream& err);
+
+/// arguments: MODEL CORPUS [OUTPUT]. The model has lines of six fields
+/// (_ P:category _ _ w:word probability), the corpus JSON sentences whose
+/// words have clusters. Writes OUTPUT (NewLexicon.txt.gz), the lines of a
+/// weighted lexicon, and prints which clusters hold nouns and verbs.
+int model_and_corpus_to_lexicon(const std::vector<std::string>& arguments, std::ostream& out, std::ostream& err);
 
 }  // namespace ccgi::tools

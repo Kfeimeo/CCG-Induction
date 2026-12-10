@@ -61,7 +61,11 @@ TeX, also with `TEX_LANGUAGE=chinese`) and for `data/trees.auto` (TeX),
 `data/eval/system.JSON.gz`. The port must write the same bytes (`tools_test`
 in `cpp/tests`), except for the lexicon: Java prints tags and categories of
 equal frequency in an order that changes from run to run, so its blocks are
-compared as sets.
+compared as sets. `new_lexicon.txt` and `new_lexicon.out.txt` are what
+`FromModelAndCorpusToLexicon` writes and prints for
+`data/tools/word_categories.txt` (p(category | word) counted from the system
+parses, without the categories of punctuation and conjunctions, which the
+Java program cannot read) and `data/eval/tagged.JSON.gz`.
 
 Forest records are canonical: sentences are ordered by id, items by
 (span length, start, category, type, arity, punctuation) and back-pointers by

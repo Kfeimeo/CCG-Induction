@@ -86,4 +86,10 @@ to_json tinystories60 NAACL golden/data/tinystories60.naacl
 java -Dstdout.encoding=UTF-8 -cp "$JAR" CCGInduction.utils.ComputeLexicon golden/data/eval/system.JSON.gz \
   > "$OUT/tools/lexicon.txt" 2> "$WORK/tools.lexicon.log"
 
+mkdir -p "$WORK/tools.newlexicon"
+(cd "$WORK/tools.newlexicon" && java -cp "$ROOT/$JAR" CCGInduction.utils.FromModelAndCorpusToLexicon \
+  "$ROOT/golden/data/tools/word_categories.txt" "$ROOT/golden/data/eval/tagged.JSON.gz" > out.txt 2> log)
+cp "$WORK/tools.newlexicon/out.txt" "$OUT/tools/new_lexicon.out.txt"
+gzip -dc "$WORK/tools.newlexicon/NewLexicon.txt.gz" > "$OUT/tools/new_lexicon.txt"
+
 echo "Golden data written to $OUT (scratch files in $WORK)"

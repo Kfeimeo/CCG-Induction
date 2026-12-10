@@ -232,4 +232,48 @@ TEST(ComputeLexicon, PrintsTagsAndCategoriesByFrequency) {
   EXPECT_EQ(tools::compute_lexicon({}, out, err), 1);
 }
 
+TEST(FromModelAndCorpusToLexicon, WritesTheLexiconJavaWrites) {
+  const std::filesystem::path folder = scratch("new_lexicon");
+  const std::filesystem::path data = test::repo_root() / "golden/data";
+  std::ostringstream out;
+  std::ostringstream err;
+  EXPECT_EQ(tools::model_and_corpus_to_lexicon({(data / "tools/word_categories.txt").string(),
+                                                (data / "eval/tagged.JSON.gz").string(),
+                                                (folder / "lexicon.txt.gz").string()},
+                                               out, err),
+            0);
+  EXPECT_EQ(out.str(), contents(reference / "new_lexicon.out.txt"));
+  EXPECT_EQ(lines(folder / "lexicon.txt.gz"), contents(reference / "new_lexicon.txt"));
+}
+
+TEST(FromModelAndCorpusToLexicon, WeighsCategoriesByTheTokensOfACluster) {
+  const std::filesystem::path folder = scratch("new_lexicon_small");
+  {
+    std::ofstream model(folder / "model.txt");
+    model << "a header of the model\n"
+          << "p P:N | given w:Dog 1.0\n"
+          << "p P:(S\\N)/N | given w:saw 0.75\n"
+          << "p P:N | given w:saw 0.25\n"
+          << "p P:conj | given w:and 1.0\n";
+    std::ofstream corpus(folder / "corpus.json");
+    corpus << R"({"words":[{"word":"dog","cluster":"7"},{"word":"saw","cluster":"8"},{"word":"dog","cluster":"7"}]})"
+           << "\n"
+           << R"({"words":[{"word":"Saw","cluster":"7"},{"word":"and","cluster":"9"},{"word":"cat","cluster":"7"}]})"
+           << "\n";
+  }
+  std::ostringstream out;
+  std::ostringstream err;
+  EXPECT_EQ(tools::model_and_corpus_to_lexicon({(folder / "model.txt").string(), (folder / "corpus.json").string(),
+                                                (folder / "out.txt")},
+                                               out, err),
+            0);
+  // "saw" belongs to the cluster of its first token, with both of its tokens; "cat" is unknown.
+  EXPECT_EQ(contents(folder / "out.txt"), "1  1.000000     N                       7    \n"
+                                          "1  0.750000     (S\\N)/N                 8    \n"
+                                          "1  0.250000     N                       8    \n"
+                                          "1  1.000000     conj                    9    \n");
+  EXPECT_EQ(out.str(), "7      noun  \n8      noun  verb top\n9        \n0 / 3\n");
+  EXPECT_EQ(tools::model_and_corpus_to_lexicon({"model"}, out, err), 1);
+}
+
 }  // namespace

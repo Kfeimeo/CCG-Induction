@@ -9,6 +9,8 @@
 #include <unordered_map>
 #include <utility>
 
+#include "../evaluation/detail.hpp"
+#include "ccgi/ccg/category.hpp"
 #include "ccgi/config/configuration.hpp"
 #include "ccgi/data/auto_format.hpp"
 #include "ccgi/data/json_format.hpp"
@@ -479,6 +481,124 @@ int compute_lexicon(const std::vector<std::string>& arguments, std::ostream& out
       three_quarters = true;
     }
   }
+  return 0;
+}
+
+
+// ---------------------------------------------------------------- FromModelAndCorpusToLexicon
+
+int model_and_corpus_to_lexicon(const std::vector<std::string>& arguments, std::ostream& out, std::ostream& err) {
+  if (arguments.size() < 2) {
+    err << "ccgi_tools FromModelAndCorpusToLexicon <model> <JSON corpus> [output, default NewLexicon.txt.gz]\n";
+    return 1;
+  }
+  using evaluation::detail::JavaMap;
+  // Lines of the model with six fields: _ ?:category _ _ ?:word probability.
+  JavaMap<JavaMap<double>> conditional;  // word -> category -> p(category | word)
+  {
+    io::LineReader reader{std::filesystem::path(arguments[0])};
+    for (std::string line; reader.next(line);) {
+      const std::vector<std::string> fields = util::java_split_whitespace(line);
+      if (fields.size() == 6) {
+        if (fields[1].size() < 2 || fields[4].size() < 2) {
+          throw std::runtime_error("no category or word in the line of the model: " + line);
+        }
+        conditional[util::java_to_lower(fields[4].substr(2))][fields[1].substr(2)] =
+            util::java_parse_double(fields[5]);
+      }
+    }
+  }
+
+  // The corpus: how often a word occurs and the cluster it has where it is first seen.
+  JavaMap<int> tokens;
+  std::unordered_map<std::string, std::string> cluster_of;
+  {
+    io::LineReader reader{std::filesystem::path(arguments[1])};
+    for (std::string line; reader.next(line);) {
+      const data::JsonSentence json = data::JsonSentence::parse(line);
+      if (!json.words) {
+        throw std::runtime_error("a sentence of the corpus has no words: " + line);
+      }
+      for (const data::JsonWord& word : *json.words) {
+        if (!word.word) {
+          err << line << '\n';
+          throw std::runtime_error("a word of the corpus has no form");
+        }
+        const std::string form = util::java_to_lower(*word.word);
+        if (tokens.find(form) == nullptr) {
+          cluster_of[form] = word.cluster.value_or("null");
+        }
+        tokens[form] += 1;
+      }
+    }
+  }
+
+  // Expected counts of the categories of a cluster, then their shares.
+  JavaMap<JavaMap<double>> accumulated;
+  for (const std::string& word : tokens.keys()) {
+    JavaMap<double>& of_cluster = accumulated[cluster_of.at(word)];
+    if (const JavaMap<double>* categories = conditional.find(word)) {  // unknown words are left out
+      for (const std::string& category : categories->keys()) {
+        of_cluster[category] += tokens.get(word) * categories->get(category);
+      }
+    }
+  }
+  const std::vector<std::string> clusters = accumulated.keys();
+  for (const std::string& cluster : clusters) {
+    JavaMap<double>& of_cluster = accumulated[cluster];
+    double total = 0;
+    for (const std::string& category : of_cluster.keys()) {
+      total += of_cluster.get(category);
+    }
+    for (const std::string& category : of_cluster.keys()) {
+      of_cluster[category] /= total;
+    }
+  }
+
+  ccg::Atoms atoms;
+  const ccg::Category n = ccg::parse_category("N", atoms).value();
+  const ccg::Category s_back_n = ccg::parse_category("S\\N", atoms).value();
+  const ccg::Category s_for_n = ccg::parse_category("S/N", atoms).value();
+  const auto verbal = [&](const ccg::Category& category) { return category == s_back_n || category == s_for_n; };
+
+  io::TextWriter writer{std::filesystem::path(arguments.size() > 2 ? arguments[2] : "NewLexicon.txt.gz")};
+  int total = 0;
+  for (const std::string& cluster : clusters) {
+    const JavaMap<double>& of_cluster = accumulated[cluster];
+    std::vector<std::pair<std::string, double>> shares;
+    for (const std::string& category : of_cluster.keys()) {
+      shares.emplace_back(category, of_cluster.get(category));
+    }
+    std::stable_sort(shares.begin(), shares.end(), [](const auto& a, const auto& b) { return a.second > b.second; });
+    double noun = 0;
+    double verb = 0;
+    for (const auto& [name, share] : shares) {
+      if (share > 0.001) {
+        writer.write("1  " + evaluation::detail::fixed_left(share, 10, 6) + "   " + cell(name, 20) + "    " +
+                     cell(cluster, 5) + "\n");
+        // Java stops here, in the middle of the file, when it cannot read the category.
+        const std::optional<ccg::Category> category = ccg::parse_category(name, atoms);
+        if (!category) {
+          continue;
+        }
+        if (*category == n) {
+          noun += share;
+        }
+        // A verb, or what takes one or two more arguments to become one.
+        const ccg::Category* result = category->direction() == ccg::Direction::None ? nullptr : &category->result();
+        const ccg::Category* inner =
+            result == nullptr || result->direction() == ccg::Direction::None ? nullptr : &result->result();
+        if (verbal(*category) || (result != nullptr && verbal(*result)) || (inner != nullptr && verbal(*inner))) {
+          verb += share;
+        }
+      }
+    }
+    out << cell(cluster, 5) << "  " << (noun >= 0.001 ? "noun" : "") << "  " << (verb >= 0.001 ? "verb top" : "")
+        << '\n';
+    total += 1;
+  }
+  writer.close();
+  out << "0 / " << total << '\n';
   return 0;
 }
 

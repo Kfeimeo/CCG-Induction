@@ -74,6 +74,7 @@ print what the Java programs print, character for character.
 cpp/build/release/ccgi_tools ConvertFromAUTO CONFIG [name=value ...]
 cpp/build/release/ccgi_tools JSONFormat      AUTO|CONLL|NAACL FILE...
 cpp/build/release/ccgi_tools ComputeLexicon  FILE
+cpp/build/release/ccgi_tools FromModelAndCorpusToLexicon MODEL CORPUS [OUTPUT]
 ```
 
 - `ConvertFromAUTO` reads the derivations of `AUTOFileToConvert` (AUTO
@@ -86,6 +87,12 @@ cpp/build/release/ccgi_tools ComputeLexicon  FILE
   or NAACL (CoNLL with a universal tag column) file.
 - `ComputeLexicon` prints, for every tag and word of the parses in a JSON
   file (at most 25 parses of a sentence), how often it has which category.
+- `FromModelAndCorpusToLexicon` turns p(category | word) into a weighted
+  lexicon for the clusters of a corpus (`LoadWeightedLexicon` reads it):
+  the model has lines of six fields, `_ P:category _ _ w:word probability`,
+  the corpus is JSON with a cluster for every word. It writes
+  `NewLexicon.txt.gz` (or `OUTPUT`) and prints which clusters hold nouns
+  and verbs.
 
 The files are those Java writes, byte for byte.
 
@@ -179,6 +186,11 @@ Deliberate differences from the Java code:
   frequent categories of a tag, in the order they first occur. Java's order
   there changes from run to run (eight threads fill a concurrent hash map).
   A line Java cannot read ends one of its threads; here it is skipped.
+- `FromModelAndCorpusToLexicon` takes the name of its output as an optional
+  third argument, and a category it cannot read (`conj`, punctuation) is
+  written without being counted as noun or verb; Java ends there with a
+  `NullPointerException` and leaves half a file. Clusters and categories
+  come in the order of Java's hash maps for names in ASCII.
 - `JSONFormat` names its output after the file without a final `.gz`. Java
   cuts the name at the first `gz` after any character, also inside the
   name of a folder.
