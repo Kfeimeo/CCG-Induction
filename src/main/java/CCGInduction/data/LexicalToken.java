@@ -143,6 +143,11 @@ public class LexicalToken implements Serializable {
     return words[0];
   }
 
+  public String[] manualCategories(Grammar grammar) {
+    if (Configuration.manualLexicon.isEmpty()) return null;
+    return Configuration.manualLexicon.get(grammar.Words.get(rawWord()).toLowerCase(java.util.Locale.ROOT));
+  }
+
   public long rawWord() {
     return words[2];
   }

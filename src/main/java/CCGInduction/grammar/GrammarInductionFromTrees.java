@@ -70,7 +70,7 @@ public class GrammarInductionFromTrees extends Parser<Grammar,InductionChart<Gra
         for (int k = j + 1; k < chart.getLength(); k++) {
           // Case 1
           for (InducedCAT A : lexCats[i][i]) {
-            if (A.D.equals(Direction.FW) && lexCats[i + 1][j].contains(A.Arg)) {
+            if (chart.sentence.get(i).manualCategories(grammar) == null && A.D.equals(Direction.FW) && lexCats[i + 1][j].contains(A.Arg)) {
               for (InducedCAT newArg : lexCats[j + 1][k])
                 if (GrammarInductionUtils.OKArgument(A.Res, newArg)) {
                   grammar.newLexCats.get(chart.sentence.get(i).tag()).put(
@@ -81,7 +81,7 @@ public class GrammarInductionFromTrees extends Parser<Grammar,InductionChart<Gra
 
           // Case 2
           for (InducedCAT C : lexCats[k][k]) {
-            if (C.D.equals(Direction.BW) && lexCats[j][k - 1].contains(C.Arg)) {
+            if (chart.sentence.get(k).manualCategories(grammar) == null && C.D.equals(Direction.BW) && lexCats[j][k - 1].contains(C.Arg)) {
               for (InducedCAT newArg : lexCats[i][j - 1])
                 if (GrammarInductionUtils.OKArgument(C.Res, newArg)) {
                   grammar.newLexCats.get(chart.sentence.get(k).tag()).put(

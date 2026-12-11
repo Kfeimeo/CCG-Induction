@@ -55,7 +55,14 @@ public class InductionChart<G extends Grammar> extends CoarseToFineChart<G> {
     // If there is a category already assigned to this word, get the correct production rule
     // Otherwise, get all possible productions
     Set<Rule> rules;
-    if (sentence.get(i).cat() != null && sentence.get(i).cat().length != 0) {
+    String[] fixed = lt.manualCategories(iG);
+    if (fixed != null) {
+      rules = new HashSet<>();
+      long terminal = iG.Lex("__manual_word__" + iG.Words.get(lt.rawWord()).toLowerCase(java.util.Locale.ROOT));
+      for (String category : fixed) {
+        rules.add(iG.getRule(iG.NT(InducedCAT.valueOf(category)), terminal, Rule_Type.PRODUCTION, true));
+      }
+    } else if (sentence.get(i).cat() != null && sentence.get(i).cat().length != 0) {
       rules = new HashSet<>();
       for (long category : sentence.get(i).cat())
         rules.add(iG.getRule(category, lex_cat, Rule_Type.PRODUCTION, true));

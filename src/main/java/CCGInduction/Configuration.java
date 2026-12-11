@@ -13,6 +13,9 @@ import CCGInduction.utils.Logger;
 import CCGInduction.utils.TextFile;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Paths;
 import java.util.Arrays;
 
 /**
@@ -82,7 +85,28 @@ public strictfp final class Configuration implements Serializable {
   /**
    * Allow TOP to complex arguments
    */
-  public static boolean englishPhraseSeeds = false;
+  public static boolean englishNPSeeds = false;
+  public static java.util.Map<String, String[]> manualLexicon = java.util.Collections.emptyMap();
+
+  private static void loadManualLexicon(String path) throws IOException {
+    java.util.Map<String, String[]> entries = new java.util.HashMap<>();
+    if (!path.isEmpty()) {
+      try (Reader reader = Files.newBufferedReader(Paths.get(path))) {
+        com.google.gson.JsonObject object = new com.google.gson.JsonParser().parse(reader).getAsJsonObject();
+        for (java.util.Map.Entry<String, com.google.gson.JsonElement> entry : object.entrySet()) {
+          com.google.gson.JsonArray values = entry.getValue().getAsJsonArray();
+          String[] cats = new String[values.size()];
+          if (cats.length == 0) throw new IllegalArgumentException("Empty categories for " + entry.getKey());
+          for (int i = 0; i < cats.length; i++) cats[i] = values.get(i).getAsString();
+          String key = entry.getKey().toLowerCase(java.util.Locale.ROOT);
+          if (entries.put(key, cats) != null) throw new IllegalArgumentException("Duplicate word " + key);
+        }
+      }
+    }
+    manualLexicon = entries;
+  }
+
+  public static boolean englishPPSeeds = false;
   public static boolean complexTOP = false;
   /**
    * Raise variational hyperparameter to n
@@ -279,9 +303,10 @@ public strictfp final class Configuration implements Serializable {
    * @param file Configuration file
    */
   public Configuration(String file) {
+    manualLexicon = java.util.Collections.emptyMap();
     try {
       // Read in Documents
-      FileInputStream fstream = new FileInputStream(file);
+      InputStream fstream = Files.newInputStream(Paths.get(file));
       DataInputStream in = new DataInputStream(fstream);
       BufferedReader br = new BufferedReader(new InputStreamReader(in));
       String strLine;
@@ -297,6 +322,9 @@ public strictfp final class Configuration implements Serializable {
       }
       br.close();
       largeRule = Log.subtract(Log.ONE, smallRule);
+    } catch (NoSuchFileException e) {
+      System.err.println("Config File not found!");
+      System.exit(1);
     } catch (Exception e) {
       e.printStackTrace();
       System.err.println("Configuration malformed");
@@ -445,7 +473,16 @@ public strictfp final class Configuration implements Serializable {
         complexArgs = Boolean.parseBoolean(val);
         break;
       case "englishphraseseeds":
-        englishPhraseSeeds = Boolean.parseBoolean(val);
+        englishNPSeeds = englishPPSeeds = Boolean.parseBoolean(val);
+        break;
+      case "englishnpseeds":
+        englishNPSeeds = Boolean.parseBoolean(val);
+        break;
+      case "manuallexicon":
+        loadManualLexicon(val.trim());
+        break;
+      case "englishppseeds":
+        englishPPSeeds = Boolean.parseBoolean(val);
         break;
       case "complextop":
         complexTOP = Boolean.parseBoolean(val);
@@ -560,7 +597,8 @@ public strictfp final class Configuration implements Serializable {
     printConfig("induceValidOnly", induceValidOnly, "");
     printConfig("oneTokenRounds", oneTokenRounds, "Local rounds per token for IOneToken");
     printConfig("complexArgs", complexArgs, "Allow complex arguments");
-    printConfig("englishPhraseSeeds", englishPhraseSeeds, "Seed English NP and PP categories");
+    printConfig("englishNPSeeds", englishNPSeeds, "Seed English NP categories");
+    printConfig("englishPPSeeds", englishPPSeeds, "Seed English PP categories");
     printConfig("complexTOP", complexTOP, "Allow TOP to complex arguments ");
     printConfig("ALPHA_SCHEME", ALPHA_SCHEME, "Should hyper-parameters be used as constants or X^a schemes?");
     printConfig("alphaPower", Arrays.toString(alphaPower), "Raise variational hyperparameter to n");

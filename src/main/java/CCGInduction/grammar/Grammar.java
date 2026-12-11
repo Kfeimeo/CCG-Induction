@@ -324,8 +324,8 @@ public class Grammar implements Serializable {
     M_NT = NT(M);
     QP_NT = NT(QP);
     conj_NT = NT(conj);
-    if (Configuration.englishPhraseSeeds) {
-      InducedCAT np = new InducedCAT(InducedCAT.NP);
+    InducedCAT np = new InducedCAT(InducedCAT.NP);
+    if (Configuration.englishNPSeeds) {
       createRule(TOP, NT(np), Rule_Type.TYPE_TOP);
       createRule(TOP, NT(S.backward(np)), Rule_Type.TYPE_TOP);
       createRule(TOP, NT(S.forward(np)), Rule_Type.TYPE_TOP);
@@ -339,10 +339,15 @@ public class Grammar implements Serializable {
           case "DT":
             createRule(NT(np.forward(N)), Lex(tag.toString()), Rule_Type.PRODUCTION);
             break;
-          case "IN":
-            createRule(P_NT, Lex(tag.toString()), Rule_Type.PRODUCTION);
-            createRule(NT(P.forward(np)), Lex(tag.toString()), Rule_Type.PRODUCTION);
-            break;
+        }
+      }
+    }
+    if (Configuration.englishPPSeeds) {
+      InducedCAT complement = Configuration.englishNPSeeds ? np : N;
+      for (POS tag : Tagset.tags()) {
+        if ("IN".equals(tag.toString())) {
+          createRule(P_NT, Lex(tag.toString()), Rule_Type.PRODUCTION);
+          createRule(NT(P.forward(complement)), Lex(tag.toString()), Rule_Type.PRODUCTION);
         }
       }
     }

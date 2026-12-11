@@ -82,13 +82,13 @@ public class GrammarInductionFromTags extends Mapper<Grammar, InductionChart<Gra
         POS curT = sent.getNP(i).tag();
         POS nextT = sent.getNP(i + 1).tag();
         if (allowsPair(curT, nextT, i)) {
-          if (tagsToInduce.contains(curT)) {
+          if (tagsToInduce.contains(curT) && sent.getNP(i).manualCategories(grammar) == null) {
             if (!grammar.LexCats.containsKey(nextT))
               System.err.println(nextT);
-            grammar.LexCats.get(nextT).keySet().stream().filter(R -> !useCFG(R)).forEach(R -> induceRight(curT, R));
+            seeds(grammar, sent.getNP(i + 1)).stream().filter(R -> !useCFG(R)).forEach(R -> induceRight(curT, R));
           }
-          if (tagsToInduce.contains(nextT)) {
-            grammar.LexCats.get(curT).keySet().stream().filter(L -> !useCFG(L) || Tagset.CONJ(nextT)).forEach(L -> induceLeft(L, nextT));
+          if (tagsToInduce.contains(nextT) && sent.getNP(i + 1).manualCategories(grammar) == null) {
+            seeds(grammar, sent.getNP(i)).stream().filter(L -> !useCFG(L) || Tagset.CONJ(nextT)).forEach(L -> induceLeft(L, nextT));
           }
         }
       }
@@ -96,6 +96,14 @@ public class GrammarInductionFromTags extends Mapper<Grammar, InductionChart<Gra
       System.err.println("Failed to Induce " + chart.sentence.asTags());
       throw e;
     }
+  }
+
+  private static Set<InducedCAT> seeds(Grammar grammar, CCGInduction.data.LexicalToken token) {
+    String[] fixed = token.manualCategories(grammar);
+    if (fixed == null) return grammar.LexCats.get(token.tag()).keySet();
+    Set<InducedCAT> categories = new HashSet<>();
+    for (String category : fixed) categories.add(InducedCAT.valueOf(category));
+    return categories;
   }
 
   private static boolean allowsPair(POS left, POS right, int leftIndex) {
@@ -111,13 +119,13 @@ public class GrammarInductionFromTags extends Mapper<Grammar, InductionChart<Gra
         int length = sentence.length_noP();
         for (int i = 0; i < length; i++) {
           POS tag = sentence.getNP(i).tag();
-          if (Tagset.Punct(tag) || protectedTags.contains(tag)) continue;
+          if (Tagset.Punct(tag) || protectedTags.contains(tag) || sentence.getNP(i).manualCategories(grammar) != null) continue;
           POS left = i > 0 ? sentence.getNP(i - 1).tag() : null;
           POS right = i + 1 < length ? sentence.getNP(i + 1).tag() : null;
           Set<InducedCAT> leftSeeds = left != null && allowsPair(left, tag, i - 1)
-              ? grammar.LexCats.get(left).keySet() : Collections.emptySet();
+              ? seeds(grammar, sentence.getNP(i - 1)) : Collections.emptySet();
           Set<InducedCAT> rightSeeds = right != null && allowsPair(tag, right, i)
-              ? grammar.LexCats.get(right).keySet() : Collections.emptySet();
+              ? seeds(grammar, sentence.getNP(i + 1)) : Collections.emptySet();
           Set<InducedCAT> induced = induceToken(tag, grammar.LexCats.get(tag).keySet(),
               leftSeeds, rightSeeds, rounds);
           for (InducedCAT cat : induced) grammar.newLexCats.get(tag).put(cat, true);
