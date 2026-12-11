@@ -1,0 +1,4 @@
+Reading: golden/data/eval/gold.auto
+Reading: golden/data/eval/system.JSON.gz
+[N/N, N/N, N/N, N/N, N/N, N/N, N, S\N]
+[N/N, N/N, N/N, N, (N\N)/N, N/N, '', N, S\N]

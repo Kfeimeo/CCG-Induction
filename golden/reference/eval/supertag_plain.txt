@@ -1,0 +1,4 @@
+Reading: golden/data/eval/gold.auto
+Reading: golden/data/eval/system.JSON.gz
+Sentences:     60  Correct   Total  Accuracy
+SuperTag Accuracy:    267      448   59.60

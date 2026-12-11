@@ -55,6 +55,12 @@ public strictfp abstract class Model<G extends Grammar> implements Externalizabl
   // --- Is model being used at test time -- //
   public boolean Test = false;
 
+  /**
+   * Optional observer of the corpus log-likelihood after every Inside-Outside
+   * iteration (full precision). Used by the golden-data exporter.
+   */
+  public static java.util.function.DoubleConsumer likelihoodListener = null;
+
   // ---- Abstract ---- //
   /**
    * Builds conditioning contexts for Unary rules
@@ -441,6 +447,7 @@ public strictfp abstract class Model<G extends Grammar> implements Externalizabl
           throw exceptions.get(0);
 
       double newLL = model.LL.prod();
+      if (likelihoodListener != null) likelihoodListener.accept(newLL);
       double v = Math.abs((spll - newLL) / spll);
       Logger.logln(String.format("\rnLL: %11.2f    (o-n)/o: %11.10f", (-1) * newLL, v));
       if (v < threshold || Log.equal(spll, newLL)) {

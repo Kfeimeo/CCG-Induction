@@ -1,0 +1,27 @@
+# The evaluation cases: NAME PROGRAM ARGUMENTS. The programs run from the
+# repository root; what they print is in reference/eval/NAME.txt (standard
+# output only: supertag_nopunct ends with an exception in Java, after the
+# lines kept here).
+parg_json_all        PARGDependencies  gold=golden/data/eval/gold.JSON.gz system=golden/data/eval/system.JSON.gz
+parg_json_oracle     PARGDependencies  gold=golden/data/eval/gold.JSON.gz system=golden/data/eval/system.JSON.gz -o
+parg_json_labeled    PARGDependencies  gold=golden/data/eval/gold.JSON.gz system=golden/data/eval/system.JSON.gz -m=Labeled -v -vl -vdl -o
+parg_json_directed   PARGDependencies  gold=golden/data/eval/gold.JSON.gz system=golden/data/eval/system.JSON.gz -m=Directed -v -vl -vdl -o -l=8
+parg_json_simplified PARGDependencies  gold=golden/data/eval/gold.JSON.gz system=golden/data/eval/system.JSON.gz -m=Simplified -v -o
+parg_text_all        PARGDependencies  gold=golden/data/eval/gold.parg system=golden/data/eval/system.JSON.gz -o
+parg_text_dcl        PARGDependencies  gold=golden/data/eval/gold.parg system=golden/data/eval/system.JSON.gz -m=SimplifiedDCL -v -vl -o
+parg_text_argument   PARGDependencies  gold=golden/data/eval/gold.parg system=golden/data/eval/system.JSON.gz -m=Argument -v -vdl
+parg_text_nofeats    PARGDependencies  gold=golden/data/eval/gold.parg system=golden/data/eval/system.JSON.gz -m=NoFeatures -v -o
+parg_feats_all       PARGDependencies  gold=golden/data/eval/gold.parg system=golden/data/eval/system_feats.JSON.gz -systFeats -o
+parg_feats_simple    PARGDependencies  gold=golden/data/eval/gold.parg system=golden/data/eval/system_feats.JSON.gz -systFeats -m=Simplified -v -vl -o
+parg_feats_dcl       PARGDependencies  gold=golden/data/eval/gold.parg system=golden/data/eval/system_feats.JSON.gz -systFeats -m=SimplifiedDCL -v -o
+parg_text_text       PARGDependencies  gold=golden/data/eval/gold.parg system=golden/data/eval/gold.parg -m=Labeled -v
+parg_sizes           PARGDependencies  gold=golden/data/eval/gold.parg system=golden/data/eval/tagged_few.JSON.gz
+conll_all            CoNLLDependencies gold=golden/data/eval/gold.conll system=golden/data/eval/system.JSON.gz
+conll_directed       CoNLLDependencies gold=golden/data/eval/gold.conll system=golden/data/eval/system.JSON.gz -m=Directed -v -vl -vdl -o
+conll_undirected     CoNLLDependencies gold=golden/data/eval/gold.conll system=golden/data/eval/system.JSON.gz -m=Undirected -o -l=7
+supertag_plain       SupertagAccuracy  gold=golden/data/eval/gold.auto system=golden/data/eval/system.JSON.gz
+supertag_verbose     SupertagAccuracy  gold=golden/data/eval/gold.auto system=golden/data/eval/system.JSON.gz -v -o -confusion
+supertag_json        SupertagAccuracy  gold=golden/data/eval/gold.JSON.gz system=golden/data/eval/system.JSON.gz -v -o -l=8
+supertag_nopunct     SupertagAccuracy  gold=golden/data/eval/gold.auto system=golden/data/eval/system.JSON.gz -removePunct -confusion
+tags                 TagEvaluator      system=golden/data/eval/tagged.JSON.gz
+tags_nopunct         TagEvaluator      system=golden/data/eval/tagged.JSON.gz -removePunct

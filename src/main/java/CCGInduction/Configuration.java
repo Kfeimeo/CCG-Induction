@@ -572,7 +572,7 @@ public strictfp final class Configuration implements Serializable {
   /**
    * Write all variables to screen and log file
    */
-  static void print() {
+  public static void print() {
     settings = TextFile.Writer(Folder + "/Settings.properties");
     Logger.logln("Saving Configuration to " + Folder + "/Settings.properties");
 

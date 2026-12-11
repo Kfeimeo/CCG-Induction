@@ -1,0 +1,112 @@
+ID=tiny.1 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N NNP NNP Tim N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD went ((S\N_147)/N_148)/N_149>) (<T N 1 2> (<L N/N TO TO to N_156/N_156>) (<T N 1 2> (<L N/N VB VB find N_163/N_163>) (<T N 1 2> (<L N/N PRP$ PRP$ his N_170/N_170>) (<L N NN NN friend N>))))) (<L , , , , ,>)) (<T N 0 2> (<L N NNP NNP Sam N>) (<L . . . . .>))))
+ID=tiny.2 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<T N 1 2> (<L N/N CD CD One N_938/N_938>) (<T N 1 2> (<L N/N JJ JJ sunny N_945/N_945>) (<T N 1 2> (<T N/N 0 2> (<L N/N NN NN day N_952/N_952>) (<L , , , , ,>)) (<T N 1 2> (<L N/N NNP NNP Spot N_961/N_961>) (<T N 1 2> (<L N/N VBD VBD met N_968/N_968>) (<T N 1 2> (<L N/N DT DT a N_975/N_975>) (<T N 1 2> (<L N/N JJ JJ new N_982/N_982>) (<L N NN NN friend N>)))))))) (<T S\N 0 2> (<L (S\N)/N VBN VBN named (S\N_991)/N_992>) (<T N 0 2> (<L N NNP NNP Sam N>) (<L . . . . .>))))
+ID=tiny.3 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N NNP NNP Tommy N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD shook ((S\N_254)/N_255)/N_256>) (<L N PRP$ PRP$ his N>)) (<T N 0 2> (<L N NN NN head N>) (<L . . . . .>))))
+ID=tiny.4 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<T N 1 2> (<L N/N DT DT The N_432/N_432>) (<T N 0 2> (<L N NN NN car N>) (<T N[conj] 1 2> (<L conj CC CC and conj>) (<T N 1 2> (<L N/N DT DT the N_443/N_443>) (<L N NN NN cat N>))))) (<T S\N 0 2> (<T S\N 0 2> (<L (S\N)/N VBD VBD looked (S\N_452)/N_453>) (<T N 1 2> (<L N/N IN IN at N_460/N_460>) (<T N 0 2> (<L N DT DT each N>) (<L N\N JJ JJ other N_469\N_469>)))) (<T S\N[conj] 1 2> (<L conj CC CC and conj>) (<L S\N VBN VBN smiled S\N_476>)))) (<L . . . . .>))
+ID=tiny.5 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N PRP PRP She N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<T (S\N)/N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD picked ((S\N_595)/N_596)/N_597>) (<L N PRP PRP it N>)) (<L S\S RP RP up S_606\S_606>)) (<T (S\N)/N[conj] 1 2> (<L conj CC CC and conj>) (<L (S\N)/N VBD VBD saw (S\N_615)/N_616>))) (<T N 0 2> (<L N NNP NNP Buzz N>) (<L . . . . .>))))
+ID=tiny.6 PARSER=GOLD NUMPARSE=0
+ID=tiny.7 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<T N 0 2> (<T N 1 2> (<L N/N JJ JJ “ N_1160/N_1160>) (<T N 1 2> (<L N/N NNP NNP Look N_1167/N_1167>) (<T N 1 2> (<L N/N IN IN at N_1174/N_1174>) (<L N DT DT this N>)))) (<T N\N 0 2> (<L (N\N)/N JJ JJ weird (N_1184\N_1184)/N_1185>) (<T N 1 2> (<T N/N 0 2> (<L N/N NN NN machine N_1192/N_1192>) (<L '' '' '' '' ''>)) (<L N NNP NNP Sam N>)))) (<L S\N VBD VBD said S\N_1201>)) (<L . . . . .>))
+ID=tiny.8 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N NNP NNP Tom N>) (<T S\N 0 2> (<L (S\N)/N VBD VBD was (S\N_1628)/N_1629>) (<T N 0 2> (<T N 1 2> (<T N/N 0 2> (<L N/N JJ JJ happy N_1636/N_1636>) (<T N/N[conj] 1 2> (<L conj , , , conj>) (<T N/N[conj] 1 2> (<L conj CC CC and conj>) (<L N/N PRP PRP he N_1647/N_1647>)))) (<T N 1 2> (<L N/N VBD VBD took N_1654/N_1654>) (<T N 1 2> (<L N/N DT DT the N_1661/N_1661>) (<T N 1 2> (<L N/N NN NN taxi N_1668/N_1668>) (<T N 1 2> (<L N/N RB RB back N_1675/N_1675>) (<L N NN NN home N>)))))) (<L . . . . .>))))
+ID=tiny.9 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<T N 0 2> (<L N NN NN Tim N>) (<T N[conj] 1 2> (<L conj CC CC and conj>) (<T N 1 2> (<L N/N PRP$ PRP$ his N_1335/N_1335>) (<L N NN NN mom N>)))) (<T S\N 0 2> (<L (S\N)/N VBD VBD cleaned (S\N_1344)/N_1345>) (<T N 0 2> (<T N 1 2> (<L N/N DT DT the N_1352/N_1352>) (<T N 0 2> (<L N NN NN ink N>) (<L N\N RB RB together N_1361\N_1361>))) (<L . . . . .>))))
+ID=tiny.10 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L S/S NNP NNP Max S_1424/S_1424>) (<T S 0 2> (<L S VBD VBD was S>) (<T S\S 0 2> (<L S\S JJ JJ free S_1433\S_1433>) (<L ! ! ! ! !>))))
+ID=tiny.11 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<T N 1 2> (<L N/N CD CD One N_1856/N_1856>) (<T N 1 2> (<L N/N NN NN day N_1863/N_1863>) (<L N PRP PRP he N>))) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD found ((S\N_1874)/N_1875)/N_1876>) (<T N 1 2> (<L N/N DT DT a N_1883/N_1883>) (<T N 1 2> (<L N/N JJ JJ big N_1890/N_1890>) (<L N NN NN pile N>)))) (<T N 0 2> (<T N 1 2> (<L N/N IN IN of N_1899/N_1899>) (<L N NNS NNS leaves N>)) (<L . . . . .>))))
+ID=tiny.12 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<T N 1 2> (<L N/N PRP PRP He N_2103/N_2103>) (<T N 1 2> (<L N/N VBD VBD lived N_2110/N_2110>) (<T N 1 2> (<L N/N IN IN in N_2117/N_2117>) (<T N 1 2> (<L N/N DT DT a N_2124/N_2124>) (<T N 1 2> (<L N/N JJ JJ small N_2131/N_2131>) (<T N 1 2> (<L N/N NN NN town N_2138/N_2138>) (<T N 1 2> (<L N/N WRB WRB where N_2145/N_2145>) (<L N NN NN everyone N>)))))))) (<T S\N 0 2> (<L (S\N)/N VBD VBD liked (S\N_2154)/N_2155>) (<T N 0 2> (<L N PRP PRP him N>) (<L . . . . .>))))
+ID=tiny.13 PARSER=GOLD NUMPARSE=0
+ID=tiny.14 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N NNP NNP Kitty N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD used ((S\N_2319)/N_2320)/N_2321>) (<T N 1 2> (<L N/N DT DT the N_2328/N_2328>) (<L N NN NN feather N>))) (<T N 0 2> (<T N 1 2> (<L N/N TO TO to N_2337/N_2337>) (<T N 1 2> (<L N/N VB VB tickle N_2344/N_2344>) (<T N 1 2> (<L N/N DT DT the N_2351/N_2351>) (<L N NN NN dog N>)))) (<L . . . . .>))))
+ID=tiny.15 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<L N NNP NNP Max N>) (<T S\N 0 2> (<L S\N VBD VBD said S\N_2678>) (<T S\N[conj] 1 2> (<L conj , , , conj>) (<T S\N 0 2> (<L (S\N)/N VBG VBG running (S\N_2687)/N_2688>) (<T N 1 2> (<L N/N IN IN after N_2695/N_2695>) (<L N NNP NNP Lily N>)))))) (<L . . . . .>))
+ID=tiny.16 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<T N 1 2> (<L N/N RB RB Once N_2879/N_2879>) (<T N 0 2> (<T N 1 2> (<L N/N IN IN upon N_2886/N_2886>) (<T N 1 2> (<L N/N DT DT a N_2893/N_2893>) (<L N NN NN time N>))) (<T N[conj] 1 2> (<L conj , , , conj>) (<L N EX EX there N>)))) (<T S\N 0 2> (<L (S\N)/N VBD VBD was (S\N_2906)/N_2907>) (<T N 1 2> (<L N/N DT DT a N_2914/N_2914>) (<T N 1 2> (<L N/N NN NN kind N_2921/N_2921>) (<L N NN NN queen N>))))) (<L . . . . .>))
+ID=tiny.17 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S/N 0 2> (<L (S/N)/N VBP VBP Do (S/N_3072)/N_3073>) (<L N PRP PRP you N>)) (<T N 0 2> (<T N 0 2> (<T N 1 2> (<L N/N VB VB want N_3082/N_3082>) (<T N 1 2> (<L N/N TO TO to N_3089/N_3089>) (<T N 1 2> (<L N/N VB VB come N_3096/N_3096>) (<T N 1 2> (<L N/N IN IN with N_3103/N_3103>) (<L N PRP PRP me N>))))) (<L ? ? ? ? ?>)) (<L '' '' '' '' ''>)))
+ID=tiny.18 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<T N 0 2> (<T N 1 2> (<L N/N DT DT The N_3276/N_3276>) (<L N NN NN car N>)) (<T N\N 0 2> (<T (N\N)/N 0 2> (<L (N\N)/N VBD VBD stopped (N_3286\N_3286)/N_3287>) (<T (N\N)/N[conj] 1 2> (<L conj CC CC and conj>) (<L (N\N)/N DT DT a (N_3297\N_3297)/N_3298>))) (<T N 1 2> (<L N/N JJ JJ small N_3305/N_3305>) (<L N NN NN girl N>)))) (<L S\N VBD VBD came S\N_3312>)) (<T S\S 0 2> (<L S\S RP RP out S_3319\S_3319>) (<L . . . . .>)))
+ID=tiny.19 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<T N 1 2> (<L N/N DT DT A N_3694/N_3694>) (<T N 1 2> (<L N/N JJ JJ little N_3701/N_3701>) (<T N 1 2> (<L N/N NN NN girl N_3708/N_3708>) (<T N 1 2> (<L N/N IN IN in N_3715/N_3715>) (<T N 1 2> (<L N/N DT DT the N_3722/N_3722>) (<L N NN NN nation N>)))))) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD had ((S\N_3733)/N_3734)/N_3735>) (<L N DT DT an N>)) (<T N 0 2> (<L N NN NN idea N>) (<L . . . . .>))))
+ID=tiny.20 PARSER=GOLD NUMPARSE=0
+ID=tiny.21 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 0 2> (<T S 1 2> (<L S/S DT DT The S_3492/S_3492>) (<T S 1 2> (<L N NNS NNS pears N>) (<L S\N VBD VBD were S\N_3499>))) (<T S\S 0 2> (<L S\S JJ JJ big S_3506\S_3506>) (<T S\S[conj] 1 2> (<L conj CC CC and conj>) (<L S\S NN NN yummy S_3515\S_3515>)))) (<L . . . . .>))
+ID=tiny.22 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L S/S DT DT The S_3878/S_3878>) (<T S 1 2> (<T N 1 2> (<L N/N CD CD two N_3885/N_3885>) (<T N 1 2> (<L N/N JJ JJ big N_3892/N_3892>) (<T N 1 2> (<L N/N NN NN ant N_3899/N_3899>) (<L N NNS NNS hills N>)))) (<T S\N 0 2> (<L (S\N)/N VBD VBD became (S\N_3908)/N_3909>) (<T N 0 2> (<L N NNS NNS friends N>) (<L . . . . .>)))))
+ID=tiny.23 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<T N 1 2> (<L N/N DT DT The N_4150/N_4150>) (<L N NN NN bird N>)) (<T S\N 0 2> (<T S\N 0 2> (<L (S\N)/N VBD VBD felt (S\N_4159)/N_4160>) (<L N NN NN brave N>)) (<T S\N[conj] 1 2> (<L conj CC CC and conj>) (<T S\N 0 2> (<L (S\N)/S VBD VBD tried (S\N_4171)/S_4172>) (<T S 0 2> (<T S 1 2> (<L S/S TO TO to S_4179/S_4179>) (<L S VB VB fly S>)) (<L . . . . .>))))))
+ID=tiny.24 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N PRP PRP I N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBP VBP love ((S\N_4003)/N_4004)/N_4005>) (<L N PRP PRP you N>)) (<L , , , , ,>)) (<T N 0 2> (<T N 0 2> (<L N NNP NNP Mommy N>) (<L . . . . .>)) (<L '' '' '' '' ''>))))
+ID=tiny.25 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<T S/S 0 2> (<T S/S 1 2> (<L `` `` `` `` ``>) (<L S/S NN NN Mom S_4325/S_4325>)) (<L , , , , ,>)) (<T S 0 2> (<L S/N VB VB come S/N_4332>) (<T N 0 2> (<T N 0 2> (<T N 1 2> (<L N/N VBP VBP see N_4339/N_4339>) (<T N 1 2> (<L N/N DT DT this N_4346/N_4346>) (<T N 1 2> (<L N/N JJ JJ amazing N_4353/N_4353>) (<L N NN NN plant N>)))) (<L ! ! ! ! !>)) (<L '' '' '' '' ''>))))
+ID=tiny.26 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L S/S PRP PRP He S_4789/S_4789>) (<T S 0 2> (<T S/N 0 2> (<T S/N 0 2> (<L S/N VBD VBD said S/N_4794>) (<L , , , , ,>)) (<L `` `` `` `` ``>)) (<T N 0 2> (<T N 1 2> (<L N/N PRP PRP I N_4805/N_4805>) (<T N 1 2> (<L N/N VBP VBP hate N_4812/N_4812>) (<T N 1 2> (<L N/N DT DT that N_4819/N_4819>) (<L N NN NN drum N>)))) (<L . . . . .>))))
+ID=tiny.27 PARSER=GOLD NUMPARSE=0
+ID=tiny.28 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N NN NN Tim N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD thanked ((S\N_4636)/N_4637)/N_4638>) (<T N 1 2> (<L N/N PRP$ PRP$ his N_4646/N_4646>) (<L N NN NN mother N>))) (<T (S\N)/N[conj] 1 2> (<L conj CC CC and conj>) (<L (S\N)/N VBD VBD waved (S\N_4666)/N_4667>))) (<T N 0 2> (<L N NNS NNS goodbye N>) (<L . . . . .>))))
+ID=tiny.29 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 0 2> (<T S 1 2> (<T N 0 2> (<T N 1 2> (<L N/N IN IN As N_5209/N_5209>) (<T N 1 2> (<L N/N NNP NNP Max N_5216/N_5216>) (<T N 0 2> (<T N 1 2> (<T N/N 0 2> (<L N/N NN NN drank N_5223/N_5223>) (<L , , , , ,>)) (<L N PRP PRP he N>)) (<L N\N VBD VBD started N_5234\N_5234>)))) (<L N\N TO TO to N_5241\N_5241>)) (<L S\N VB VB get S\N_5246>)) (<L S\S JJ JJ wet S_5253\S_5253>)) (<L . . . . .>))
+ID=tiny.30 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N NNP NNP Tim N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD had ((S\N_4899)/N_4900)/N_4901>) (<L N DT DT an N>)) (<T N 0 2> (<L N NN NN idea N>) (<L . . . . .>))))
+ID=tiny.31 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<L S/S DT DT The S_5014/S_5014>) (<T S 0 2> (<T S 1 2> (<L N NN NN yard N>) (<L S\N VBD VBD became S\N_5021>)) (<T S\S 0 2> (<L S\S JJ JJ clear S_5028\S_5028>) (<T S\S[conj] 1 2> (<L conj CC CC and conj>) (<L S\S JJ JJ clean S_5037\S_5037>))))) (<L . . . . .>))
+ID=tiny.32 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<T N 1 2> (<L N/N RB RB Once N_5411/N_5411>) (<L N EX EX there N>)) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD was ((S\N_5422)/N_5423)/N_5424>) (<T N 1 2> (<L N/N DT DT a N_5431/N_5431>) (<T N 1 2> (<L N/N JJ JJ little N_5438/N_5438>) (<L N NN NN girl N>)))) (<T N 0 2> (<T N 1 2> (<L N/N VBN VBN called N_5447/N_5447>) (<L N NNP NNP Lucy N>)) (<L . . . . .>))))
+ID=tiny.33 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<L S/S RB RB Lily S_5790/S_5790>) (<T S 0 2> (<L S/N VBD VBD got S/N_5795>) (<T N 0 2> (<T N 0 2> (<T N 0 2> (<T N 1 2> (<L N/N IN IN in N_5802/N_5802>) (<T N 0 2> (<L N DT DT the N>) (<L N\N JJ JJ back N_5811\N_5811>))) (<T N\N 0 2> (<L N\N NN NN seat N_5818\N_5818>) (<T N\N[conj] 1 2> (<L conj CC CC and conj>) (<L N\N VBD VBD buckled N_5827\N_5827>)))) (<L N\N RP RP up N_5834\N_5834>)) (<L N\N RB RB too N_5841\N_5841>)))) (<L . . . . .>))
+ID=tiny.34 PARSER=GOLD NUMPARSE=0
+ID=tiny.35 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L `` `` `` `` ``>) (<T S 1 2> (<L N DT DT This N>) (<T S\N 0 2> (<L (S\N)/N VBZ VBZ is (S\N_5975)/N_5976>) (<T N 0 2> (<T N 1 2> (<L N/N PRP$ PRP$ my N_5983/N_5983>) (<T N 1 2> (<T N/N 0 2> (<L N/N NN NN motorcycle N_5990/N_5990>) (<L , , , , ,>)) (<T N 1 2> (<L N/N RB RB not N_5999/N_5999>) (<L N NNS NNS yours N>)))) (<L . . . . .>)))))
+ID=tiny.36 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<L N NNP NNP Tom N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD did ((S\N_6930)/N_6931)/N_6932>) (<T N 1 2> (<L N/N RB RB not N_6939/N_6939>) (<T N 1 2> (<L N/N VB VB know N_6946/N_6946>) (<T N 1 2> (<L N/N IN IN that N_6953/N_6953>) (<T N 1 2> (<L N/N DT DT the N_6960/N_6960>) (<T N 0 2> (<L N NN NN button N>) (<L N\N MD MD would N_6969\N_6969>))))))) (<T N 1 2> (<L N/N VB VB close N_6976/N_6976>) (<T N 1 2> (<L N/N DT DT the N_6983/N_6983>) (<L N NN NN door N>))))) (<L . . . . .>))
+ID=tiny.37 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L S/S PRP PRP He S_6115/S_6115>) (<T S 0 2> (<T S/N 0 2> (<L (S/N)/N VBD VBD had (S/N_6122)/N_6123>) (<T N 1 2> (<L N/N DT DT no N_6130/N_6130>) (<L N NNS NNS friends N>))) (<T N 0 2> (<T N 1 2> (<L N/N IN IN at N_6139/N_6139>) (<L N NN NN school N>)) (<L . . . . .>))))
+ID=tiny.38 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N PRP PRP She N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD ran ((S\N_6240)/N_6241)/N_6242>) (<T N 1 2> (<L N/N TO TO to N_6249/N_6249>) (<L N DT DT the N>))) (<T N 0 2> (<L N NN NN park N>) (<L . . . . .>))))
+ID=tiny.39 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 0 2> (<T S 1 2> (<T N 0 2> (<T N 1 2> (<L N/N DT DT The N_6439/N_6439>) (<T N 1 2> (<L N/N NN NN bald N_6446/N_6446>) (<L N NN NN man N>))) (<L N\N VBD VBD was N_6455\N_6455>)) (<L S\N VBN VBN tired S\N_6460>)) (<T S[conj] 1 2> (<L conj , , , conj>) (<T S[conj] 1 2> (<L conj CC CC but conj>) (<T S 1 2> (<L N PRP PRP he N>) (<T S\N 0 2> (<L (S\N)/N VBD VBD wanted (S\N_6473)/N_6474>) (<T N 1 2> (<L N/N RBR RBR more N_6481/N_6481>) (<L N NNS NNS rocks N>))))))) (<L . . . . .>))
+ID=tiny.40 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<T N 1 2> (<L N/N RB RB Once N_6791/N_6791>) (<T N 1 2> (<L N/N IN IN upon N_6804/N_6804>) (<T N 1 2> (<L N/N DT DT a N_6814/N_6814>) (<T N 0 2> (<L N NN NN time N>) (<T N[conj] 1 2> (<L conj , , , conj>) (<L N EX EX there N>)))))) (<T S\N 0 2> (<L (S\N)/N VBD VBD was (S\N_6830)/N_6831>) (<T N 1 2> (<L N/N DT DT a N_6838/N_6838>) (<T N 1 2> (<L N/N JJ JJ little N_6845/N_6845>) (<L N NN NN mouse N>))))) (<L . . . . .>))
+ID=tiny.41 PARSER=GOLD NUMPARSE=0
+ID=tiny.42 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<T N 1 2> (<T N/N 0 2> (<L N/N RB RB Then N_7086/N_7086>) (<L , , , , ,>)) (<L N PRP PRP she N>)) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD had ((S\N_7099)/N_7100)/N_7101>) (<L N DT DT an N>)) (<T N 0 2> (<L N NN NN idea N>) (<L . . . . .>))))
+ID=tiny.43 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<L S/S RB RB Lily S_7408/S_7408>) (<T S 0 2> (<L S VBN VBN nodded S>) (<T S[conj] 1 2> (<L conj CC CC and conj>) (<T S 0 2> (<L S/N VBD VBD hugged S/N_7417>) (<L N PRP PRP him N>))))) (<L . . . . .>))
+ID=tiny.44 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N PRP PRP He N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD did ((S\N_7695)/N_7696)/N_7697>) (<T N 1 2> (<L N/N RB RB not N_7704/N_7704>) (<T N 1 2> (<L N/N VB VB know N_7711/N_7711>) (<T N 1 2> (<L N/N WRB WRB how N_7722/N_7722>) (<T N 1 2> (<L N/N TO TO to N_7733/N_7733>) (<T N 1 2> (<L N/N VB VB drive N_7743/N_7743>) (<L N DT DT a N>))))))) (<T N 0 2> (<L N NN NN taxi N>) (<L . . . . .>))))
+ID=tiny.45 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<T N 1 2> (<T N/N 0 2> (<L N/N RB RB So N_7725/N_7725>) (<L , , , , ,>)) (<L N PRP PRP they N>)) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD had ((S\N_7757)/N_7759)/N_7760>) (<L N DT DT a N>)) (<L N NN NN fight N>))) (<L . . . . .>))
+ID=tiny.46 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N PRP PRP They N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD played ((S\N_7906)/N_7907)/N_7908>) (<L N NN NN catch N>)) (<T N 0 2> (<T N 1 2> (<L N/N IN IN with N_7917/N_7917>) (<T N 1 2> (<L N/N DT DT a N_7924/N_7924>) (<T N 1 2> (<L N/N JJ JJ red N_7931/N_7931>) (<L N NN NN ball N>)))) (<L . . . . .>))))
+ID=tiny.47 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<T N 0 2> (<L N NNP NNP Tim N>) (<T N[conj] 1 2> (<L conj CC CC and conj>) (<L N NNP NNP Spot N>))) (<T S\N 0 2> (<L (S\N)/N VBD VBD saw (S\N_8094)/N_8095>) (<T N 1 2> (<L N/N DT DT a N_8102/N_8102>) (<T N 0 2> (<T N 1 2> (<L N/N JJ JJ big N_8109/N_8109>) (<T N 0 2> (<L N NN NN rock N>) (<L N\N VBG VBG coming N_8118\N_8118>))) (<L N\N RB RB closer N_8125\N_8125>))))) (<L . . . . .>))
+ID=tiny.48 PARSER=GOLD NUMPARSE=0
+ID=tiny.49 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N PRP PRP He N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD drove ((S\N_8245)/N_8246)/N_8247>) (<T N 1 2> (<L N/N PRP$ PRP$ his N_8254/N_8254>) (<L N NN NN car N>))) (<T N 0 2> (<T N 1 2> (<L N/N DT DT every N_8263/N_8263>) (<L N NN NN day N>)) (<L . . . . .>))))
+ID=tiny.50 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 0 2> (<T S 0 2> (<T S 1 2> (<L N NNP NNP Fin N>) (<L S\N VBD VBD liked S\N_8403>)) (<L S\S TO TO to S_8410\S_8410>)) (<L S\S VB VB swim S_8417\S_8417>)) (<T S\S 0 2> (<L S\S RB RB fast S_8424\S_8424>) (<L . . . . .>)))
+ID=tiny.51 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N PRP PRP She N>) (<T S\N 0 2> (<L S\N VBD VBD smiled S\N_8870>) (<T S\N[conj] 1 2> (<L conj CC CC and conj>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<T (S\N)/N 0 2> (<L (S\N)/N VBD VBD said (S\N_8879)/N_8880>) (<L , , , , ,>)) (<L `` `` `` `` ``>)) (<T N 0 2> (<T N 1 2> (<L N/N NNP NNP Thank N_8891/N_8891>) (<T N 1 2> (<T N/N 0 2> (<L N/N PRP PRP you N_8898/N_8898>) (<L , , , , ,>)) (<L N NNP NNP Ben N>))) (<L . . . . .>))))))
+ID=tiny.52 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<L N PRP PRP She N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L (S\N)/N VBD VBD tried (S\N_8694)/N_8695>) (<T (S\N)/N[conj] 1 2> (<L conj CC CC and conj>) (<L (S\N)/N VBD VBD tried (S\N_8704)/N_8705>))) (<T N 0 2> (<T N 1 2> (<L N/N IN IN until N_8712/N_8712>) (<T N 0 2> (<T N 1 2> (<L N/N DT DT the N_8719/N_8719>) (<L N NN NN box N>)) (<L N\N RB RB finally N_8728\N_8728>))) (<L N\N VBN VBN opened N_8735\N_8735>)))) (<L . . . . .>))
+ID=tiny.53 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 1 2> (<L N PRP PRP They N>) (<T S\N 0 2> (<L S\N VBD VBD sat S\N_9051>) (<T S\N[conj] 1 2> (<L conj CC CC and conj>) (<T S\N 0 2> (<L (S\N)/N VBD VBD talked (S\N_9060)/N_9061>) (<T N 1 2> (<L N/N IN IN for N_9068/N_9068>) (<T N 1 2> (<L N/N DT DT a N_9075/N_9075>) (<T N 1 2> (<L N/N JJ JJ long N_9082/N_9082>) (<L N NN NN time N>)))))))) (<L . . . . .>))
+ID=tiny.54 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N PRP PRP She N>) (<T S\N 0 2> (<L (S\N)/N VBZ VBZ is (S\N_9307)/N_9308>) (<T N 0 2> (<T N 1 2> (<L N/N IN IN in N_9315/N_9315>) (<T N 1 2> (<L N/N DT DT the N_9322/N_9322>) (<T N 1 2> (<T N/N 0 2> (<L N/N NN NN kitchen N_9329/N_9329>) (<L , , , , ,>)) (<T N 1 2> (<L N/N VBG VBG making N_9338/N_9338>) (<L N NN NN lunch N>))))) (<L . . . . .>))))
+ID=tiny.55 PARSER=GOLD NUMPARSE=0
+ID=tiny.56 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N DT DT This N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD was ((S\N_9445)/N_9446)/N_9447>) (<L N DT DT all N>)) (<T N 0 2> (<T N 0 2> (<T N 1 2> (<L N/N DT DT a N_9456/N_9456>) (<L N NN NN trick N>)) (<L ! ! ! ! !>)) (<L '' '' '' '' ''>))))
+ID=tiny.57 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<L N NNP NNP Tim N>) (<T S\N 0 2> (<T (S\N)/N 0 2> (<T (S\N)/N 0 2> (<L ((S\N)/N)/N VBD VBD had ((S\N_9786)/N_9787)/N_9788>) (<T N 1 2> (<L N/N DT DT a N_9795/N_9795>) (<T N 1 2> (<L N/N JJ JJ big N_9802/N_9802>) (<L N NN NN heart N>)))) (<T (S\N)/N[conj] 1 2> (<L conj CC CC and conj>) (<L (S\N)/N VBD VBD loved (S\N_9813)/N_9814>))) (<T N 0 2> (<T N 1 2> (<L N/N TO TO to N_9821/N_9821>) (<T N 1 2> (<L N/N VB VB help N_9828/N_9828>) (<L N NNS NNS others N>))) (<L . . . . .>))))
+ID=tiny.58 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 0 2> (<T S 1 2> (<L S/S PRP PRP I S_9523/S_9523>) (<L S VBP VBP am S>)) (<L S\S RB RB sorry S_9532\S_9532>)) (<L . . . . .>))
+ID=tiny.59 PARSER=GOLD NUMPARSE=1
+(<T S 0 2> (<T S 0 2> (<T S 1 2> (<L S/S PRP PRP He S_9595/S_9595>) (<L S VBD VBD was S>)) (<L S\S JJ JJ sad S_9604\S_9604>)) (<L . . . . .>))
+ID=tiny.60 PARSER=GOLD NUMPARSE=1
+(<T S 1 2> (<T S/S 0 2> (<L S/S NNP NNP Tim S_9925/S_9925>) (<T S/S[conj] 1 2> (<L conj CC CC and conj>) (<L S/S NNP NNP Sam S_9934/S_9934>))) (<T S 0 2> (<L S/N VBD VBD started S/N_9939>) (<T N 0 2> (<T N 1 2> (<L N/N TO TO to N_9946/N_9946>) (<L N NN NN race N>)) (<L . . . . .>))))
