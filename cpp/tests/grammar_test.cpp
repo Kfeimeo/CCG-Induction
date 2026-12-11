@@ -251,7 +251,7 @@ TEST(Grammar, InitSeedsTheLexiconFromTagClasses) {
 
 TEST(Grammar, EnglishPhraseSeeds) {
   World w;
-  w.configuration.english_phrase_seeds = true;
+  w.configuration.set("englishPhraseSeeds", "true");  // the old name of both seed switches
   w.grammar.init();
   Grammar& g = w.grammar;
   const Category np(ccg::atom::NP);
@@ -394,6 +394,89 @@ TEST(Grammar, IsTheSinkOfTheCorpusReader) {
 }
 
 // ------------------------------------------------------------ induction
+
+TEST(Grammar, EnglishSeedsApart) {
+  const Category np(ccg::atom::NP);
+  const Category pp(ccg::atom::PP);
+  {
+    World w;  // PP alone: prepositions take N
+    w.configuration.english_pp_seeds = true;
+    w.grammar.init();
+    Grammar& g = w.grammar;
+    const std::int64_t in = g.lex("IN");
+    EXPECT_TRUE(g.rules(in).contains(Rule::unary(pp.id(), in, RuleType::PRODUCTION)));
+    EXPECT_TRUE(g.rules(in).contains(Rule::unary(pp.forward(N).id(), in, RuleType::PRODUCTION)));
+    EXPECT_FALSE(g.rules(in).contains(Rule::unary(pp.forward(np).id(), in, RuleType::PRODUCTION)));
+    EXPECT_FALSE(g.rules(g.lex("PRP")).contains(Rule::unary(np.id(), g.lex("PRP"), RuleType::PRODUCTION)));
+  }
+  {
+    World w;  // NP alone: nothing for prepositions
+    w.configuration.english_np_seeds = true;
+    w.grammar.init();
+    Grammar& g = w.grammar;
+    const std::int64_t in = g.lex("IN");
+    EXPECT_TRUE(g.rules(g.lex("PRP")).contains(Rule::unary(np.id(), g.lex("PRP"), RuleType::PRODUCTION)));
+    EXPECT_FALSE(g.rules(in).contains(Rule::unary(pp.forward(np).id(), in, RuleType::PRODUCTION)));
+    EXPECT_FALSE(g.rules(in).contains(Rule::unary(pp.forward(N).id(), in, RuleType::PRODUCTION)));
+  }
+  {
+    World w;  // both: prepositions take NP
+    w.configuration.english_np_seeds = true;
+    w.configuration.english_pp_seeds = true;
+    w.grammar.init();
+    Grammar& g = w.grammar;
+    const std::int64_t in = g.lex("IN");
+    EXPECT_TRUE(g.rules(in).contains(Rule::unary(pp.forward(np).id(), in, RuleType::PRODUCTION)));
+    EXPECT_FALSE(g.rules(in).contains(Rule::unary(pp.forward(N).id(), in, RuleType::PRODUCTION)));
+  }
+}
+
+// "The dog": a determiner the tag set knows nothing about, before a noun.
+data::Sentence the_dog(World& w) {
+  data::Sentence sentence(w.configuration);
+  sentence.add_word("1\tThe\t_\tDT\tDT\tDET", w.context());
+  sentence.add_word("2\tdog\t_\tNN\tNN\tNOUN", w.context());
+  sentence.compute_first_and_last(w.tagset);
+  return sentence;
+}
+
+TEST(Induction, WordsOfTheManualLexiconKeepTheirCategories) {
+  const data::Pos dt = [] {
+    World w;
+    return *w.tagset.find("DT");
+  }();
+  const std::set<data::Pos> all = [] {
+    World w;
+    const auto tags = w.tagset.tags();
+    return std::set<data::Pos>(tags.begin(), tags.end());
+  }();
+
+  World plain;
+  plain.grammar.init();
+  grammar::collect_seeds(plain.grammar);
+  const data::Sentence without = the_dog(plain);
+  EXPECT_EQ(plain.grammar.manual_categories(without.get(0)), nullptr);
+  EXPECT_FALSE(plain.grammar.manual_category_set(without.get(0)));
+  grammar::induce_from_tags(plain.grammar, without, all);
+  EXPECT_FALSE(plain.grammar.new_lex_cats()[dt].empty());  // N/N for the determiner
+
+  World manual;
+  manual.configuration.manual_lexicon = {{"the", {"S/S"}}};
+  manual.grammar.init();
+  grammar::collect_seeds(manual.grammar);
+  const data::Sentence with = the_dog(manual);
+  const data::Pos nn = *manual.tagset.find("NN");
+  ASSERT_NE(manual.grammar.manual_categories(with.get(0)), nullptr);  // "The" is "the"
+  EXPECT_EQ(manual.grammar.manual_categories(with.get(1)), nullptr);
+  EXPECT_EQ(*manual.grammar.manual_category_set(with.get(0)), (CategorySet{modifier(S.forward(S))}));
+  grammar::induce_from_tags(manual.grammar, with, all);
+  // Nothing is induced for the word, and its neighbour sees S/S, not the categories of DT.
+  EXPECT_TRUE(manual.grammar.new_lex_cats()[dt].empty());
+  EXPECT_TRUE(manual.grammar.new_lex_cats()[nn].contains(modifier(modifier(S.forward(S)).backward(modifier(S.forward(S))))));
+
+  manual.configuration.manual_lexicon = {{"the", {"no category ("}}};
+  EXPECT_THROW((void)manual.grammar.manual_category_set(with.get(0)), grammar::GrammarError);
+}
 
 TEST(Induction, OkArgument) {
   Configuration c;

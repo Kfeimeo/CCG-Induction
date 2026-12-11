@@ -4,6 +4,7 @@
 
 #include "ccgi/grammar/induction.hpp"
 #include "ccgi/io/text_file.hpp"
+#include "ccgi/util/java_text.hpp"
 
 namespace ccgi::grammar {
 
@@ -99,6 +100,35 @@ std::string Grammar::pretty(std::int64_t id) const {
   }
   const Category* found = find_category(id);
   return found == nullptr ? "null" : to_string(*found);
+}
+
+const std::vector<std::string>* Grammar::manual_categories(const data::LexicalToken& token) const {
+  const auto& lexicon = configuration_->manual_lexicon;
+  if (lexicon.empty()) {
+    return nullptr;
+  }
+  const auto entry = lexicon.find(util::java_to_lower(words_->word(token.raw_word())));
+  return entry == lexicon.end() ? nullptr : &entry->second;
+}
+
+std::optional<CategorySet> Grammar::manual_category_set(const data::LexicalToken& token) const {
+  const std::vector<std::string>* names = manual_categories(token);
+  if (names == nullptr) {
+    return std::nullopt;
+  }
+  CategorySet categories;
+  for (const std::string& name : *names) {
+    std::optional<Category> category = ccg::parse_category(name, *atoms_);
+    if (!category) {
+      throw GrammarError("manual lexicon: no category " + name);
+    }
+    categories.insert(std::move(*category));
+  }
+  return categories;
+}
+
+std::int64_t Grammar::manual_terminal(const data::LexicalToken& token) {
+  return lex("__manual_word__" + util::java_to_lower(words_->word(token.raw_word())));
 }
 
 const RuleSet& Grammar::rules(Children children) const {
@@ -244,8 +274,8 @@ void Grammar::init() {
   qp_nt_ = nt(Category(ccg::atom::QP));
   conj_nt_ = nt(Category(ccg::atom::conj));
 
-  if (configuration_->english_phrase_seeds) {
-    const Category np(ccg::atom::NP);
+  const Category np(ccg::atom::NP);
+  if (configuration_->english_np_seeds) {
     create_rule(top, nt(np), RuleType::TYPE_TOP);
     create_rule(top, nt(s.backward(np)), RuleType::TYPE_TOP);
     create_rule(top, nt(s.forward(np)), RuleType::TYPE_TOP);
@@ -255,9 +285,15 @@ void Grammar::init() {
         create_rule(nt(np), lex(name), RuleType::PRODUCTION);
       } else if (name == "DT") {
         create_rule(nt(np.forward(n)), lex(name), RuleType::PRODUCTION);
-      } else if (name == "IN") {
-        create_rule(p_nt, lex(name), RuleType::PRODUCTION);
-        create_rule(nt(p.forward(np)), lex(name), RuleType::PRODUCTION);
+      }
+    }
+  }
+  if (configuration_->english_pp_seeds) {
+    const Category& complement = configuration_->english_np_seeds ? np : n;
+    for (const data::Pos tag : tagset_->tags()) {
+      if (tagset_->name(tag) == "IN") {
+        create_rule(p_nt, lex("IN"), RuleType::PRODUCTION);
+        create_rule(nt(p.forward(complement)), lex("IN"), RuleType::PRODUCTION);
       }
     }
   }

@@ -63,6 +63,13 @@ TEST_P(GoldenSettings, SettingsTextMatchesJava) {
 INSTANTIATE_TEST_SUITE_P(Sets, GoldenSettings, testing::Values("sample", "tinystories60"));
 
 TEST(Configuration, EveryRepositoryConfigurationParses) {
+  // The configurations name their files (the manual lexicon is read at once) from the root of the repository.
+  const std::filesystem::path before = std::filesystem::current_path();
+  std::filesystem::current_path(test::repo_root());
+  struct Back {
+    std::filesystem::path to;
+    ~Back() { std::filesystem::current_path(to); }
+  } back{before};
   int count = 0;
   for (const auto& entry : std::filesystem::directory_iterator(test::repo_root() / "config")) {
     if (entry.path().extension() == ".properties") {
@@ -105,6 +112,62 @@ TEST(Configuration, RejectsBadInput) {
   EXPECT_THROW(c.set("oneTokenRounds", "0"), config::ConfigurationError);
   EXPECT_THROW(c.set("cudaBatchSentences", "0"), config::ConfigurationError);
   EXPECT_THROW(Configuration::from_file("/no/such/file.properties"), config::ConfigurationError);
+}
+
+TEST(Configuration, SaysWhenThereIsNoFile) {
+  try {
+    Configuration::from_file("/no/such/file.properties");
+    FAIL();
+  } catch (const config::ConfigurationError& error) {
+    EXPECT_STREQ(error.what(), "Config File not found!");
+  }
+}
+
+TEST(Configuration, SeedsOfEnglishPhrases) {
+  Configuration c;
+  EXPECT_FALSE(c.english_np_seeds);
+  EXPECT_FALSE(c.english_pp_seeds);
+  c.set("englishNPSeeds", "true");
+  EXPECT_TRUE(c.english_np_seeds);
+  EXPECT_FALSE(c.english_pp_seeds);
+  c.set("englishPhraseSeeds", "false");  // the old switch sets both
+  c.set("englishPPSeeds", "true");
+  EXPECT_FALSE(c.english_np_seeds);
+  EXPECT_TRUE(c.english_pp_seeds);
+  c.set("englishPhraseSeeds", "true");
+  EXPECT_TRUE(c.english_np_seeds);
+  const std::string settings = c.settings_text();
+  EXPECT_NE(settings.find("englishNPSeeds=true"), std::string::npos);
+  EXPECT_NE(settings.find("englishPPSeeds=true"), std::string::npos);
+  EXPECT_EQ(settings.find("englishPhraseSeeds"), std::string::npos);
+}
+
+TEST(Configuration, ReadsAManualLexicon) {
+  const auto lexicon = write_temp("manual.json", R"j({"The": ["NP/N"], "n't": ["(S\\NP)/(S\\NP)", "S/S"]})j");
+  Configuration c;
+  EXPECT_TRUE(c.manual_lexicon.empty());
+  c.set("manualLexicon", " " + lexicon.string() + " ");
+  ASSERT_EQ(c.manual_lexicon.size(), 2U);
+  EXPECT_EQ(c.manual_lexicon.at("the"), std::vector<std::string>{"NP/N"});  // keys in lower case
+  EXPECT_EQ(c.manual_lexicon.at("n't"), (std::vector<std::string>{"(S\\NP)/(S\\NP)", "S/S"}));
+  c.set("manualLexicon", "");
+  EXPECT_TRUE(c.manual_lexicon.empty());
+
+  const Configuration repository = Configuration::from_file(test::repo_root() / "golden/configs/sample.properties");
+  EXPECT_TRUE(repository.manual_lexicon.empty());
+
+  EXPECT_THROW(c.set("manualLexicon", "/no/such/lexicon.json"), config::ConfigurationError);
+  const auto empty = write_temp("manual_empty.json", R"({"the": []})");
+  EXPECT_THROW(c.set("manualLexicon", empty.string()), config::ConfigurationError);
+  const auto twice = write_temp("manual_twice.json", R"({"the": ["N/N"], "The": ["NP/N"]})");
+  EXPECT_THROW(c.set("manualLexicon", twice.string()), config::ConfigurationError);
+  const auto list = write_temp("manual_list.json", R"(["the"])");
+  EXPECT_THROW(c.set("manualLexicon", list.string()), config::ConfigurationError);
+  const auto broken = write_temp("manual_broken.json", "{\"the\": [");
+  EXPECT_THROW(c.set("manualLexicon", broken.string()), config::ConfigurationError);
+  for (const auto& file : {lexicon, empty, twice, list, broken}) {
+    std::filesystem::remove(file);
+  }
 }
 
 TEST(Configuration, CommandLineOverrides) {

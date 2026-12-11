@@ -97,6 +97,14 @@ class Grammar final : public data::GrammarSink {
   Rule create_rule(std::int64_t parent, std::int64_t left, std::int64_t right, RuleType type, RuleDirection head,
                    int arity);
   std::optional<Rule> get_rule(std::int64_t parent, std::int64_t child, RuleType type, bool create);
+
+  /// The categories the manual lexicon gives the word of a token, whatever
+  /// its case (LexicalToken.manualCategories); nullptr for other words.
+  [[nodiscard]] const std::vector<std::string>* manual_categories(const data::LexicalToken& token) const;
+  /// The same, read; nullopt for other words.
+  [[nodiscard]] std::optional<CategorySet> manual_category_set(const data::LexicalToken& token) const;
+  /// What the grammar has below the manual categories of that word.
+  std::int64_t manual_terminal(const data::LexicalToken& token);
   [[nodiscard]] const RuleSet& rules(std::int64_t child) const { return rules(Children{child, -1}); }
   [[nodiscard]] const RuleSet& rules(std::int64_t left, std::int64_t right) const {
     return rules(Children{left, right});
