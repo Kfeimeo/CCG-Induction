@@ -1,4 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
+if(WIN32)
+  set(CMAKE_TOOLCHAIN_FILE "E:/vcpkg/scripts/buildsystems/vcpkg.cmake")
+endif()
 project(ccgi VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)

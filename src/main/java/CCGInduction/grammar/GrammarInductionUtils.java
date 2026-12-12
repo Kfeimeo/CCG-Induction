@@ -76,8 +76,10 @@ class GrammarInductionUtils {
     if (Arg.modifier) {
       return false;
     }
-    // If argument is not S|N
-    return !Arg.D.equals(Direction.None) && InducedCAT.N(Arg.Arg) && InducedCAT.S(Arg.Res);
+    // If argument is not S|N or S|NP
+    return !Arg.D.equals(Direction.None)
+        && (InducedCAT.N(Arg.Arg) || InducedCAT.NP(Arg.Arg))
+        && InducedCAT.S(Arg.Res);
   }
 
   static boolean sentential(InducedCAT cat) {

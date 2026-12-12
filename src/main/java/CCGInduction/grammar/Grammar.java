@@ -772,7 +772,9 @@ public class Grammar implements Serializable {
   }
 
   private boolean AUX(InducedCAT cat) {
-    return cat.Arg != null && cat.Arg.equals(cat.Res) && cat.Arg.Arg != null && InducedCAT.N(cat.Arg.Arg) && InducedCAT.S(cat.Arg.Res);
+    return cat.Arg != null && cat.Arg.equals(cat.Res) && cat.Arg.Arg != null
+        && (InducedCAT.N(cat.Arg.Arg) || InducedCAT.NP(cat.Arg.Arg))
+        && InducedCAT.S(cat.Arg.Res);
   }
 
   /**

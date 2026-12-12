@@ -101,10 +101,10 @@ public class InductionParser<G extends Grammar> extends CYKParser<G> {
     // FIXME: This doesn't handle complex TOP
     for (ChartItem<G> ci : A.values()) {
       InducedCAT result = ci.iCAT != null ? ci.iCAT : model.grammar.Categories.get(ci.Category);
-      // If we have and S or S|
+      // If we have and S or S|N or S|NP
       if (InducedCAT.S(result)
           || (Configuration.complexTOP && !result.D.equals(Direction.None)
-          && InducedCAT.S(result.Res) && InducedCAT.N(result.Arg)))
+          && InducedCAT.S(result.Res) && (InducedCAT.N(result.Arg) || InducedCAT.NP(result.Arg))))
         S = true;
       if (InducedCAT.Q(result))
         Q = true;
@@ -123,10 +123,10 @@ public class InductionParser<G extends Grammar> extends CYKParser<G> {
       if (question && Q && InducedCAT.Q(result))
         valid = true;
 
-      // If Statement and we have an S or S|N
+      // If Statement and we have an S or S|N or S|NP
       if (statement && S && (InducedCAT.S(result)
           || (Configuration.complexTOP && !result.D.equals(Direction.None)
-              && InducedCAT.S(result.Res) && InducedCAT.N(result.Arg))))
+              && InducedCAT.S(result.Res) && (InducedCAT.N(result.Arg) || InducedCAT.NP(result.Arg)))))
         valid = true;
 
       // No S or Q but something else
