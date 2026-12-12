@@ -21,6 +21,7 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -42,6 +43,24 @@
 #include "ccgi/util/java_text.hpp"
 
 namespace {
+
+// An environment variable, if it is set.
+std::optional<std::string> environment(const char* name) {
+#ifdef _MSC_VER
+  // The variant MSVC asks for; it is not part of the other standard libraries.
+  char* value = nullptr;
+  std::size_t size = 0;
+  if (_dupenv_s(&value, &size, name) != 0 || value == nullptr) {
+    return std::nullopt;
+  }
+  std::string text(value);
+  std::free(value);
+  return text;
+#else
+  const char* value = std::getenv(name);
+  return value == nullptr ? std::nullopt : std::optional<std::string>(value);
+#endif
+}
 
 using namespace ccgi;
 
@@ -342,11 +361,11 @@ int run(const std::vector<std::string>& arguments) {
     write_text(out / "Settings.properties", echoed.settings_text());
   }
   c.folder = (out / "run").string();
-  const bool forests = std::getenv("CCGI_EXPORT_NO_FORESTS") == nullptr;
-  if (const char* backend = std::getenv("CCGI_EXPORT_IO_BACKEND")) {
-    c.io_backend = std::string_view(backend) == "cuda"        ? config::IOBackend::cuda
-                   : std::string_view(backend) == "recursive" ? config::IOBackend::recursive
-                                                              : config::IOBackend::reference;
+  const bool forests = !environment("CCGI_EXPORT_NO_FORESTS").has_value();
+  if (const std::optional<std::string> backend = environment("CCGI_EXPORT_IO_BACKEND")) {
+    c.io_backend = *backend == "cuda"        ? config::IOBackend::cuda
+                   : *backend == "recursive" ? config::IOBackend::recursive
+                                             : config::IOBackend::reference;
   }
 
   std::filesystem::create_directories(c.folder);

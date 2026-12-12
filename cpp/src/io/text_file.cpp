@@ -90,7 +90,14 @@ TextWriter::TextWriter(const std::filesystem::path& path) : impl_(std::make_uniq
   if (impl_->path.ends_with(".gz")) {
     impl_->gz = gzopen(impl_->path.c_str(), "wb");
   } else {
+#ifdef _MSC_VER
+    // The variant MSVC asks for; it is not part of the other standard libraries.
+    if (fopen_s(&impl_->plain, impl_->path.c_str(), "wb") != 0) {
+      impl_->plain = nullptr;
+    }
+#else
     impl_->plain = std::fopen(impl_->path.c_str(), "wb");
+#endif
   }
   if (impl_->gz == nullptr && impl_->plain == nullptr) {
     throw std::runtime_error("cannot create " + impl_->path);
