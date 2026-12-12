@@ -123,6 +123,11 @@ if(CCGI_ENABLE_CUDA)
   set_target_properties(ccgi_cuda_kernels PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON
                                                      POSITION_INDEPENDENT_CODE ON)
   target_include_directories(ccgi_cuda_kernels PUBLIC src/cuda)
+  if(MSVC)
+    # The host compiler reads the CUDA headers, which are UTF-8, in the system
+    # code page otherwise (warning C4819).
+    target_compile_options(ccgi_cuda_kernels PRIVATE -Xcompiler=/utf-8)
+  endif()
   target_link_libraries(ccgi_cuda_kernels PUBLIC CUDA::cudart)
   target_sources(ccgi PRIVATE src/cuda/cuda_io_backend.cpp)
   target_compile_definitions(ccgi PRIVATE CCGI_HAVE_CUDA)
