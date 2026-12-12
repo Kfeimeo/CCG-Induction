@@ -1,7 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-if(WIN32)
-  set(CMAKE_TOOLCHAIN_FILE "E:/vcpkg/scripts/buildsystems/vcpkg.cmake")
-endif()
+
 project(ccgi VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -21,6 +19,7 @@ set(CCGI_SANITIZE "" CACHE STRING "Sanitizers to enable, e.g. 'address,undefined
 # Settings shared by every target of the port.
 add_library(ccgi_options INTERFACE)
 target_compile_features(ccgi_options INTERFACE cxx_std_20)
+
 if(MSVC)
   # /utf-8: the sources are UTF-8 and hold non-ASCII string literals; without it
   # MSVC reads them in the system code page.
