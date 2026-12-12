@@ -522,6 +522,7 @@ Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& gram
       if (chart->success()) {
         chart->rebind(grammar);
         chart->trim_forest(contexts);
+        chart->compact();
         charts.push_back(std::move(chart));
       }
     }

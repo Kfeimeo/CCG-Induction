@@ -1,6 +1,7 @@
 #include "ccgi/parser/chart.hpp"
 
 #include <string>
+#include <unordered_map>
 #include <utility>
 
 namespace ccgi::parser {
@@ -252,6 +253,84 @@ void Chart::trim_forest(ContextBuilder& contexts) {
       cell->remove_unused();
     }
   }
+}
+
+void Chart::compact() {
+  if (!success()) {
+    return;
+  }
+  // What the forest needs, to take the memory in one piece.
+  std::unordered_map<const ChartItem*, ChartItem*> moved;
+  std::vector<const ChartItem*> order;
+  std::size_t bytes = 0;
+  {
+    std::vector<const ChartItem*> open{top};
+    moved.emplace(top, nullptr);
+    while (!open.empty()) {
+      const ChartItem* item = open.back();
+      open.pop_back();
+      order.push_back(item);
+      bytes += sizeof(ChartItem) + item->children.size() * sizeof(BackPointer);
+      for (const BackPointer& bp : item->children) {
+        if (moved.emplace(bp.left, nullptr).second) {
+          open.push_back(bp.left);
+        }
+        if (bp.right != nullptr && moved.emplace(bp.right, nullptr).second) {
+          open.push_back(bp.right);
+        }
+      }
+    }
+  }
+  for (const Cell* cell : cells_) {
+    if (cell != nullptr) {
+      bytes += sizeof(Cell);
+      for (const auto& [category, items] : cell->cats()) {
+        bytes += 64 + items.size() * sizeof(ChartItem*);  // a node of the map and its items
+      }
+    }
+  }
+  auto fresh = std::make_unique<std::pmr::monotonic_buffer_resource>(bytes + bytes / 16 + 1024);
+  std::pmr::polymorphic_allocator<> allocator(fresh.get());
+  for (const ChartItem* item : order) {
+    ChartItem* copy =
+        allocator.new_object<ChartItem>(item->category, item->type, item->arity, item->punc, item->x, item->y, fresh.get());
+    copy->used = item->used;
+    copy->parents = item->parents;
+    copy->seen_parents = item->seen_parents;
+    copy->parses = item->parses;
+    copy->outside_parses = item->outside_parses;
+    copy->alpha = item->alpha;
+    copy->beta = item->beta;
+    copy->computed_probability = item->computed_probability;
+    copy->computed_counts = item->computed_counts;
+    moved[item] = copy;
+  }
+  for (const ChartItem* item : order) {
+    ChartItem* copy = moved[item];
+    copy->children.reserve(item->children.size());
+    for (const BackPointer& bp : item->children) {
+      BackPointer pointer = bp;
+      pointer.left = moved.at(bp.left);
+      pointer.right = bp.right == nullptr ? nullptr : moved.at(bp.right);
+      copy->children.push_back(pointer);
+    }
+  }
+  for (Cell*& cell : cells_) {
+    if (cell == nullptr) {
+      continue;
+    }
+    Cell* copy = allocator.new_object<Cell>(cell->x, cell->y, fresh.get());
+    for (const auto& [category, items] : cell->cats()) {
+      Cell::Items& target = copy->items_of(category);
+      target.reserve(items.size());
+      for (const ChartItem* item : items) {
+        target.push_back(moved.at(item));
+      }
+    }
+    cell = copy;
+  }
+  top = moved.at(top);
+  memory_ = std::move(fresh);
 }
 
 void Chart::parent_count(ChartItem& item) {

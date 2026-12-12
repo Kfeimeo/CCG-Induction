@@ -106,6 +106,8 @@ class Cell {
     return item;
   }
   void remove_unused();
+  /// The items of a category, in their order; made when the cell has none.
+  Items& items_of(std::int64_t category) { return cats_[category]; }
 
  private:
   std::pmr::map<std::int64_t, Items> cats_;
@@ -188,6 +190,11 @@ class Chart {
   /// and the grammar the charts share.
   void count_forest(bool test);
   void trim_forest(ContextBuilder& contexts);
+  /// Moves what trim_forest kept into memory of its size and gives back the
+  /// rest: the items the forest dropped and what the vectors outgrew stay in
+  /// the arena otherwise, for as long as the chart lives. Items and cells get
+  /// new addresses.
+  void compact();
   /// The grammar the chart belongs to from now on: the one a thread-local
   /// copy was merged into.
   void rebind(grammar::Grammar& grammar) noexcept { grammar_ = &grammar; }
