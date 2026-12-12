@@ -159,8 +159,9 @@ bool ok_argument(const Configuration& c, const Category& base, const Category& a
   if (argument.modifier) {
     return false;
   }
-  // The only complex argument is S|N
-  return argument.direction() != Direction::None && ccg::is_n(argument.arg()) && ccg::is_s(argument.res());
+  // The only complex arguments are S|N and S|NP
+  return argument.direction() != Direction::None && (ccg::is_n(argument.arg()) || ccg::is_np(argument.arg())) &&
+         ccg::is_s(argument.res());
 }
 
 bool sentential(const Category& category) {

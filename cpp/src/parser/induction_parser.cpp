@@ -359,10 +359,11 @@ void InductionParser::unary(Chart& chart, Cell& cell, RuleType type) {
 
 namespace {
 
-// S, or S|N when TOP may rewrite to complex categories.
+// S, or S|N and S|NP when TOP may rewrite to complex categories.
 bool sentence_category(const ccg::Category& category, bool complex_top) {
   return ccg::is_s(category) || (complex_top && category.direction() != ccg::Direction::None &&
-                                 ccg::is_s(category.result()) && ccg::is_n(category.argument()));
+                                 ccg::is_s(category.result()) &&
+                                 (ccg::is_n(category.argument()) || ccg::is_np(category.argument())));
 }
 
 }  // namespace

@@ -24,10 +24,10 @@ void pad(std::string& out, std::string_view text, std::size_t width) {
   }
 }
 
-// S\N and S/N-style auxiliaries: (S|N)|(S|N).
+// Auxiliaries: (S|N)|(S|N) and (S|NP)|(S|NP).
 bool aux(const Category& cat) {
   return cat.arg() != nullptr && *cat.arg() == cat.result() && cat.arg()->arg() != nullptr &&
-         ccg::is_n(cat.arg()->arg()) && ccg::is_s(cat.arg()->res());
+         (ccg::is_n(cat.arg()->arg()) || ccg::is_np(cat.arg()->arg())) && ccg::is_s(cat.arg()->res());
 }
 
 }  // namespace

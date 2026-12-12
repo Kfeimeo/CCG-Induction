@@ -511,6 +511,12 @@ TEST(Induction, OkArgument) {
   EXPECT_FALSE(grammar::ok_argument(c, s_b_n, s_b_n));
   c.complex_args = true;
   EXPECT_FALSE(grammar::ok_argument(c, s_b_n, modifier(n_b_n)));  // modifiers are not arguments
+  // S|NP is a complex argument like S|N; other complex categories are not.
+  const Category np(ccg::atom::NP);
+  EXPECT_TRUE(grammar::ok_argument(c, S.backward(np), S.backward(np)));
+  EXPECT_TRUE(grammar::ok_argument(c, s_b_n, S.forward(np)));
+  EXPECT_FALSE(grammar::ok_argument(c, s_b_n, S.forward(S)));
+  EXPECT_FALSE(grammar::ok_argument(c, s_b_n, np.forward(N)));
 }
 
 TEST(Induction, Modify) {
