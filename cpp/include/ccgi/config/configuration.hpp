@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <map>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -71,7 +72,12 @@ struct Configuration {
   bool induce_valid_only = true;
   bool complex_args = false;
   int one_token_rounds = 3;
-  bool english_phrase_seeds = false;
+  bool english_np_seeds = false;  // NP for PRP/NNP/NNPS, NP/N for DT
+  bool english_pp_seeds = false;  // PP for IN, and PP/NP (PP/N without the NP seeds)
+  /// Words whose categories are given (manualLexicon, a JSON object of
+  /// word -> categories): keys in lower case. Such a word is parsed with
+  /// these categories only and nothing is induced for its tokens.
+  std::map<std::string, std::vector<std::string>> manual_lexicon;
   bool complex_top = false;
   std::vector<double> alpha_power{0.0, 0.0, 0.0};
   bool alpha_scheme = false;

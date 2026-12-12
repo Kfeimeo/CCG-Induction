@@ -55,6 +55,18 @@ bigram HMM instead (`InduceTags`, `Viterbi`, which writes `tagged.json.gz`,
 from CCGbank derivations) is not ported, and actions that are not ported
 stop the run with a message naming them.
 
+Settings of the grammar that came after the first port:
+
+- `manualLexicon=FILE` names a JSON object of words and their categories
+  (`config/function_words.json`). Such a word, in any case, is parsed with
+  these categories only; nothing is induced for its tokens, and its
+  neighbours are extended against its categories instead of those of its
+  tag. The file is read with the configuration, relative to the working
+  directory.
+- `englishNPSeeds` gives NP to `PRP`, `NNP`, `NNPS` and NP/N to `DT`;
+  `englishPPSeeds` gives `IN` PP and PP/NP (PP/N without the NP seeds).
+  `englishPhraseSeeds`, the old name, sets both.
+
 ## Evaluating
 
 ```sh

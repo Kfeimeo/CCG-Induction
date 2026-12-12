@@ -264,20 +264,26 @@ void induce_from_tags(Grammar& grammar, const data::Sentence& sentence, const st
     if (!allows_pair(tagset, current, next, i)) {
       continue;
     }
-    if (tags_to_induce.contains(current) && !tagset.is_punctuation(current)) {
+    const data::LexicalToken& current_token = sentence.get_no_punct(i);
+    const data::LexicalToken& next_token = sentence.get_no_punct(i + 1);
+    if (tags_to_induce.contains(current) && !tagset.is_punctuation(current) &&
+        grammar.manual_categories(current_token) == nullptr) {
       const CategorySet& own = lexicon(grammar, current);
       CategorySet& out = grammar.new_lex_cats()[current];
-      for (const Category& right : lexicon(grammar, next)) {
+      const std::optional<CategorySet> fixed = grammar.manual_category_set(next_token);
+      for (const Category& right : fixed ? *fixed : lexicon(grammar, next)) {
         if (!use_cfg(grammar, right)) {
           extend_right(grammar, current, right, own, out);
         }
       }
     }
-    if (tags_to_induce.contains(next) && !tagset.is_punctuation(next)) {
+    if (tags_to_induce.contains(next) && !tagset.is_punctuation(next) &&
+        grammar.manual_categories(next_token) == nullptr) {
       const CategorySet& own = lexicon(grammar, next);
       CategorySet& out = grammar.new_lex_cats()[next];
       const bool conjunction = tagset.is_conjunction(next);
-      for (const Category& left : lexicon(grammar, current)) {
+      const std::optional<CategorySet> fixed = grammar.manual_category_set(current_token);
+      for (const Category& left : fixed ? *fixed : lexicon(grammar, current)) {
         if (!use_cfg(grammar, left) || conjunction) {
           extend_left(grammar, left, next, own, out);
         }
@@ -299,21 +305,27 @@ void induce_one_token_at_a_time(Grammar& grammar, data::Sentences& sentences,
     const int length = sentence->length_no_punct();
     for (int i = 0; i < length; ++i) {
       const data::Pos tag = sentence->get_no_punct(i).tag(tag_type);
-      if (tagset.is_punctuation(tag) || protected_tags.contains(tag)) {
+      if (tagset.is_punctuation(tag) || protected_tags.contains(tag) ||
+          grammar.manual_categories(sentence->get_no_punct(i)) != nullptr) {
         continue;
       }
+      // A neighbour with manual categories shows these, not those of its tag.
+      std::optional<CategorySet> left_fixed;
+      std::optional<CategorySet> right_fixed;
       const CategorySet* left_seeds = nullptr;
       if (i > 0) {
         const data::Pos left = sentence->get_no_punct(i - 1).tag(tag_type);
         if (allows_pair(tagset, left, tag, i - 1)) {
-          left_seeds = &lexicon(grammar, left);
+          left_fixed = grammar.manual_category_set(sentence->get_no_punct(i - 1));
+          left_seeds = left_fixed ? &*left_fixed : &lexicon(grammar, left);
         }
       }
       const CategorySet* right_seeds = nullptr;
       if (i + 1 < length) {
         const data::Pos right = sentence->get_no_punct(i + 1).tag(tag_type);
         if (allows_pair(tagset, tag, right, i)) {
-          right_seeds = &lexicon(grammar, right);
+          right_fixed = grammar.manual_category_set(sentence->get_no_punct(i + 1));
+          right_seeds = right_fixed ? &*right_fixed : &lexicon(grammar, right);
         }
       }
       CategorySet induced = induce_token(grammar, tag, lexicon(grammar, tag), left_seeds, right_seeds, rounds);

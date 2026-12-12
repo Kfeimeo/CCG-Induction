@@ -29,6 +29,8 @@ is validated against them.
 | `sample_lexicon` | the same corpus, with the lexicon `data/sample.lexicon.txt` and the type-changing rules `data/sample.typechanging.txt` | `readTypeChanging,LoadLexicon,B2Mod,LoadWeightedLexicon,IO,Test` |
 | `sample_remap` | the same corpus, with the clusters `data/sample.clusters.txt` | `I,I,B2Mod,IO,RemapTags,IO,Test`: the tags are replaced by clusters; the distributions after the remapping are in `run/remap.*` |
 | `tinystories60` | `data/tinystories60.naacl`, the first 60 sentences of 4-12 tokens from the TinyStories validation file | `IOneToken,B3Mod_B2TR_B0Else,IO,IO,IO,lexicalize,IO,Test` |
+| `tinystories60_manual` | the same sentences with `manualLexicon=config/function_words.json` (function words with given categories), `englishNPSeeds=true` and type raising | as `tinystories60` |
+| `sample_manual` | `english.example` with the manual lexicon `data/sample.manual.json` and `englishPPSeeds=true` without the NP seeds | `I,ITr,B2Mod,IO,Test,lexicalize,IO,Test` |
 
 `reference/static/` holds building blocks that do not depend on an experiment
 (exporter: `CCGInduction.experiments.GoldenStatic`):

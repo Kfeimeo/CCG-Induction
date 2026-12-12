@@ -202,7 +202,16 @@ void InductionParser::lexical_items(Chart& chart, Cell& cell, int i) {
   const std::int64_t lex = grammar_->lex(tagset.name(tag));
 
   grammar::RuleSet rules;
-  if (token.categories() && !token.categories()->empty()) {
+  if (const std::optional<grammar::CategorySet> fixed = grammar_->manual_category_set(token)) {
+    // A word of the manual lexicon: its categories, over a terminal of its own.
+    const std::int64_t terminal = grammar_->manual_terminal(token);
+    for (const ccg::Category& category : *fixed) {
+      if (const std::optional<Rule> rule =
+              grammar_->get_rule(grammar_->nt(category), terminal, RuleType::PRODUCTION, true)) {
+        rules.insert(*rule);
+      }
+    }
+  } else if (token.categories() && !token.categories()->empty()) {
     for (const std::int64_t category : *token.categories()) {
       if (const std::optional<Rule> rule = grammar_->get_rule(category, lex, RuleType::PRODUCTION, true)) {
         rules.insert(*rule);
@@ -430,7 +439,8 @@ void induce_from_trees(grammar::Grammar& grammar, data::Sentences& corpus, Actio
       for (int j = i + 1; j < n - 1; ++j) {
         for (int k = j + 1; k < n; ++k) {
           for (const ccg::Category& a : at(i, i)) {
-            if (a.direction() == ccg::Direction::FW && at(i + 1, j).contains(a.argument())) {
+            if (grammar.manual_categories(sentence->get(i)) == nullptr && a.direction() == ccg::Direction::FW &&
+                at(i + 1, j).contains(a.argument())) {
               for (const ccg::Category& extra : at(j + 1, k)) {
                 if (grammar::ok_argument(c, a.result(), extra)) {
                   grammar.new_lex_cats()[sentence->tag(i)].insert(a.result().forward(extra).forward(a.argument()));
@@ -439,7 +449,8 @@ void induce_from_trees(grammar::Grammar& grammar, data::Sentences& corpus, Actio
             }
           }
           for (const ccg::Category& b : at(k, k)) {
-            if (b.direction() == ccg::Direction::BW && at(j, k - 1).contains(b.argument())) {
+            if (grammar.manual_categories(sentence->get(k)) == nullptr && b.direction() == ccg::Direction::BW &&
+                at(j, k - 1).contains(b.argument())) {
               for (const ccg::Category& extra : at(i, j - 1)) {
                 if (grammar::ok_argument(c, b.result(), extra)) {
                   grammar.new_lex_cats()[sentence->tag(k)].insert(

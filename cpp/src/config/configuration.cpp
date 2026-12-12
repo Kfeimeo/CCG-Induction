@@ -3,9 +3,12 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <fstream>
 #include <format>
 #include <thread>
 #include <utility>
+
+#include <nlohmann/json.hpp>
 
 #include "ccgi/io/text_file.hpp"
 #include "ccgi/math/log.hpp"
@@ -18,6 +21,47 @@ namespace {
 using util::java_parse_boolean;
 using util::java_parse_double;
 using util::java_parse_int;
+
+// manualLexicon: {"word": ["category", ...], ...}. Words are told apart without regard to case.
+std::map<std::string, std::vector<std::string>> read_manual_lexicon(const std::string& path) {
+  std::map<std::string, std::vector<std::string>> entries;
+  if (path.empty()) {
+    return entries;
+  }
+  std::ifstream file(path);
+  if (!file) {
+    throw ConfigurationError("cannot read the manual lexicon " + path);
+  }
+  nlohmann::json object;
+  try {
+    object = nlohmann::json::parse(file);
+  } catch (const nlohmann::json::exception& e) {
+    throw ConfigurationError("manual lexicon " + path + ": " + e.what());
+  }
+  if (!object.is_object()) {
+    throw ConfigurationError("manual lexicon " + path + ": not an object of words");
+  }
+  for (const auto& [word, categories] : object.items()) {
+    if (!categories.is_array()) {
+      throw ConfigurationError("manual lexicon " + path + ": no list of categories for " + word);
+    }
+    if (categories.empty()) {
+      throw ConfigurationError("Empty categories for " + word);
+    }
+    std::vector<std::string> names;
+    for (const nlohmann::json& category : categories) {
+      if (!category.is_string()) {
+        throw ConfigurationError("manual lexicon " + path + ": a category of " + word + " is not a string");
+      }
+      names.push_back(category.get<std::string>());
+    }
+    const std::string key = util::java_to_lower(word);
+    if (!entries.emplace(key, std::move(names)).second) {
+      throw ConfigurationError("Duplicate word " + key);
+    }
+  }
+  return entries;
+}
 
 template <typename E, std::size_t N>
 using Names = std::array<std::pair<E, std::string_view>, N>;
@@ -119,6 +163,9 @@ double Configuration::large_rule() const { return math::log::subtract(math::log:
 
 Configuration Configuration::from_file(const std::filesystem::path& file) {
   std::vector<std::string> lines;
+  if (!std::filesystem::exists(file)) {
+    throw ConfigurationError("Config File not found!");
+  }
   try {
     lines = io::read_lines(file);
   } catch (const std::exception& e) {
@@ -212,7 +259,10 @@ void Configuration::set(std::string_view name, std::string_view value) {
       one_token_rounds = parsed;
     }
     else if (key == "complexargs") complex_args = java_parse_boolean(value);
-    else if (key == "englishphraseseeds") english_phrase_seeds = java_parse_boolean(value);
+    else if (key == "englishphraseseeds") english_np_seeds = english_pp_seeds = java_parse_boolean(value);
+    else if (key == "englishnpseeds") english_np_seeds = java_parse_boolean(value);
+    else if (key == "englishppseeds") english_pp_seeds = java_parse_boolean(value);
+    else if (key == "manuallexicon") manual_lexicon = read_manual_lexicon(std::string(util::java_trim(value)));
     else if (key == "complextop") complex_top = java_parse_boolean(value);
     else if (key == "longesttestsentence") longest_test_sentence = java_parse_int(value);
     else if (key == "tagtype") tag_type = parse_enum(kTagTypes, value, "tag type");
@@ -288,7 +338,8 @@ std::string Configuration::settings_text() const {
   line("induceValidOnly", show(induce_valid_only), "");
   line("oneTokenRounds", show(one_token_rounds), "Local rounds per token for IOneToken");
   line("complexArgs", show(complex_args), "Allow complex arguments");
-  line("englishPhraseSeeds", show(english_phrase_seeds), "Seed English NP and PP categories");
+  line("englishNPSeeds", show(english_np_seeds), "Seed English NP categories");
+  line("englishPPSeeds", show(english_pp_seeds), "Seed English PP categories");
   line("complexTOP", show(complex_top), "Allow TOP to complex arguments ");
   line("ALPHA_SCHEME", show(alpha_scheme), "Should hyper-parameters be used as constants or X^a schemes?");
   line("alphaPower", util::java_array_to_string(powers), "Raise variational hyperparameter to n");
