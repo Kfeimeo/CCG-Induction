@@ -264,7 +264,7 @@ TEST(FromModelAndCorpusToLexicon, WeighsCategoriesByTheTokensOfACluster) {
   std::ostringstream out;
   std::ostringstream err;
   EXPECT_EQ(tools::model_and_corpus_to_lexicon({(folder / "model.txt").string(), (folder / "corpus.json").string(),
-                                                (folder / "out.txt")},
+                                                (folder / "out.txt").string()},
                                                out, err),
             0);
   // "saw" belongs to the cluster of its first token, with both of its tokens; "cat" is unknown.
