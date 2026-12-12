@@ -22,7 +22,9 @@ set(CCGI_SANITIZE "" CACHE STRING "Sanitizers to enable, e.g. 'address,undefined
 add_library(ccgi_options INTERFACE)
 target_compile_features(ccgi_options INTERFACE cxx_std_20)
 if(MSVC)
-  target_compile_options(ccgi_options INTERFACE /W4 /permissive- /fp:precise)
+  # /utf-8: the sources are UTF-8 and hold non-ASCII string literals; without it
+  # MSVC reads them in the system code page.
+  target_compile_options(ccgi_options INTERFACE /W4 /permissive- /fp:precise /utf-8)
   if(CCGI_WERROR)
     target_compile_options(ccgi_options INTERFACE /WX)
   endif()
