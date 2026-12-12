@@ -18,6 +18,68 @@ ctest --preset release
 Presets: `release`, `debug`, `asan` (AddressSanitizer + UBSan) and `tsan`
 (ThreadSanitizer). All of them treat warnings as errors.
 
+### CMake modules
+
+After configuring, build a single module or program with its dependencies:
+
+```sh
+cmake --build --preset release --target ccgi_parser
+cmake --build --preset release --target ccgi_eval
+```
+
+Use the `ccgi::` targets in a parent project to link individual modules:
+
+```cmake
+add_subdirectory(cpp)
+target_link_libraries(my_app PRIVATE ccgi::parser)
+```
+
+| Target | Provides | Direct module dependencies |
+|---|---|---|
+| `ccgi::core` | Version, I/O, math, logging and utilities | — |
+| `ccgi::config` | Configuration and manual lexicon | core |
+| `ccgi::ccg` | Categories and dependency structures | config |
+| `ccgi::data` | Corpus formats and token tables | config |
+| `ccgi::grammar` | Rules, combinators and induction | ccg, data |
+| `ccgi::parser` | Charts, derivations and parsing | grammar |
+| `ccgi::learning` | Distributions and counts | config |
+| `ccgi::hmm` | Bigram tag induction | grammar, learning |
+| `ccgi::models` | Parsing models, K-best and inside-outside backends | parser, learning |
+| `ccgi::experiments` | Training regimens | models, hmm |
+| `ccgi::evaluation` | Dependency, supertag and tag evaluation | ccg, data |
+| `ccgi::conversion` | Format and lexicon tools | parser |
+
+`ccgi::ccgi` provides the complete library. It reuses the object files
+compiled for the individual modules. The `ccgi_eval` and `ccgi_tools`
+programs link only the dependencies of `evaluation` and `conversion`,
+respectively. Training and golden export use `experiments`.
+
+### C++20 parser module
+
+With `CCGI_ENABLE_MODULES=ON`, both `ccgi::parser` and `ccgi::ccgi` provide
+the named module `ccgi.parser`. Link either target and enable module scanning
+on the importing target (`CXX_SCAN_FOR_MODULES ON`). For example:
+
+```cpp
+import ccgi.parser;
+
+bool parsed(const ccgi::parser::Chart& chart) {
+  return chart.success();
+}
+```
+
+The module exports the chart, induction parser, tree and dependency APIs
+from the same declarations used by header clients. The chart and induction
+implementations import it too. CMake 3.28+ enables it by default for MSVC
+19.34+ with Visual Studio or Ninja, and Clang 16+ with Ninja and
+`clang-scan-deps`. Use `-DCCGI_ENABLE_MODULES=OFF` for a header-only build
+of the interface, including the GCC 13 preset.
+
+`parse_corpus` compacts successful charts after trimming the forest. A direct
+call to `Chart::compact()` after `trim_forest` invalidates earlier pointers
+and references to cells, items and back pointers. Reacquire them from the
+chart after the call.
+
 ### GPU
 
 `-DCCGI_ENABLE_CUDA=ON` (with the CUDA toolkit installed) builds the GPU

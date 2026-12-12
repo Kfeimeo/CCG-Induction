@@ -1,7 +1,15 @@
-#include "ccgi/parser/chart.hpp"
-
+#include <memory_resource>
 #include <string>
+#include <unordered_map>
 #include <utility>
+
+#include "ccgi/grammar/grammar.hpp"
+
+#ifdef CCGI_ENABLE_MODULES
+import ccgi.parser;
+#else
+#include "ccgi/parser/chart.hpp"
+#endif
 
 namespace ccgi::parser {
 
@@ -216,8 +224,8 @@ ChartItem* Chart::add_binary(Cell& cell, const grammar::Rule& rule, ChartItem& l
 }
 
 ChartItem* Chart::lexical_item(const Cell& cell, const grammar::Rule& rule) {
-  ChartItem* leaf = new_item(cell, rule.b, RuleType::LEX, 0);
-  ChartItem* item = new_item(cell, rule.a, rule.type, 0);
+  ChartItem* leaf = new_item(cell, rule.b, RuleType::LEX, 0, Punctuation::None);
+  ChartItem* item = new_item(cell, rule.a, rule.type, 0, Punctuation::None);
   item->parses = 1;
   item->children.push_back(BackPointer{rule, leaf, nullptr});
   return item;
@@ -252,6 +260,76 @@ void Chart::trim_forest(ContextBuilder& contexts) {
       cell->remove_unused();
     }
   }
+}
+
+void Chart::compact() {
+  if (!success()) {
+    return;
+  }
+  // What the forest needs, to take the memory in one piece.
+  std::unordered_map<const ChartItem*, ChartItem*> moved;
+  std::vector<const ChartItem*> order;
+  std::size_t bytes = 0;
+  {
+    std::vector<const ChartItem*> open{top};
+    moved.emplace(top, nullptr);
+    while (!open.empty()) {
+      const ChartItem* item = open.back();
+      open.pop_back();
+      order.push_back(item);
+      bytes += sizeof(ChartItem) + item->children.size() * sizeof(BackPointer);
+      for (const BackPointer& bp : item->children) {
+        if (moved.emplace(bp.left, nullptr).second) {
+          open.push_back(bp.left);
+        }
+        if (bp.right != nullptr && moved.emplace(bp.right, nullptr).second) {
+          open.push_back(bp.right);
+        }
+      }
+    }
+  }
+  for (const Cell* cell : cells_) {
+    if (cell != nullptr) {
+      bytes += sizeof(Cell);
+      for (const auto& [category, items] : cell->cats()) {
+        bytes += 64 + items.size() * sizeof(ChartItem*);  // a node of the map and its items
+      }
+    }
+  }
+  auto fresh = std::make_unique<std::pmr::monotonic_buffer_resource>(bytes + bytes / 16 + 1024);
+  std::pmr::polymorphic_allocator<> allocator(fresh.get());
+  for (const ChartItem* item : order) {
+    ChartItem* copy =
+        allocator.new_object<ChartItem>(item->category, item->type, item->arity, item->punc, item->x, item->y, fresh.get());
+    *copy = *item;
+    moved.at(item) = copy;
+  }
+  for (const ChartItem* item : order) {
+    for (BackPointer& pointer : moved.at(item)->children) {
+      pointer.left = moved.at(pointer.left);
+      if (pointer.right != nullptr) {
+        pointer.right = moved.at(pointer.right);
+      }
+    }
+  }
+  auto compact_cells = cells_;
+  for (Cell*& cell : compact_cells) {
+    if (cell == nullptr) {
+      continue;
+    }
+    Cell* copy = allocator.new_object<Cell>(cell->x, cell->y, fresh.get());
+    for (const auto& [category, items] : cell->cats()) {
+      Cell::Items& target = copy->items_of(category);
+      target.reserve(items.size());
+      for (const ChartItem* item : items) {
+        target.push_back(moved.at(item));
+      }
+    }
+    cell = copy;
+  }
+  top = moved.at(top);
+  cells_.swap(compact_cells);
+  memory_ = std::move(fresh);
 }
 
 void Chart::parent_count(ChartItem& item) {

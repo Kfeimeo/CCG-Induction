@@ -8,9 +8,14 @@
 
 #include "ccgi/grammar/grammar.hpp"
 #include "ccgi/grammar/induction.hpp"
+#include "golden.hpp"
+
+#ifdef CCGI_ENABLE_MODULES
+import ccgi.parser;
+#else
 #include "ccgi/parser/chart.hpp"
 #include "ccgi/parser/induction_parser.hpp"
-#include "golden.hpp"
+#endif
 
 namespace {
 
@@ -138,6 +143,41 @@ TEST(Chart, ParentsRememberHowPunctuationAndConjunctionWereBuilt) {
   EXPECT_EQ(parent(RuleType::FW_APPLY), applied);
   EXPECT_EQ(applied->children.size(), 2u);
   EXPECT_EQ(applied->parses, 30);
+}
+
+TEST(Chart, CompactionPreservesSharedChildrenAndScores) {
+  config::Configuration configuration;
+  data::Tagset tagset;
+  data::WordTable words;
+  grammar::Grammar grammar(configuration, tagset, words);
+  data::Sentence sentence(configuration);
+  sentence.add_word("1\tdog\t_\tNN\tNN\tX\t_", {configuration, tagset, words});
+  Chart chart(sentence, grammar);
+  chart.compact();
+  EXPECT_FALSE(chart.success());
+
+  parser::Cell& cell = chart.new_cell(0, 0);
+  ChartItem* child = cell.add(chart.lexical_item(cell, Rule::unary(1, 2, RuleType::PRODUCTION)));
+  chart.top = cell.add(chart.new_item(cell, 3, RuleType::TYPE_TOP, 0));
+  chart.top->children.reserve(128);
+  chart.top->children.push_back({Rule::unary(3, 1, RuleType::TYPE_TOP), child, nullptr, 7, 8, 9});
+  chart.top->children.push_back(chart.top->children.front());
+  child->alpha = -2.5;
+  child->computed_probability = true;
+  child->parents = 2;
+
+  chart.compact();
+  ASSERT_EQ(chart.top->children.size(), 2u);
+  EXPECT_LT(chart.top->children.capacity(), 128u);
+  const auto& first = chart.top->children.front();
+  EXPECT_EQ(first.left, chart.top->children.back().left);
+  EXPECT_EQ(first.left, chart.cell(0, 0)->find(1, RuleType::PRODUCTION, 0, Punctuation::None));
+  EXPECT_EQ(first.right, nullptr);
+  EXPECT_EQ(first.combinator, 8);
+  EXPECT_EQ(first.left->alpha, -2.5);
+  EXPECT_TRUE(first.left->computed_probability);
+  EXPECT_EQ(first.left->parents, 2);
+  EXPECT_EQ(first.left->children.front().left->type, RuleType::LEX);
 }
 
 TEST(Chart, AdjacentPunctuationIsNotBracketed) {

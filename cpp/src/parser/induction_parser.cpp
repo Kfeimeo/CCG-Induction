@@ -1,5 +1,4 @@
-#include "ccgi/parser/induction_parser.hpp"
-
+#include <memory_resource>
 #include <optional>
 #include <string>
 #include <utility>
@@ -8,7 +7,14 @@
 #include "ccgi/grammar/combinator.hpp"
 #include "ccgi/grammar/induction.hpp"
 #include "ccgi/grammar/normal_form.hpp"
+#include "ccgi/util/thread_pool.hpp"
+
+#ifdef CCGI_ENABLE_MODULES
+import ccgi.parser;
+#else
+#include "ccgi/parser/induction_parser.hpp"
 #include "ccgi/parser/tree.hpp"
+#endif
 
 namespace ccgi::parser {
 
@@ -522,6 +528,7 @@ Charts parse_corpus(config::Configuration& configuration, grammar::Grammar& gram
       if (chart->success()) {
         chart->rebind(grammar);
         chart->trim_forest(contexts);
+        chart->compact();
         charts.push_back(std::move(chart));
       }
     }

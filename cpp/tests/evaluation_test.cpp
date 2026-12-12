@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "../src/evaluation/detail.hpp"
+#include "../src/util/java_report.hpp"
 #include "ccgi/util/java_text.hpp"
 #include "golden.hpp"
 
@@ -78,7 +78,7 @@ TEST(EvaluationTest, PrintsWhatJavaPrints) {
 }
 
 TEST(EvaluationTest, FormatsNumbersAsJava) {
-  using evaluation::detail::fixed;
+  using util::report::fixed;
   EXPECT_EQ(fixed(0.125, 2), "0.13");  // half up, where C rounds to even
   EXPECT_EQ(fixed(1.005, 2), "1.01");  // on the shortest digits, not the binary value
   EXPECT_EQ(fixed(2.5, 0), "3");
@@ -92,12 +92,12 @@ TEST(EvaluationTest, FormatsNumbersAsJava) {
   EXPECT_EQ(fixed(32900.0, 2), "32900.00");
   EXPECT_EQ(fixed(1e-7, 5), "0.00000");
   EXPECT_EQ(fixed(123456789.0, 0), "123456789");
-  EXPECT_EQ(evaluation::detail::fixed_right(5.0, 7, 0), "      5");
-  EXPECT_EQ(evaluation::detail::fixed_left(5.0, 7, 2), "5.00   ");
+  EXPECT_EQ(util::report::fixed_right(5.0, 7, 0), "      5");
+  EXPECT_EQ(util::report::fixed_left(5.0, 7, 2), "5.00   ");
 }
 
 TEST(EvaluationTest, OrdersKeysAsAJavaHashMap) {
-  evaluation::detail::JavaMap<int> map;
+  util::report::JavaMap<int> map;
   for (const char* key : {"N/N 1", "S\\N 1", "(S\\N)/N 2", "(S\\N)/N 1", "N\\N 1", "S/S 1"}) {
     map[key] += 1;
   }

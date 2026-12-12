@@ -9,6 +9,7 @@
 #include "ccgi/data/json_format.hpp"
 #include "ccgi/evaluation/evaluation.hpp"
 #include "ccgi/io/text_file.hpp"
+#include "../util/java_report.hpp"
 #include "detail.hpp"
 
 namespace ccgi::evaluation {
@@ -16,11 +17,11 @@ namespace ccgi::evaluation {
 namespace {
 
 using data::JsonSentence;
-using detail::fixed_left;
-using detail::fixed_right;
-using detail::JavaMap;
-using detail::left;
-using detail::right;
+using util::report::fixed_left;
+using util::report::fixed_right;
+using util::report::JavaMap;
+using util::report::left;
+using util::report::right;
 
 std::vector<std::string> lines_of(const std::string& file) {
   std::vector<std::string> lines;

@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <utility>
 
-#include "../evaluation/detail.hpp"
+#include "../util/java_report.hpp"
 #include "ccgi/ccg/category.hpp"
 #include "ccgi/config/configuration.hpp"
 #include "ccgi/data/auto_format.hpp"
@@ -492,7 +492,7 @@ int model_and_corpus_to_lexicon(const std::vector<std::string>& arguments, std::
     err << "ccgi_tools FromModelAndCorpusToLexicon <model> <JSON corpus> [output, default NewLexicon.txt.gz]\n";
     return 1;
   }
-  using evaluation::detail::JavaMap;
+  using util::report::JavaMap;
   // Lines of the model with six fields: _ ?:category _ _ ?:word probability.
   JavaMap<JavaMap<double>> conditional;  // word -> category -> p(category | word)
   {
@@ -574,7 +574,7 @@ int model_and_corpus_to_lexicon(const std::vector<std::string>& arguments, std::
     double verb = 0;
     for (const auto& [name, share] : shares) {
       if (share > 0.001) {
-        writer.write("1  " + evaluation::detail::fixed_left(share, 10, 6) + "   " + cell(name, 20) + "    " +
+        writer.write("1  " + util::report::fixed_left(share, 10, 6) + "   " + cell(name, 20) + "    " +
                      cell(cluster, 5) + "\n");
         // Java stops here, in the middle of the file, when it cannot read the category.
         const std::optional<ccg::Category> category = ccg::parse_category(name, atoms);

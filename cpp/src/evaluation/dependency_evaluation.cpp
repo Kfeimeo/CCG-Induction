@@ -4,16 +4,18 @@
 
 #include "ccgi/ccg/category.hpp"
 #include "ccgi/evaluation/evaluation.hpp"
+#include "../util/java_report.hpp"
 #include "detail.hpp"
 
 namespace ccgi::evaluation {
 
 namespace {
 
-using detail::fixed_right;
 using detail::harmonic_mean;
-using detail::JavaMap;
 using detail::precision;
+using util::report::fixed_right;
+using util::report::JavaMap;
+using util::report::left;
 
 constexpr const char* kRule = "-------------------------------------------------------";
 
@@ -175,7 +177,7 @@ class Scorer {
   }
 
   void print_scores() {
-    out_ << detail::left(to_string(mode_), 25) << ":\t" << fixed_right(precision(correct_, system_total_), 6, 2) << '\t'
+    out_ << left(to_string(mode_), 25) << ":\t" << fixed_right(precision(correct_, system_total_), 6, 2) << '\t'
          << fixed_right(precision(correct_, gold_total_), 6, 2) << '\t'
          << fixed_right(harmonic_mean(correct_, gold_total_, system_total_), 6, 2);
     if (a_.oracle) {
@@ -202,7 +204,7 @@ class Scorer {
       }
       const int right = get(correct, length);
       const int predicted = correct.contains(length) ? get(system, length) : 0;
-      out_ << detail::left(std::to_string(length), 5) << "\t\t" << fixed_right(precision(right, predicted), 6, 2) << '\t'
+      out_ << left(std::to_string(length), 5) << "\t\t" << fixed_right(precision(right, predicted), 6, 2) << '\t'
            << fixed_right(precision(right, gold_total), 6, 2) << '\t'
            << fixed_right(harmonic_mean(right, predicted, gold_total), 6, 2);
       if (a_.oracle) {
@@ -229,7 +231,7 @@ class Scorer {
       for (const detail::Scored& pair : labels) {
         const std::string& label = pair.content;
         const int gold = static_cast<int>(pair.value);
-        out_ << detail::left(label, 25) << "\t\t" << fixed_right(pair.value, 7, 0) << '\t';
+        out_ << left(label, 25) << "\t\t" << fixed_right(pair.value, 7, 0) << '\t';
         if (label_f1_) {
           out_ << fixed_right(precision(viterbi_.correct_edges.get(label), viterbi_.system_edges.get(label)), 6, 2)
                << '\t' << fixed_right(precision(viterbi_.correct_edges.get(label), gold), 6, 2) << '\t'

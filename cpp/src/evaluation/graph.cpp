@@ -1,7 +1,10 @@
+#include <optional>
 #include <ostream>
+#include <utility>
 
 #include "ccgi/ccg/category.hpp"
 #include "ccgi/evaluation/evaluation.hpp"
+#include "ccgi/util/java_text.hpp"
 #include "detail.hpp"
 
 namespace ccgi::evaluation {

@@ -14,6 +14,20 @@ endif()
 option(CCGI_BUILD_TESTS "Build the unit tests" ON)
 option(CCGI_WERROR "Treat warnings as errors" OFF)
 option(CCGI_ENABLE_CUDA "Build the GPU backend of inside-outside (needs the CUDA toolkit)" OFF)
+set(ccgi_modules_default OFF)
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28 AND
+   (CMAKE_GENERATOR MATCHES "^Ninja" OR CMAKE_GENERATOR MATCHES "^Visual Studio 1[78]") AND
+   (MSVC_VERSION GREATER_EQUAL 1934 OR
+    (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 16 AND CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS)))
+  set(ccgi_modules_default ON)
+endif()
+option(CCGI_ENABLE_MODULES "Build the C++20 ccgi.parser module" ${ccgi_modules_default})
+if(CCGI_ENABLE_MODULES)
+  if(CMAKE_VERSION VERSION_LESS 3.28)
+    message(FATAL_ERROR "CCGI_ENABLE_MODULES requires CMake 3.28 or newer")
+  endif()
+  cmake_policy(SET CMP0155 NEW)
+endif()
 set(CCGI_SANITIZE "" CACHE STRING "Sanitizers to enable, e.g. 'address,undefined' or 'thread'")
 
 # Settings shared by every target of the port.
@@ -44,6 +58,8 @@ endif()
 
 find_package(ZLIB REQUIRED)
 find_package(Threads REQUIRED)
+target_include_directories(ccgi_options INTERFACE include)
+target_link_libraries(ccgi_options INTERFACE Threads::Threads)
 
 include(FetchContent)
 # Uses an installed nlohmann_json when there is one, otherwise downloads it.
@@ -57,96 +73,27 @@ FetchContent_Declare(
 set(JSON_BuildTests OFF CACHE INTERNAL "")
 FetchContent_MakeAvailable(nlohmann_json)
 
-add_library(ccgi
-  src/version.cpp
-  src/ccg/atoms.cpp
-  src/ccg/category.cpp
-  src/ccg/ccgcat.cpp
-  src/ccg/dependencies.cpp
-  src/grammar/combinator.cpp
-  src/grammar/grammar.cpp
-  src/grammar/grammar_io.cpp
-  src/grammar/induction.cpp
-  src/grammar/normal_form.cpp
-  src/grammar/rule.cpp
-  src/config/configuration.cpp
-  src/cuda/backend_reference.cpp
-  src/cuda/backend_threads.cpp
-  src/cuda/forest_encoder.cpp
-  src/cuda/inside_outside.cpp
-  src/data/auto_format.cpp
-  src/evaluation/dependency_evaluation.cpp
-  src/evaluation/format.cpp
-  src/evaluation/graph.cpp
-  src/evaluation/programs.cpp
-  src/tools/tools.cpp
-  src/experiments/experiment.cpp
-  src/data/json_format.cpp
-  src/data/sentence.cpp
-  src/data/sentences.cpp
-  src/data/tagset.cpp
-  src/data/word_table.cpp
-  src/hmm/bigram_model.cpp
-  src/io/archive.cpp
-  src/io/text_file.cpp
-  src/learning/distribution.cpp
-  src/learning/distribution_print.cpp
-  src/models/argument_model.cpp
-  src/models/hdp_argument_model.cpp
-  src/models/k_best.cpp
-  src/models/model.cpp
-  src/models/model_file.cpp
-  src/models/pcfg_model.cpp
-  src/parser/chart.cpp
-  src/parser/dependencies.cpp
-  src/parser/induction_parser.cpp
-  src/parser/tree.cpp
-  src/math/log.cpp
-  src/util/hash.cpp
-  src/util/java_text.cpp
-  src/util/logger.cpp
-  src/util/thread_pool.cpp
-)
+add_library(ccgi)
 add_library(ccgi::ccgi ALIAS ccgi)
-target_include_directories(ccgi PUBLIC include)
-target_link_libraries(ccgi PUBLIC ccgi_options Threads::Threads PRIVATE ZLIB::ZLIB nlohmann_json::nlohmann_json)
-target_compile_definitions(ccgi PRIVATE CCGI_VERSION="${PROJECT_VERSION}")
+target_link_libraries(ccgi PUBLIC ccgi_options)
 
 if(CCGI_ENABLE_CUDA)
-  # The kernels are a target of their own: they are compiled by nvcc, without
-  # the warning flags of the port. -DCMAKE_CUDA_ARCHITECTURES chooses the GPUs
-  # to build for.
   enable_language(CUDA)
-  find_package(CUDAToolkit REQUIRED)
-  add_library(ccgi_cuda_kernels STATIC src/cuda/cuda_io.cu)
-  set_target_properties(ccgi_cuda_kernels PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON
-                                                     POSITION_INDEPENDENT_CODE ON)
-  target_include_directories(ccgi_cuda_kernels PUBLIC src/cuda)
-  if(MSVC)
-    # The host compiler reads the CUDA headers, which are UTF-8, in the system
-    # code page otherwise (warning C4819).
-    target_compile_options(ccgi_cuda_kernels PRIVATE -Xcompiler=/utf-8)
-  endif()
-  target_link_libraries(ccgi_cuda_kernels PUBLIC CUDA::cudart)
-  target_sources(ccgi PRIVATE src/cuda/cuda_io_backend.cpp)
-  target_compile_definitions(ccgi PRIVATE CCGI_HAVE_CUDA)
-  target_link_libraries(ccgi PRIVATE ccgi_cuda_kernels)
 endif()
+add_subdirectory(src)
 
-# The program: runs the training regimen of a configuration file.
 add_executable(ccgi_main tools/ccgi_main.cpp)
 set_target_properties(ccgi_main PROPERTIES OUTPUT_NAME ccgi)
-target_link_libraries(ccgi_main PRIVATE ccgi::ccgi)
+target_link_libraries(ccgi_main PRIVATE ccgi::experiments)
 
-# Writes the port's results in the layout of the Java reference data.
 add_executable(ccgi_eval tools/ccgi_eval.cpp)
-target_link_libraries(ccgi_eval PRIVATE ccgi::ccgi)
+target_link_libraries(ccgi_eval PRIVATE ccgi::evaluation)
 
 add_executable(ccgi_tools tools/ccgi_tools.cpp)
-target_link_libraries(ccgi_tools PRIVATE ccgi::ccgi)
+target_link_libraries(ccgi_tools PRIVATE ccgi::conversion)
 
 add_executable(ccgi_golden_export tools/golden_export.cpp)
-target_link_libraries(ccgi_golden_export PRIVATE ccgi::ccgi)
+target_link_libraries(ccgi_golden_export PRIVATE ccgi::experiments)
 
 if(CCGI_BUILD_TESTS)
   enable_testing()
