@@ -1,0 +1,11 @@
+find_package(CUDAToolkit REQUIRED)
+add_library(ccgi_cuda_kernels STATIC cuda_io.cu)
+set_target_properties(ccgi_cuda_kernels PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON
+                                                   POSITION_INDEPENDENT_CODE ON)
+if(MSVC)
+  target_compile_options(ccgi_cuda_kernels PRIVATE -Xcompiler=/utf-8)
+endif()
+target_link_libraries(ccgi_cuda_kernels PUBLIC CUDA::cudart)
+target_sources(ccgi_models_objects PRIVATE cuda_io_backend.cpp)
+target_compile_definitions(ccgi_models_objects PRIVATE CCGI_HAVE_CUDA)
+target_link_libraries(ccgi_models_objects PUBLIC ccgi_cuda_kernels)
